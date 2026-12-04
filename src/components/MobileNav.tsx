@@ -1,0 +1,59 @@
+import { Compass, Heart, Search } from 'lucide-react';
+import type { ActiveTab } from './Header';
+
+interface MobileNavProps {
+  activeTab: ActiveTab;
+  shortlistCount: number;
+  onSelectTab: (tab: ActiveTab) => void;
+}
+
+export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavProps) {
+  return (
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+    >
+      <div className="mx-auto grid max-w-sm grid-cols-3 gap-1">
+        <button
+          type="button"
+          onClick={() => onSelectTab('discover')}
+          className={`flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'discover' ? 'text-[#E06354]' : 'text-[#7C7166]'
+          }`}
+        >
+          <Compass className="h-5 w-5" />
+          <span>Discover</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectTab('shortlist')}
+          className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'shortlist' ? 'text-[#E06354]' : 'text-[#7C7166]'
+          }`}
+        >
+          <div className="relative">
+            <Heart className={`h-5 w-5 ${activeTab === 'shortlist' ? 'fill-current' : ''}`} />
+            {shortlistCount > 0 && (
+              <span className="absolute -top-1 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E06354] px-1 text-[9px] font-bold text-white">
+                {shortlistCount > 99 ? '99+' : shortlistCount}
+              </span>
+            )}
+          </div>
+          <span>Shortlist</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectTab('explore')}
+          className={`flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'explore' ? 'text-[#E06354]' : 'text-[#7C7166]'
+          }`}
+        >
+          <Search className="h-5 w-5" />
+          <span>Explore</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
