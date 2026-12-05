@@ -78,9 +78,6 @@ export function FilterDrawer({
             <h2 className="font-serif text-xl font-semibold text-[#1F1C19]">
               Filters & Preferences
             </h2>
-            <p className="text-xs text-[#7D7267]">
-              {deckRemainingCount.toLocaleString()} unseen · {matchingPoolCount.toLocaleString()} matching names
-            </p>
           </div>
           <button
             type="button"
@@ -319,14 +316,6 @@ export function FilterDrawer({
           {passedCount > 0 && (
             <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4">
               <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#1F1C19]">
-                    Bring back passed names
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#7D7267]">
-                    Return {passedCount.toLocaleString()} passed names to your deck. Your shortlist stays untouched.
-                  </p>
-                </div>
                 <button
                   type="button"
                   onClick={onResetPassed}
