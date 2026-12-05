@@ -216,12 +216,6 @@ export function ShortlistView({
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
             Your Shortlist
           </h1>
-          <p className="mt-1 text-sm text-[#6E655D]">
-            {allItems.length} saved {allItems.length === 1 ? 'name' : 'names'}
-            {topPicksCount > 0 && ` · ${topPicksCount} Top ${topPicksCount === 1 ? 'Pick' : 'Picks'}`}
-            {partnerList && ` · ${mutualMatchIds.length} mutual ${mutualMatchIds.length === 1 ? 'match' : 'matches'}`}
-            {' · '}Stored locally in this browser
-          </p>
         </div>
 
         {/* Share & Export actions */}
