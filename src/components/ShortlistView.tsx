@@ -154,9 +154,6 @@ export function ShortlistView({
         <h2 className="mt-5 font-serif text-2xl font-semibold text-[#1F1C19]">
           Your shortlist is waiting
         </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#6E655D]">
-          Swipe right on names you love — or swipe up for Top Picks. Everything is saved automatically in your browser with no account needed.
-        </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -182,14 +179,14 @@ export function ShortlistView({
             className="mt-6 w-full max-w-md rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm"
           >
             <label className="block text-xs font-semibold text-[#1F1C19]">
-              Paste your partner’s Kindred share link or code
+              Paste your partner’s Kindred share link
             </label>
             <div className="mt-2 flex gap-2">
               <input
                 type="text"
                 value={partnerInput}
                 onChange={(e) => setPartnerInput(e.target.value)}
-                placeholder="https://...#partner=k1...."
+                placeholder="Paste link..."
                 className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] focus:border-[#E06354] focus:outline-none"
               />
               <button
@@ -271,11 +268,8 @@ export function ShortlistView({
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#1D4E38]">
                 <Sparkles className="h-4 w-4 text-[#2E7D5B]" />
-                Zero-Login Partner Match
+                Partner Match
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#466A59]">
-                Share your shortlist link with your partner — or paste theirs below — to instantly reveal names you both loved. Everything stays private in your browser.
-              </p>
             </div>
             <button
               type="button"
@@ -292,7 +286,7 @@ export function ShortlistView({
             <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5">
               <p className="text-xs font-semibold text-[#1F1C19]">1. Share your shortlist</p>
               <p className="mt-0.5 text-[11px] text-[#7A7065]">
-                Sends a private link encoding your {allItems.length} shortlisted names.
+                Send a private link encoding your shortlisted names.
               </p>
               <button
                 type="button"
@@ -322,7 +316,7 @@ export function ShortlistView({
             >
               <p className="text-xs font-semibold text-[#1F1C19]">2. Compare with partner</p>
               <p className="mt-0.5 text-[11px] text-[#7A7065]">
-                Paste their Kindred link or code to see Mutual Matches.
+                Paste their Kindred link to see mutual matches.
               </p>
               <div className="mt-3 flex gap-2">
                 <input
@@ -551,7 +545,7 @@ export function ShortlistView({
                             setEditingNoteId(null);
                           }
                         }}
-                        placeholder="Add a personal note (e.g. middle name ideas)..."
+                        placeholder="Add a personal note (e.g. middle name ideas)"
                         maxLength={140}
                         className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#1F1C19] focus:border-[#E06354] focus:outline-none"
                       />
