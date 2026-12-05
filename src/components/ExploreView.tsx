@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Globe2, Heart, Search, Volume2, X } from 'lucide-react';
-import { ALL_NAMES, DISTINCT_ORIGINS_COUNT } from '../data/names';
+import { ALL_NAMES } from '../data/names';
 import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
 import { canSpeak, speakName } from '../utils/speech';
 

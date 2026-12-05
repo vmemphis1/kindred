@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Sparkles, Undo2, X } from 'lucide-react';
-import { ALL_NAMES, DISTINCT_ORIGINS_COUNT } from './data/names';
+import { ALL_NAMES } from './data/names';
 import { useKindredStore } from './hooks/useKindredStore';
 import { Header, type ActiveTab } from './components/Header';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -201,7 +201,6 @@ export default function App() {
         isOpen={filtersOpen}
         filters={store.state.filters}
         surname={store.state.surname}
-        matchingPoolCount={store.matchingPoolCount}
         deckRemainingCount={store.deck.length}
         passedCount={store.passedCount}
         onClose={() => setFiltersOpen(false)}
@@ -218,7 +217,6 @@ export default function App() {
       {!store.state.hasOnboarded && (
         <OnboardingModal
           totalNames={ALL_NAMES.length}
-          distinctOrigins={DISTINCT_ORIGINS_COUNT}
           girlCount={genderCounts.girl}
           boyCount={genderCounts.boy}
           unisexCount={genderCounts.unisex}

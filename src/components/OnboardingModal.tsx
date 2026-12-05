@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Globe2, Heart, Sparkles } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 import type { GenderFilter } from '../types';
 
 interface OnboardingModalProps {
   totalNames: number;
-  distinctOrigins: number;
   girlCount: number;
   boyCount: number;
   unisexCount: number;
@@ -13,7 +12,6 @@ interface OnboardingModalProps {
 
 export function OnboardingModal({
   totalNames,
-  distinctOrigins,
   girlCount,
   boyCount,
   unisexCount,

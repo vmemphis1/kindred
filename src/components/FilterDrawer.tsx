@@ -13,7 +13,6 @@ interface FilterDrawerProps {
   isOpen: boolean;
   filters: FilterState;
   surname: string;
-  matchingPoolCount: number;
   deckRemainingCount: number;
   passedCount: number;
   onClose: () => void;
@@ -29,7 +28,6 @@ export function FilterDrawer({
   isOpen,
   filters,
   surname,
-  matchingPoolCount,
   deckRemainingCount,
   passedCount,
   onClose,
