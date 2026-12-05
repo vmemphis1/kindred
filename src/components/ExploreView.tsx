@@ -62,9 +62,6 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
             Explore Global Names
           </h1>
-          <p className="mt-1 text-sm text-[#6E655D]">
-            Search {ALL_NAMES.length.toLocaleString()} names across {DISTINCT_ORIGINS_COUNT}+ cultures by name, heritage, or meaning.
-          </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065]">
           <Globe2 className="h-3.5 w-3.5" />
@@ -84,7 +81,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                 setQuery(e.target.value);
                 setVisibleCount(60);
               }}
-              placeholder='Search by name, culture, or meaning (e.g. "moon", "Japanese", "peace")...'
+              placeholder='Search by name, culture, or meaning'
               className="w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pr-10 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15"
             />
             {query && (
