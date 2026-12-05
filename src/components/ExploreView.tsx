@@ -183,7 +183,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                         <h3 className="font-serif text-xl font-semibold text-[#1F1C19]">
                           {item.name}
                           {cleanSurname && (
-                            <span className="ml-1 text-base font-normal italic text-[#94887B]">
+                            <span className="ml-1 text-base font-medium text-[#94887B]">
                               {cleanSurname}
                             </span>
                           )}

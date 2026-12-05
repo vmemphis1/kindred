@@ -1,4 +1,5 @@
 import type { BabyName, CulturalRegion, Gender, NameVibe, RawGender, RawNameTuple } from '../types';
+import { EVERYDAY_CLASSIC_NAMES } from './regions/everyday-classic';
 import { EAST_SOUTHEAST_ASIAN_NAMES } from './regions/east-southeast-asian';
 import { SOUTH_ASIAN_NAMES } from './regions/south-asian';
 import { MIDDLE_EASTERN_CENTRAL_ASIAN_NAMES } from './regions/middle-eastern-central-asian';
@@ -11,6 +12,7 @@ import { AMERICAS_INDIGENOUS_NAMES } from './regions/americas-indigenous';
 import { OCEANIC_PACIFIC_NAMES } from './regions/oceanic-pacific';
 
 const REGION_BUNDLES: readonly [CulturalRegion, readonly RawNameTuple[]][] = [
+  ['everyday-classic', EVERYDAY_CLASSIC_NAMES],
   ['east-southeast-asian', EAST_SOUTHEAST_ASIAN_NAMES],
   ['south-asian', SOUTH_ASIAN_NAMES],
   ['middle-eastern-central-asian', MIDDLE_EASTERN_CENTRAL_ASIAN_NAMES],
@@ -142,15 +144,18 @@ function buildInterleavedOrder(names: BabyName[]): BabyName[] {
 
   while (added) {
     added = false;
-    // Rotate starting region each round for natural variety
+    // Rotate starting region each round for natural variety; give everyday-classic 2 pulls/round so common favorites blend evenly throughout
     for (let k = 0; k < regionKeys.length; k++) {
       const region = regionKeys[(k + round * 3) % regionKeys.length];
       const bucket = buckets.get(region);
-      if (bucket && bucket.length > 0) {
-        const next = bucket.pop();
-        if (next) {
-          result.push(next);
-          added = true;
+      const pulls = region === 'everyday-classic' ? 2 : 1;
+      for (let p = 0; p < pulls; p++) {
+        if (bucket && bucket.length > 0) {
+          const next = bucket.pop();
+          if (next) {
+            result.push(next);
+            added = true;
+          }
         }
       }
     }

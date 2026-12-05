@@ -282,7 +282,7 @@ export function SwipeCard({
           </h2>
 
           {cleanSurname && (
-            <p className="mt-1 font-serif text-xl italic text-[#8D8176]">
+            <p className="mt-1 font-serif text-xl font-medium text-[#8D8176]">
               {item.name} {cleanSurname}
             </p>
           )}

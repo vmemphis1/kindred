@@ -3,6 +3,7 @@ export type Gender = 'girl' | 'boy' | 'unisex';
 export type GenderFilter = 'all' | 'girl' | 'boy' | 'unisex';
 
 export type CulturalRegion =
+  | 'everyday-classic'
   | 'east-southeast-asian'
   | 'south-asian'
   | 'middle-eastern-central-asian'
@@ -96,6 +97,13 @@ export interface RegionMeta {
 }
 
 export const REGIONS: RegionMeta[] = [
+  {
+    id: 'everyday-classic',
+    label: 'Everyday & Classic',
+    shortLabel: 'Everyday & Classic',
+    accent: '#D96B52',
+    examples: 'Mike, Aaron, Jack, Emily, Olivia, Noah, Grace, James',
+  },
   {
     id: 'east-southeast-asian',
     label: 'East & Southeast Asian',

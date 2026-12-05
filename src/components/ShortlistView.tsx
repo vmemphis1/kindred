@@ -451,7 +451,7 @@ export function ShortlistView({
                         <h3 className="font-serif text-2xl font-semibold tracking-tight text-[#1F1C19]">
                           {item.name}
                           {cleanSurname && (
-                            <span className="ml-1.5 font-normal italic text-[#8D8176]">
+                            <span className="ml-1.5 font-medium text-[#8D8176]">
                               {cleanSurname}
                             </span>
                           )}
