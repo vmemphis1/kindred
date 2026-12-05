@@ -44,17 +44,10 @@ export function OnboardingModal({
           >
             Welcome to Kindred
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6E655D]">
-            Swipe through <span className="font-semibold text-[#1F1C19]">{totalNames.toLocaleString()}</span> baby names
-            with meanings from <span className="font-semibold text-[#1F1C19]">{distinctOrigins}+ cultures</span> worldwide.
-          </p>
         </div>
 
         {/* Gender picker */}
         <div className="mt-6">
-          <p className="mb-2.5 text-center text-xs font-semibold tracking-wider text-[#8C8177] uppercase">
-            Who are you naming?
-          </p>
           <div className="grid grid-cols-3 gap-2.5">
             {(
               [
@@ -121,7 +114,7 @@ export function OnboardingModal({
             htmlFor="onboarding-surname"
             className="mb-1.5 block text-xs font-medium text-[#6E655D]"
           >
-            Family last name <span className="text-[#9E9388]">(optional — previews full name on cards)</span>
+            Family last name <span className="text-[#9E9388]">(optional)</span>
           </label>
           <input
             id="onboarding-surname"
@@ -142,11 +135,6 @@ export function OnboardingModal({
         >
           Start Swiping Names
         </button>
-
-        <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#8C8177]">
-          <Globe2 className="h-3.5 w-3.5" />
-          <span>No sign-in required · Shortlist saves automatically in your browser</span>
-        </div>
       </div>
     </div>
   );
