@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Sparkles } from 'lucide-react';
+import { Heart} from 'lucide-react';
 import type { GenderFilter } from '../types';
 
 interface OnboardingModalProps {
@@ -51,21 +51,21 @@ export function OnboardingModal({
               [
                 {
                   id: 'girl',
-                  label: 'Baby Girl',
+                  label: 'Girl',
                   count: girlCount,
                   activeClass: 'border-[#C95D63] bg-[#FDF0F0] text-[#9E3B41] ring-2 ring-[#C95D63]/20',
                   dotClass: 'bg-[#C95D63]',
                 },
                 {
                   id: 'boy',
-                  label: 'Baby Boy',
+                  label: 'Boy',
                   count: boyCount,
                   activeClass: 'border-[#3B6E8C] bg-[#EEF5F9] text-[#285068] ring-2 ring-[#3B6E8C]/20',
                   dotClass: 'bg-[#3B6E8C]',
                 },
                 {
                   id: 'all',
-                  label: 'Both / All',
+                  label: 'All',
                   count: totalNames,
                   activeClass: 'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20',
                   dotClass: 'bg-[#E06354]',
@@ -101,8 +101,7 @@ export function OnboardingModal({
                 : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7]'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#4A7C59]" />
-            Gender-neutral / Unisex names only ({unisexCount})
+            Unisex ({unisexCount})
           </button>
         </div>
 
@@ -112,14 +111,14 @@ export function OnboardingModal({
             htmlFor="onboarding-surname"
             className="mb-1.5 block text-xs font-medium text-[#6E655D]"
           >
-            Family last name <span className="text-[#9E9388]">(optional)</span>
+            Last name <span className="text-[#9E9388]">(optional)</span>
           </label>
           <input
             id="onboarding-surname"
             type="text"
             value={surname}
             onChange={(e) => setSurname(e.target.value)}
-            placeholder="e.g. O'Connor, Patel, Chen..."
+            placeholder="Last name..."
             maxLength={32}
             className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20"
           />
@@ -131,7 +130,7 @@ export function OnboardingModal({
           onClick={() => onComplete(selectedGender, surname)}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] cursor-pointer"
         >
-          Start Swiping Names
+          Enter
         </button>
       </div>
     </div>
