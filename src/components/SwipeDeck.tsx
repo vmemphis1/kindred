@@ -43,6 +43,7 @@ export function SwipeDeck({
   onGoToShortlist,
 }: SwipeDeckProps) {
   const [dragProgress, setDragProgress] = useState(0);
+  const [isTopDragging, setIsTopDragging] = useState(false);
   const [programmaticExit, setProgrammaticExit] = useState<{
     cardId: string;
     direction: SwipeDirection;
@@ -64,6 +65,7 @@ export function SwipeDeck({
   const handleCardComplete = useCallback(
     (item: BabyName, direction: SwipeDirection) => {
       setDragProgress(0);
+      setIsTopDragging(false);
       setProgrammaticExit(null);
 
       const decision = direction === 'right' ? 'like' : direction === 'up' ? 'super' : 'pass';
@@ -208,12 +210,14 @@ export function SwipeDeck({
               isTop={isTop}
               stackIndex={stackIndex}
               dragProgressOfTop={dragProgress}
+              isTopDragging={isTopDragging}
               programmaticExit={
                 isTop && programmaticExit?.cardId === card.id
                   ? programmaticExit.direction
                   : null
               }
               onDragProgressChange={isTop ? setDragProgress : undefined}
+              onDraggingChange={isTop ? setIsTopDragging : undefined}
               onSwipeComplete={
                 isTop ? (dir) => handleCardComplete(card, dir) : undefined
               }

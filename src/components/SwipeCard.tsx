@@ -10,9 +10,17 @@ interface SwipeCardProps {
   isTop: boolean;
   stackIndex: number; // 0 = top, 1 = second, 2 = third
   dragProgressOfTop: number; // 0..1 from top card
+  isTopDragging: boolean;
   programmaticExit: SwipeDirection | null;
   onDragProgressChange?: (progress: number) => void;
+  onDraggingChange?: (dragging: boolean) => void;
   onSwipeComplete?: (direction: SwipeDirection) => void;
+}
+
+interface ExitMotion {
+  direction: SwipeDirection;
+  durationMs: number;
+  programmatic: boolean;
 }
 
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
@@ -29,63 +37,135 @@ export function SwipeCard({
   isTop,
   stackIndex,
   dragProgressOfTop,
+  isTopDragging,
   programmaticExit,
   onDragProgressChange,
+  onDraggingChange,
   onSwipeComplete,
 }: SwipeCardProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
-  const [exiting, setExiting] = useState<SwipeDirection | null>(null);
+  const [exitMotion, setExitMotion] = useState<ExitMotion | null>(null);
+  const [exitFading, setExitFading] = useState(false);
 
   const dragStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const samplesRef = useRef<Array<{ x: number; y: number; t: number }>>([]);
   const cardRef = useRef<HTMLDivElement>(null);
   const hasCompletedRef = useRef(false);
+  const rafIdsRef = useRef<number[]>([]);
+  const timerRef = useRef<number | null>(null);
 
   const regionMeta = REGION_META_MAP.get(item.region);
   const genderStyle = GENDER_BADGE[item.gender];
+  const exiting = exitMotion?.direction ?? null;
+
+  // Clean up any pending animation frames or timers on unmount
+  useEffect(() => {
+    return () => {
+      for (const id of rafIdsRef.current) {
+        window.cancelAnimationFrame(id);
+      }
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleAfterPaint = (fn: () => void) => {
+    const id1 = window.requestAnimationFrame(() => {
+      const id2 = window.requestAnimationFrame(fn);
+      rafIdsRef.current.push(id2);
+    });
+    rafIdsRef.current.push(id1);
+  };
+
+  const triggerExit = (
+    direction: SwipeDirection,
+    opts?: { programmatic?: boolean; currentX?: number; currentY?: number; vx?: number; vy?: number },
+  ) => {
+    if (hasCompletedRef.current) return;
+    hasCompletedRef.current = true;
+
+    const programmatic = Boolean(opts?.programmatic);
+    const curX = opts?.currentX ?? 0;
+    const curY = opts?.currentY ?? 0;
+    const vx = opts?.vx ?? 0;
+    const vy = opts?.vy ?? 0;
+
+    // Natural glide duration: slightly faster for brisk flicks, unhurried for gentle drags & keyboard
+    const releaseSpeed = Math.hypot(vx, vy);
+    const durationMs = programmatic
+      ? 470
+      : Math.round(Math.max(360, Math.min(470, 460 - releaseSpeed * 85)));
+
+    let targetX = curX;
+    let targetY = curY;
+
+    if (direction === 'right') {
+      targetX = Math.max(460, curX + 340);
+      targetY = programmatic
+        ? 34
+        : curY + Math.max(-120, Math.min(160, vy * 180 + 26));
+    } else if (direction === 'left') {
+      targetX = Math.min(-460, curX - 340);
+      targetY = programmatic
+        ? 34
+        : curY + Math.max(-120, Math.min(160, vy * 180 + 26));
+    } else {
+      targetX = programmatic
+        ? 0
+        : curX + Math.max(-120, Math.min(120, vx * 160));
+      targetY = Math.min(-480, curY - 360);
+    }
+
+    setIsDragging(false);
+    onDraggingChange?.(false);
+    setExitMotion({ direction, durationMs, programmatic });
+
+    // Wait for browser to commit the non-'none' CSS transition before applying target transform
+    scheduleAfterPaint(() => {
+      setOffset({ x: targetX, y: targetY });
+      setExitFading(true);
+      onDragProgressChange?.(1);
+    });
+
+    timerRef.current = window.setTimeout(() => {
+      onSwipeComplete?.(direction);
+    }, durationMs + 20);
+  };
 
   // Trigger exit when parent clicks Pass / Like / Super-Like or presses keyboard arrow
   useEffect(() => {
-    if (!isTop || !programmaticExit || exiting) return;
-    triggerExit(programmaticExit);
+    if (!isTop || !programmaticExit || exitMotion) return;
+    triggerExit(programmaticExit, { programmatic: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [programmaticExit, isTop]);
 
-  const triggerExit = (direction: SwipeDirection) => {
-    if (hasCompletedRef.current) return;
-    hasCompletedRef.current = true;
-    setIsDragging(false);
-    setExiting(direction);
-    onDragProgressChange?.(1);
-
-    if (direction === 'right') {
-      setOffset({ x: 560, y: 36 });
-    } else if (direction === 'left') {
-      setOffset({ x: -560, y: 36 });
-    } else {
-      setOffset({ x: 0, y: -560 });
-    }
-
-    window.setTimeout(() => {
-      onSwipeComplete?.(direction);
-    }, 260);
-  };
-
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isTop || exiting) return;
-    // Let clicks on interactive buttons (like speech) pass through cleanly
+    if (!isTop || exitMotion) return;
     if ((e.target as HTMLElement).closest('button')) return;
 
-    dragStartRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
+    const now = performance.now();
+    dragStartRef.current = { x: e.clientX, y: e.clientY, time: now };
+    samplesRef.current = [{ x: e.clientX, y: e.clientY, t: now }];
     setIsDragging(true);
+    onDraggingChange?.(true);
     cardRef.current?.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current || !isTop || exiting) return;
+    if (!isDragging || !dragStartRef.current || !isTop || exitMotion) return;
+    const now = performance.now();
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
     setOffset({ x: dx, y: dy });
+
+    // Keep recent ~90ms of pointer samples for accurate release velocity
+    const samples = samplesRef.current;
+    samples.push({ x: e.clientX, y: e.clientY, t: now });
+    while (samples.length > 2 && now - samples[0].t > 90) {
+      samples.shift();
+    }
 
     const progress = Math.min(1, Math.max(Math.abs(dx) / 140, Math.max(0, -dy) / 130));
     onDragProgressChange?.(progress);
@@ -97,28 +177,39 @@ export function SwipeCard({
       cardRef.current.releasePointerCapture(e.pointerId);
     }
 
+    const now = performance.now();
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
-    const dt = Math.max(16, performance.now() - dragStartRef.current.time);
-    const vx = dx / dt; // px/ms
-    const vy = dy / dt;
+
+    // Measure recent release velocity rather than whole-gesture average
+    const samples = samplesRef.current;
+    const oldest = samples[0] ?? {
+      x: dragStartRef.current.x,
+      y: dragStartRef.current.y,
+      t: dragStartRef.current.time,
+    };
+    const recentDt = Math.max(16, now - oldest.t);
+    const vx = (e.clientX - oldest.x) / recentDt; // px/ms
+    const vy = (e.clientY - oldest.y) / recentDt;
 
     dragStartRef.current = null;
-    setIsDragging(false);
+    samplesRef.current = [];
 
     // Determine whether swipe crossed distance or velocity threshold
-    if (dx > 105 || (dx > 52 && vx > 0.42)) {
-      triggerExit('right');
-    } else if (dx < -105 || (dx < -52 && vx < -0.42)) {
-      triggerExit('left');
-    } else if (dy < -105 && Math.abs(dx) < 95) {
-      triggerExit('up');
-    } else if (dy < -65 && vy < -0.5 && Math.abs(dx) < 85) {
-      triggerExit('up');
+    if (dx > 105 || (dx > 52 && vx > 0.48)) {
+      triggerExit('right', { currentX: dx, currentY: dy, vx, vy });
+    } else if (dx < -105 || (dx < -52 && vx < -0.48)) {
+      triggerExit('left', { currentX: dx, currentY: dy, vx, vy });
+    } else if ((dy < -105 || (dy < -65 && vy < -0.52)) && Math.abs(dx) < 95) {
+      triggerExit('up', { currentX: dx, currentY: dy, vx, vy });
     } else {
-      // Snap back smoothly
-      setOffset({ x: 0, y: 0 });
-      onDragProgressChange?.(0);
+      // Smooth spring settle back to center
+      setIsDragging(false);
+      onDraggingChange?.(false);
+      scheduleAfterPaint(() => {
+        setOffset({ x: 0, y: 0 });
+        onDragProgressChange?.(0);
+      });
     }
   };
 
@@ -127,14 +218,21 @@ export function SwipeCard({
   let opacity = 1;
   let transition = isDragging
     ? 'none'
-    : 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+    : 'transform 0.42s cubic-bezier(0.18, 1.14, 0.32, 1), opacity 0.3s ease';
 
   if (isTop) {
-    const rotation = exiting === 'up' ? 0 : offset.x * 0.048;
+    const rawRotation = exiting === 'up' ? offset.x * 0.015 : offset.x * 0.04;
+    const rotation = Math.max(-18, Math.min(18, rawRotation));
     transform = `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${rotation}deg)`;
-    if (exiting) {
-      opacity = 0;
-      transition = 'transform 0.27s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease';
+    if (exitMotion) {
+      opacity = exitFading ? 0 : 1;
+      const { durationMs, programmatic } = exitMotion;
+      const curve = programmatic
+        ? 'cubic-bezier(0.32, 0.08, 0.24, 1)'
+        : 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+      const fadeDelay = Math.round(durationMs * 0.38);
+      const fadeDuration = Math.round(durationMs * 0.58);
+      transition = `transform ${durationMs}ms ${curve}, opacity ${fadeDuration}ms ease ${fadeDelay}ms`;
     }
   } else {
     const p = dragProgressOfTop;
@@ -148,7 +246,9 @@ export function SwipeCard({
 
     transform = `translate3d(0, ${ty}px, 0) scale(${scale})`;
     opacity = stackIndex === 1 ? 0.92 + 0.08 * p : 0.65 + 0.27 * p;
-    transition = p > 0 ? 'transform 0.08s linear, opacity 0.08s linear' : 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+    transition = isTopDragging
+      ? 'none'
+      : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease';
   }
 
   // Stamp intensities (0..1)
@@ -188,7 +288,7 @@ export function SwipeCard({
       }}
       className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] border border-[#E9E0D2] bg-white select-none ${
         isTop
-          ? 'card-shadow cursor-grab active:cursor-grabbing'
+          ? 'card-shadow will-change-transform cursor-grab active:cursor-grabbing'
           : 'card-shadow-back pointer-events-none'
       }`}
     >
