@@ -176,19 +176,6 @@ export function SwipeDeck({
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pt-3 pb-24 sm:pt-5 sm:pb-10">
-      {/* Subtle Counter Pill */}
-      <div className="mb-3 flex items-center gap-2 text-xs font-medium text-[#8C8177]">
-        <span>
-          <strong className="font-semibold text-[#4E463F]">{deck.length.toLocaleString()}</strong> names to explore
-        </span>
-        {seenInPool > 0 && (
-          <>
-            <span className="opacity-40">·</span>
-            <span>{seenInPool.toLocaleString()} swiped</span>
-          </>
-        )}
-      </div>
-
       {/* Card Stack Container */}
       <div className="relative h-[440px] w-full max-w-[380px] sm:h-[480px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}
