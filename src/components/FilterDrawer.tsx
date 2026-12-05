@@ -1,4 +1,4 @@
-import { Globe2, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Globe2, Sparkles, X } from 'lucide-react';
 import { REGION_COUNTS } from '../data/names';
 import {
   ALL_VIBES,
@@ -14,12 +14,10 @@ interface FilterDrawerProps {
   filters: FilterState;
   surname: string;
   deckRemainingCount: number;
-  passedCount: number;
   onClose: () => void;
   onUpdateFilters: (updater: Partial<FilterState>) => void;
   onResetFilters: () => void;
   onSetSurname: (surname: string) => void;
-  onResetPassed: () => void;
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -29,12 +27,10 @@ export function FilterDrawer({
   filters,
   surname,
   deckRemainingCount,
-  passedCount,
   onClose,
   onUpdateFilters,
   onResetFilters,
   onSetSurname,
-  onResetPassed,
 }: FilterDrawerProps) {
   if (!isOpen) return null;
 
@@ -309,22 +305,6 @@ export function FilterDrawer({
               })}
             </div>
           </section>
-
-          {/* Re-swipe Passed Names */}
-          {passedCount > 0 && (
-            <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4">
-              <div className="flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={onResetPassed}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-3 py-2 text-xs font-semibold text-[#1F1C19] hover:bg-[#F0E8DC] cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
-                </button>
-              </div>
-            </section>
-          )}
         </div>
 
         {/* Footer */}

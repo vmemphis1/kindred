@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Globe2, Heart, Search, Volume2, X } from 'lucide-react';
+import { Globe2, Heart, Search, X } from 'lucide-react';
 import { ALL_NAMES } from '../data/names';
 import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
-import { canSpeak, speakName } from '../utils/speech';
 
 interface ExploreViewProps {
   shortlist: Record<string, ShortlistEntry>;
@@ -37,7 +36,6 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
   const [region, setRegion] = useState<CulturalRegion | 'all'>('all');
   const [visibleCount, setVisibleCount] = useState(60);
 
-  const speechAvailable = canSpeak();
   const cleanSurname = surname.trim();
 
   const matches = useMemo(() => {
@@ -192,16 +190,6 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                         </h3>
                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#7D7267]">
                           <span>/{item.pronunciation}/</span>
-                          {speechAvailable && (
-                            <button
-                              type="button"
-                              onClick={() => speakName(item.name)}
-                              aria-label={`Pronounce ${item.name}`}
-                              className="inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-[#F3ECE2] hover:text-[#1F1C19] cursor-pointer"
-                            >
-                              <Volume2 className="h-3 w-3" />
-                            </button>
-                          )}
                         </div>
                       </div>
 

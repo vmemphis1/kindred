@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe2, Heart, Sparkles, Star, Volume2, X } from 'lucide-react';
+import { Globe2, Heart, Sparkles, Star, X } from 'lucide-react';
 import { REGIONS, type BabyName } from '../types';
-import { canSpeak, speakName } from '../utils/speech';
 
 export type SwipeDirection = 'left' | 'right' | 'up';
 
@@ -14,7 +13,6 @@ interface SwipeCardProps {
   programmaticExit: SwipeDirection | null;
   onDragProgressChange?: (progress: number) => void;
   onSwipeComplete?: (direction: SwipeDirection) => void;
-  showGestureHint?: boolean;
 }
 
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
@@ -34,7 +32,6 @@ export function SwipeCard({
   programmaticExit,
   onDragProgressChange,
   onSwipeComplete,
-  showGestureHint,
 }: SwipeCardProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -44,7 +41,6 @@ export function SwipeCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const hasCompletedRef = useRef(false);
 
-  const speechAvailable = canSpeak();
   const regionMeta = REGION_META_MAP.get(item.region);
   const genderStyle = GENDER_BADGE[item.gender];
 
@@ -196,12 +192,6 @@ export function SwipeCard({
           : 'card-shadow-back pointer-events-none'
       }`}
     >
-      {/* Subtle cultural accent stripe along top */}
-      <div
-        className="h-1.5 w-full shrink-0"
-        style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
-      />
-
       {/* Swipe visual tint overlay */}
       {isTop && (rightStamp > 0 || leftStamp > 0 || upStamp > 0) && (
         <div
@@ -297,25 +287,11 @@ export function SwipeCard({
             </p>
           )}
 
-          {/* Pronunciation pill + audio trigger */}
-          <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#EFE8DC] bg-[#FAF7F2] px-3.5 py-1.5">
+          {/* Pronunciation pill */}
+          <div className="mt-3.5 inline-flex items-center rounded-full border border-[#EFE8DC] bg-[#FAF7F2] px-3.5 py-1.5">
             <span className="text-xs font-medium tracking-wide text-[#6A6056]">
               /{item.pronunciation}/
             </span>
-            {speechAvailable && isTop && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakName(cleanSurname ? `${item.name} ${cleanSurname}` : item.name);
-                }}
-                aria-label={`Pronounce ${item.name}`}
-                title="Listen to pronunciation"
-                className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-[#8B7E72] transition-colors hover:bg-[#ECE3D5] hover:text-[#1F1C19] cursor-pointer"
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-              </button>
-            )}
           </div>
 
           {/* Meaning Editorial Box */}
@@ -343,16 +319,7 @@ export function SwipeCard({
                 </span>
               ))}
             </div>
-            <span className="text-[11px] font-medium text-[#9A8F83]">
-              {item.syllables} {item.syllables === 1 ? 'syllable' : 'syllables'}
-            </span>
           </div>
-
-          {showGestureHint && isTop && (
-            <p className="text-center text-[11px] text-[#A2978C]">
-              Drag right to shortlist · left to pass · up for Top Pick
-            </p>
-          )}
         </div>
       </div>
     </div>

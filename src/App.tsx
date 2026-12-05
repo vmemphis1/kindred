@@ -202,15 +202,10 @@ export default function App() {
         filters={store.state.filters}
         surname={store.state.surname}
         deckRemainingCount={store.deck.length}
-        passedCount={store.passedCount}
         onClose={() => setFiltersOpen(false)}
         onUpdateFilters={store.updateFilters}
         onResetFilters={store.resetFilters}
         onSetSurname={store.setSurname}
-        onResetPassed={() => {
-          store.resetPassedNames();
-          showToast('Passed names returned to your deck');
-        }}
       />
 
       {/* First-visit quick onboarding */}

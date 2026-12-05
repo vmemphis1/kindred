@@ -35,12 +35,12 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onSelectTab('discover')}
-          className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-85 cursor-pointer"
+          className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-85 md:justify-self-start cursor-pointer"
         >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E06354] text-[#FAF7F2] shadow-sm shadow-[#E06354]/25">
             <Heart className="h-4.5 w-4.5 fill-current" />
@@ -49,16 +49,13 @@ export function Header({
             <span className="font-serif text-xl font-semibold tracking-tight text-[#1F1C19]">
               Kindred
             </span>
-            <span className="hidden text-[11px] font-medium text-[#8A7F74] sm:block">
-              Global Baby Names
-            </span>
           </div>
         </button>
 
         {/* Center Navigation Pills (Desktop) */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 rounded-full border border-[#E7DFD3] bg-white/85 p-1 shadow-xs md:flex"
+          className="hidden items-center gap-1 rounded-full border border-[#E7DFD3] bg-white/85 p-1 shadow-xs md:flex md:justify-self-center"
         >
           <button
             type="button"
@@ -123,12 +120,12 @@ export function Header({
         </nav>
 
         {/* Right Controls: Gender quick toggle + Filters */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:justify-self-end">
           {activeTab === 'discover' && (
             <div
               role="group"
               aria-label="Filter by baby gender"
-              className="hidden items-center rounded-full border border-[#E7DFD3] bg-white p-0.5 sm:flex"
+              className="hidden items-center rounded-full border border-[#E7DFD3] bg-white p-0.5 lg:flex"
             >
               {GENDER_OPTIONS.map((opt) => {
                 const active = gender === opt.id;
@@ -192,9 +189,9 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile compact gender bar when on Discover */}
+      {/* Compact gender bar when on Discover (below lg) */}
       {activeTab === 'discover' && (
-        <div className="flex items-center justify-center border-t border-[#EFE8DC] bg-[#FAF7F2]/95 px-4 py-2 sm:hidden">
+        <div className="flex items-center justify-center border-t border-[#EFE8DC] bg-[#FAF7F2]/95 px-4 py-2 lg:hidden">
           <div
             role="group"
             aria-label="Filter by baby gender"

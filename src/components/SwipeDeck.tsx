@@ -48,7 +48,6 @@ export function SwipeDeck({
     direction: SwipeDirection;
   } | null>(null);
   const [sparkleKey, setSparkleKey] = useState(0);
-  const [swipesThisSession, setSwipesThisSession] = useState(0);
 
   const topCard = deck[0];
   const visibleCards = deck.slice(0, 3);
@@ -66,7 +65,6 @@ export function SwipeDeck({
     (item: BabyName, direction: SwipeDirection) => {
       setDragProgress(0);
       setProgrammaticExit(null);
-      setSwipesThisSession((n) => n + 1);
 
       const decision = direction === 'right' ? 'like' : direction === 'up' ? 'super' : 'pass';
       if (decision === 'super') {
@@ -219,7 +217,6 @@ export function SwipeDeck({
               onSwipeComplete={
                 isTop ? (dir) => handleCardComplete(card, dir) : undefined
               }
-              showGestureHint={swipesThisSession < 3}
             />
           );
         })}
@@ -272,14 +269,6 @@ export function SwipeDeck({
           <Heart className="h-7 w-7 fill-current" />
         </button>
       </div>
-
-      {/* Desktop Keyboard Hints */}
-      <p className="mt-4 hidden text-[11px] text-[#9E9388] sm:block">
-        Keyboard: <kbd className="rounded border border-[#E2D9CC] bg-white px-1.5 py-0.5 font-sans text-[10px]">←</kbd> Pass ·{' '}
-        <kbd className="rounded border border-[#E2D9CC] bg-white px-1.5 py-0.5 font-sans text-[10px]">↑</kbd> Top Pick ·{' '}
-        <kbd className="rounded border border-[#E2D9CC] bg-white px-1.5 py-0.5 font-sans text-[10px]">→</kbd> Shortlist ·{' '}
-        <kbd className="rounded border border-[#E2D9CC] bg-white px-1.5 py-0.5 font-sans text-[10px]">Z</kbd> Undo
-      </p>
     </div>
   );
 }

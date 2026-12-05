@@ -12,13 +12,11 @@ import {
   Star,
   Trash2,
   Users,
-  Volume2,
   X,
 } from 'lucide-react';
 import { NAMES_BY_ID } from '../data/names';
 import { REGIONS, type BabyName, type ShortlistEntry } from '../types';
 import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
-import { canSpeak, speakName } from '../utils/speech';
 
 interface ShortlistViewProps {
   shortlist: Record<string, ShortlistEntry>;
@@ -67,7 +65,6 @@ export function ShortlistView({
   const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const speechAvailable = canSpeak();
   const cleanSurname = surname.trim();
   const partnerIdSet = useMemo(() => new Set(partnerList?.ids ?? []), [partnerList]);
 
@@ -475,18 +472,6 @@ export function ShortlistView({
 
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065]">
                         <span>/{item.pronunciation}/</span>
-                        {speechAvailable && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              speakName(cleanSurname ? `${item.name} ${cleanSurname}` : item.name)
-                            }
-                            aria-label={`Hear ${item.name}`}
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#8E8377] hover:bg-[#F3ECE2] hover:text-[#1F1C19] cursor-pointer"
-                          >
-                            <Volume2 className="h-3 w-3" />
-                          </button>
-                        )}
                         <span className="opacity-40">·</span>
                         <span className="inline-flex items-center gap-1 font-medium text-[#544B42]">
                           <span
