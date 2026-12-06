@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Undo2, X } from 'lucide-react';
 import { ALL_NAMES } from './data/names';
+import { useAuth } from './hooks/useAuth';
 import { useKindredStore } from './hooks/useKindredStore';
+import { AccountModal } from './components/AccountModal';
 import { Header, type ActiveTab } from './components/Header';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SwipeDeck } from './components/SwipeDeck';
@@ -19,9 +21,11 @@ interface ToastState {
 }
 
 export default function App() {
-  const store = useKindredStore();
+  const auth = useAuth();
+  const store = useKindredStore(auth.user?.id ?? null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [shortlistPulse, setShortlistPulse] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -93,6 +97,29 @@ export default function App() {
     [store, showToast],
   );
 
+  // Surface OAuth redirect feedback as a toast
+  useEffect(() => {
+    if (!auth.authNotice) return;
+    showToast(auth.authNotice.message, {
+      tone: auth.authNotice.tone === 'success' ? 'match' : 'default',
+    });
+    auth.clearAuthNotice();
+  }, [auth.authNotice, auth.clearAuthNotice, showToast]);
+
+  const handleSignOut = useCallback(async () => {
+    await store.flushSyncBeforeSignOut();
+    await auth.signOut();
+    store.clearLocalData();
+  }, [store, auth]);
+
+  const handleDeleteAccount = useCallback(async () => {
+    const result = await auth.deleteAccount();
+    if (result.ok) {
+      store.clearLocalData();
+    }
+    return result;
+  }, [auth, store]);
+
   return (
     <div className="paper-bg flex min-h-dvh flex-col">
       <Header
@@ -105,6 +132,10 @@ export default function App() {
         activeExtraFilterCount={store.activeExtraFilterCount}
         onOpenFilters={() => setFiltersOpen(true)}
         shortlistPulse={shortlistPulse}
+        user={auth.user}
+        accountsEnabled={auth.accountsEnabled}
+        syncStatus={store.syncStatus}
+        onOpenAccount={() => setAccountOpen(true)}
       />
 
       {/* Partner Import Banner */}
@@ -210,15 +241,42 @@ export default function App() {
       />
 
       {/* First-visit quick onboarding */}
-      {!store.state.hasOnboarded && (
-        <OnboardingModal
-          totalNames={ALL_NAMES.length}
-          girlCount={genderCounts.girl}
-          boyCount={genderCounts.boy}
-          unisexCount={genderCounts.unisex}
-          onComplete={store.completeOnboarding}
-        />
-      )}
+      {!store.state.hasOnboarded &&
+        !auth.loading &&
+        !(auth.user && store.syncStatus === 'syncing') &&
+        !accountOpen && (
+          <OnboardingModal
+            totalNames={ALL_NAMES.length}
+            girlCount={genderCounts.girl}
+            boyCount={genderCounts.boy}
+            unisexCount={genderCounts.unisex}
+            canSignIn={auth.accountsEnabled && !auth.user}
+            onOpenSignIn={() => setAccountOpen(true)}
+            onComplete={store.completeOnboarding}
+          />
+        )}
+
+      {/* Account & Sync Modal */}
+      <AccountModal
+        isOpen={accountOpen}
+        user={auth.user}
+        accountsEnabled={auth.accountsEnabled}
+        googleEnabled={auth.googleEnabled}
+        passkeySupported={auth.passkeySupported}
+        syncStatus={store.syncStatus}
+        lastSyncedAt={store.lastSyncedAt}
+        onClose={() => setAccountOpen(false)}
+        onSignInWithGoogle={auth.signInWithGoogle}
+        onLinkGoogle={auth.linkGoogle}
+        onSignInWithPasskey={auth.signInWithPasskey}
+        onRegisterPasskey={auth.registerPasskey}
+        onDeletePasskey={auth.deletePasskey}
+        onUpdateDisplayName={auth.updateDisplayName}
+        onSyncNow={store.syncNow}
+        onSignOut={handleSignOut}
+        onDeleteAccount={handleDeleteAccount}
+        onNotify={(msg) => showToast(msg)}
+      />
 
       {/* Floating Toast */}
       {toast && (

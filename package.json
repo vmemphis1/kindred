@@ -5,15 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:worker": "wrangler dev",
     "build": "tsc -b && tsc -p worker && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit && tsc -p worker",
+    "cf-typegen": "wrangler types worker/env.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply kindred-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply kindred-db --remote",
     "validate:names": "node scripts/validate-names.mjs",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "deploy:only": "wrangler deploy",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

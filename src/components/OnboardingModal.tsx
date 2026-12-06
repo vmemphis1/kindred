@@ -7,6 +7,8 @@ interface OnboardingModalProps {
   girlCount: number;
   boyCount: number;
   unisexCount: number;
+  canSignIn?: boolean;
+  onOpenSignIn?: () => void;
   onComplete: (gender: GenderFilter, surname: string) => void;
 }
 
@@ -15,6 +17,8 @@ export function OnboardingModal({
   girlCount,
   boyCount,
   unisexCount,
+  canSignIn,
+  onOpenSignIn,
   onComplete,
 }: OnboardingModalProps) {
   const [selectedGender, setSelectedGender] = useState<GenderFilter>('all');
@@ -133,6 +137,16 @@ export function OnboardingModal({
         >
           Enter
         </button>
+
+        {canSignIn && onOpenSignIn && (
+          <button
+            type="button"
+            onClick={onOpenSignIn}
+            className="mt-2.5 w-full py-1 text-center text-xs font-medium text-[#7A7065] transition-colors hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9] cursor-pointer"
+          >
+            Already have an account? <span className="font-semibold underline">Sign in</span>
+          </button>
+        )}
       </div>
     </div>
   );

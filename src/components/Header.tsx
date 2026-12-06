@@ -1,5 +1,5 @@
-import { Compass, Heart, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
-import type { GenderFilter } from '../types';
+import { Compass, Heart, Search, SlidersHorizontal, Sparkles, User } from 'lucide-react';
+import type { AccountUser, GenderFilter, SyncStatus } from '../types';
 import { BrandMark } from './BrandMark';
 
 export type ActiveTab = 'discover' | 'shortlist' | 'explore';
@@ -14,6 +14,17 @@ interface HeaderProps {
   activeExtraFilterCount: number;
   onOpenFilters: () => void;
   shortlistPulse: boolean;
+  user: AccountUser | null;
+  accountsEnabled: boolean;
+  syncStatus: SyncStatus;
+  onOpenAccount: () => void;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'K';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
@@ -33,6 +44,10 @@ export function Header({
   activeExtraFilterCount,
   onOpenFilters,
   shortlistPulse,
+  user,
+  accountsEnabled,
+  syncStatus,
+  onOpenAccount,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md dark:border-[#2E2823]/90 dark:bg-[#161311]/88">
@@ -189,6 +204,44 @@ export function Header({
               </span>
             )}
           </button>
+
+          {/* Account / Sync button */}
+          {(accountsEnabled || user) && (
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              aria-label={user ? `Account (${user.displayName})` : 'Sign in to sync across devices'}
+              title={user ? `${user.displayName} — Account & Sync` : 'Sign in to sync'}
+              className={`relative flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
+                user
+                  ? 'border-[#E4DACE] bg-white p-0.5 pr-0.5 sm:pr-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
+                  : 'border-[#E4DACE] bg-white px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] hover:bg-[#FCFBF9] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
+              }`}
+            >
+              {user ? (
+                <>
+                  <span className="relative flex h-6.5 w-6.5 items-center justify-center rounded-full bg-[#E06354] text-[10px] font-bold text-[#FAF7F2]">
+                    {getInitials(user.displayName)}
+                    <span
+                      className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-[#211D1A] ${
+                        syncStatus === 'syncing'
+                          ? 'bg-[#D4942A] animate-pulse'
+                          : syncStatus === 'error' || syncStatus === 'offline'
+                            ? 'bg-[#C45549]'
+                            : 'bg-[#2E7D5B]'
+                      }`}
+                    />
+                  </span>
+                  <span className="hidden max-w-20 truncate sm:inline">{user.displayName}</span>
+                </>
+              ) : (
+                <>
+                  <User className="h-3.5 w-3.5 text-[#6E655D] dark:text-[#A99E93]" />
+                  <span className="hidden sm:inline">Sign in</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 

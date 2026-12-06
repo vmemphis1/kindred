@@ -1,13 +1,12 @@
 import { NAMES_BY_ID } from '../src/data/names';
 import type { BabyName } from '../src/types';
 import { PRONUNCIATION_AUDIO_PATH, PRONUNCIATION_AUDIO_VERSION, speakableText } from '../src/utils/speakable';
+import { handleAuthRequest } from './auth/account';
 import { parseRange } from './range';
+import { handleSyncRequest } from './sync';
+import type { WorkerEnv } from './types';
 
-interface Env {
-  AI: Ai;
-  // Clips already made, so each name only needs the AI voice once. Without it, every new listener makes a fresh clip.
-  PRONUNCIATIONS?: KVNamespace;
-}
+type Env = WorkerEnv;
 
 // Deepgram Aura 2 running on Workers AI. "theia" is one of its Australian English voices.
 // If you change the model or the voice, also change PRONUNCIATION_AUDIO_VERSION in src/utils/speakable.ts.
@@ -30,6 +29,15 @@ const memory = new Map<string, ArrayBuffer>();
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith('/api/auth/')) {
+      return handleAuthRequest(request, env, ctx);
+    }
+
+    if (url.pathname === '/api/sync') {
+      return handleSyncRequest(request, env, ctx);
+    }
+
     if (!url.pathname.startsWith(PRONUNCIATION_AUDIO_PATH)) {
       return plain(404, 'Not found');
     }

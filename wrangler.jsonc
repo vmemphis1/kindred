@@ -27,6 +27,15 @@
 			"id": "4ce7660360e1484ab33d30106d71ca0e"
 		}
 	],
+	// Stores optional user accounts, passkeys, sessions, and synced shortlists.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kindred-db",
+			"database_id": "cef050a4-2bac-4919-ae69-9e70ef0c9233",
+			"migrations_dir": "migrations"
+		}
+	],
 	"observability": {
 		"enabled": true,
 		"logs": {

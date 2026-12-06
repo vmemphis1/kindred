@@ -88,6 +88,26 @@ export interface PersistedState {
   };
 }
 
+export interface PasskeySummary {
+  id: string;
+  label: string;
+  deviceType: string;
+  backedUp: boolean;
+  createdAt: number;
+  lastUsedAt: number | null;
+}
+
+export interface AccountUser {
+  id: string;
+  displayName: string;
+  email: string | null;
+  hasGoogle: boolean;
+  passkeys: PasskeySummary[];
+  createdAt: number;
+}
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
+
 export interface RegionMeta {
   id: CulturalRegion;
   label: string;

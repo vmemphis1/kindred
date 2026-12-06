@@ -1,145 +1,43 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_NAMES, NAMES_BY_ID } from '../data/names';
-import {
-  ALL_VIBES,
-  REGIONS,
-  type BabyName,
-  type CulturalRegion,
-  type FilterState,
-  type GenderFilter,
-  type NameVibe,
-  type PersistedState,
-  type ShortlistEntry,
-  type SwipeAction,
+import type {
+  BabyName,
+  FilterState,
+  GenderFilter,
+  PersistedState,
+  ShortlistEntry,
+  SyncStatus,
 } from '../types';
 import { decodeShortlistCode, validatePartnerIds } from '../utils/share';
+import {
+  DEFAULT_FILTERS,
+  DEFAULT_STATE,
+  hasMeaningfulState,
+  mergePersistedStates,
+  sanitizePersistedState,
+} from '../utils/state';
 
 const STORAGE_KEY = 'kindred_baby_names_v1';
-const VALID_GENDERS = new Set<GenderFilter>(['all', 'girl', 'boy', 'unisex']);
-const VALID_LENGTHS = new Set<FilterState['length']>(['all', 'short', 'medium', 'long']);
-const VALID_REGIONS = new Set<CulturalRegion>(REGIONS.map((r) => r.id));
-const VALID_VIBES = new Set<NameVibe>(ALL_VIBES);
-const VALID_DECISIONS = new Set<SwipeAction['decision']>(['like', 'pass', 'super']);
-const MAX_SURNAME_LENGTH = 32;
-const MAX_NOTE_LENGTH = 140;
+const SYNC_DEBOUNCE_MS = 1500;
 
-const DEFAULT_FILTERS: FilterState = {
-  gender: 'all',
-  regions: [],
-  vibes: [],
-  letter: '',
-  length: 'all',
-};
+interface SyncGetResponse {
+  state: PersistedState | null;
+  version: number;
+  updatedAt: number | null;
+}
 
-const DEFAULT_STATE: PersistedState = {
-  version: 1,
-  hasOnboarded: false,
-  surname: '',
-  filters: DEFAULT_FILTERS,
-  shortlist: {},
-  passedIds: [],
-  history: [],
-};
+interface SyncPutConflictResponse {
+  error: 'conflict';
+  state: PersistedState;
+  version: number;
+  updatedAt: number;
+}
 
 function loadPersistedState(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    if (!parsed || typeof parsed !== 'object') return DEFAULT_STATE;
-
-    const rawGender = parsed.filters?.gender;
-    const rawLength = parsed.filters?.length;
-    const rawLetter = typeof parsed.filters?.letter === 'string' ? parsed.filters.letter.trim().toUpperCase() : '';
-
-    const mergedFilters: FilterState = {
-      gender: rawGender && VALID_GENDERS.has(rawGender) ? rawGender : 'all',
-      regions: Array.isArray(parsed.filters?.regions)
-        ? parsed.filters.regions.filter((r): r is CulturalRegion => VALID_REGIONS.has(r))
-        : [],
-      vibes: Array.isArray(parsed.filters?.vibes)
-        ? parsed.filters.vibes.filter((v): v is NameVibe => VALID_VIBES.has(v))
-        : [],
-      letter: /^[A-Z]$/.test(rawLetter) ? rawLetter : '',
-      length: rawLength && VALID_LENGTHS.has(rawLength) ? rawLength : 'all',
-    };
-
-    const validShortlist: Record<string, ShortlistEntry> = Object.create(null);
-    if (parsed.shortlist && typeof parsed.shortlist === 'object') {
-      for (const [id, entry] of Object.entries(parsed.shortlist)) {
-        if (NAMES_BY_ID.has(id) && entry && typeof entry === 'object') {
-          validShortlist[id] = {
-            id,
-            addedAt: typeof entry.addedAt === 'number' && Number.isFinite(entry.addedAt) ? entry.addedAt : Date.now(),
-            superLiked: Boolean(entry.superLiked),
-            note: typeof entry.note === 'string' ? entry.note.slice(0, MAX_NOTE_LENGTH) : undefined,
-          };
-        }
-      }
-    }
-
-    const validPassed = Array.isArray(parsed.passedIds)
-      ? Array.from(
-          new Set(
-            parsed.passedIds.filter((id): id is string => typeof id === 'string' && NAMES_BY_ID.has(id)),
-          ),
-        )
-      : [];
-
-    const validHistory: SwipeAction[] = Array.isArray(parsed.history)
-      ? parsed.history
-          .filter(
-            (h): h is SwipeAction =>
-              Boolean(h) &&
-              typeof h === 'object' &&
-              typeof h.id === 'string' &&
-              NAMES_BY_ID.has(h.id) &&
-              VALID_DECISIONS.has(h.decision) &&
-              typeof h.timestamp === 'number' &&
-              Number.isFinite(h.timestamp),
-          )
-          .slice(-80)
-      : [];
-
-    let validPartnerList: PersistedState['partnerList'];
-    if (
-      parsed.partnerList &&
-      typeof parsed.partnerList === 'object' &&
-      Array.isArray(parsed.partnerList.ids)
-    ) {
-      const validIds = Array.from(
-        new Set(
-          parsed.partnerList.ids.filter(
-            (id): id is string => typeof id === 'string' && NAMES_BY_ID.has(id),
-          ),
-        ),
-      );
-      if (validIds.length > 0) {
-        validPartnerList = {
-          label:
-            typeof parsed.partnerList.label === 'string'
-              ? parsed.partnerList.label.slice(0, 32)
-              : 'Partner',
-          ids: validIds,
-          importedAt:
-            typeof parsed.partnerList.importedAt === 'number' &&
-            Number.isFinite(parsed.partnerList.importedAt)
-              ? parsed.partnerList.importedAt
-              : Date.now(),
-        };
-      }
-    }
-
-    return {
-      version: 1,
-      hasOnboarded: Boolean(parsed.hasOnboarded),
-      surname: typeof parsed.surname === 'string' ? parsed.surname.slice(0, MAX_SURNAME_LENGTH) : '',
-      filters: mergedFilters,
-      shortlist: { ...validShortlist },
-      passedIds: validPassed,
-      history: validHistory,
-      partnerList: validPartnerList,
-    };
+    return sanitizePersistedState(JSON.parse(raw));
   } catch {
     return DEFAULT_STATE;
   }
@@ -150,8 +48,6 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
     if (filters.gender === 'unisex') {
       if (name.gender !== 'unisex') return false;
     } else {
-      // Choosing Girl includes Girl + Unisex? Wait: parents choosing Girl usually want Girl names
-      // (and can switch to All or Unisex anytime). Let's match exact gender when Girl/Boy/Unisex is chosen!
       if (name.gender !== filters.gender) return false;
     }
   }
@@ -183,29 +79,275 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
   return true;
 }
 
-export function useKindredStore() {
+export function useKindredStore(syncUserId: string | null = null) {
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
   const [partnerImportBanner, setPartnerImportBanner] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
 
-  // Persist to localStorage automatically on every change
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const userIdRef = useRef(syncUserId);
+  userIdRef.current = syncUserId;
+
+  const hydratedUserIdRef = useRef<string | null>(null);
+  const serverVersionRef = useRef<number>(0);
+  const dirtyRef = useRef(false);
+  const inFlightRef = useRef(false);
+  const skipNextDirtyRef = useRef(false);
+  const debounceTimerRef = useRef<number | null>(null);
+
+  const applyRemoteState = useCallback((next: PersistedState) => {
+    skipNextDirtyRef.current = true;
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const pushStateToCloud = useCallback(
+    async (overrideState?: PersistedState, isRetry = false): Promise<boolean> => {
+      const activeUserId = userIdRef.current;
+      if (!activeUserId) return false;
+
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+
+      if (inFlightRef.current && !isRetry) {
+        dirtyRef.current = true;
+        return false;
+      }
+
+      const payloadState = overrideState ?? stateRef.current;
+      const serializedAtStart = JSON.stringify(payloadState);
+      inFlightRef.current = true;
+      dirtyRef.current = false;
+      setSyncStatus('syncing');
+
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            state: payloadState,
+            baseVersion: serverVersionRef.current,
+          }),
+        });
+
+        if (userIdRef.current !== activeUserId) {
+          return false;
+        }
+
+        if (res.status === 409) {
+          const conflict = (await res.json()) as SyncPutConflictResponse;
+          serverVersionRef.current = conflict.version;
+          const merged = mergePersistedStates(stateRef.current, sanitizePersistedState(conflict.state));
+          applyRemoteState(merged);
+          if (!isRetry) {
+            inFlightRef.current = false;
+            return pushStateToCloud(merged, true);
+          }
+          setSyncStatus('error');
+          return false;
+        }
+
+        if (!res.ok) {
+          dirtyRef.current = true;
+          setSyncStatus(res.status === 401 ? 'idle' : 'error');
+          return false;
+        }
+
+        const saved = (await res.json()) as { version: number; updatedAt: number };
+        serverVersionRef.current = saved.version;
+        setLastSyncedAt(saved.updatedAt);
+
+        // If the user swiped again while this request was in flight, schedule another sync
+        if (JSON.stringify(stateRef.current) !== serializedAtStart) {
+          dirtyRef.current = true;
+          debounceTimerRef.current = window.setTimeout(() => {
+            void pushStateToCloud();
+          }, SYNC_DEBOUNCE_MS);
+        } else {
+          setSyncStatus('synced');
+        }
+        return true;
+      } catch {
+        dirtyRef.current = true;
+        setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+        return false;
+      } finally {
+        inFlightRef.current = false;
+      }
+    },
+    [applyRemoteState],
+  );
+
+  // Pull & merge cloud state whenever a user signs in
+  useEffect(() => {
+    if (!syncUserId) {
+      hydratedUserIdRef.current = null;
+      serverVersionRef.current = 0;
+      dirtyRef.current = false;
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      setSyncStatus('idle');
+      setLastSyncedAt(null);
+      return;
+    }
+
+    let cancelled = false;
+    setSyncStatus('syncing');
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/sync', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setSyncStatus(res.status === 401 ? 'idle' : 'error');
+          return;
+        }
+
+        const data = (await res.json()) as SyncGetResponse;
+        if (cancelled) return;
+
+        serverVersionRef.current = data.version;
+        const local = stateRef.current;
+
+        if (data.state) {
+          const remote = sanitizePersistedState(data.state);
+          if (hasMeaningfulState(local)) {
+            const merged = mergePersistedStates(local, remote);
+            applyRemoteState(merged);
+            hydratedUserIdRef.current = syncUserId;
+
+            if (JSON.stringify(merged) !== JSON.stringify(remote)) {
+              await pushStateToCloud(merged);
+            } else {
+              setLastSyncedAt(data.updatedAt ?? Date.now());
+              setSyncStatus('synced');
+            }
+          } else {
+            applyRemoteState(remote);
+            hydratedUserIdRef.current = syncUserId;
+            setLastSyncedAt(data.updatedAt ?? Date.now());
+            setSyncStatus('synced');
+          }
+        } else {
+          hydratedUserIdRef.current = syncUserId;
+          if (hasMeaningfulState(local) || local.hasOnboarded) {
+            await pushStateToCloud(local);
+          } else {
+            setLastSyncedAt(null);
+            setSyncStatus('synced');
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [syncUserId, applyRemoteState, pushStateToCloud]);
+
+  // Persist to localStorage automatically on every change & schedule cloud sync when signed in
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage quota errors cleanly
     }
-  }, [state]);
+
+    if (skipNextDirtyRef.current) {
+      skipNextDirtyRef.current = false;
+      return;
+    }
+
+    if (!userIdRef.current || hydratedUserIdRef.current !== userIdRef.current) {
+      return;
+    }
+
+    dirtyRef.current = true;
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+    }
+    debounceTimerRef.current = window.setTimeout(() => {
+      void pushStateToCloud();
+    }, SYNC_DEBOUNCE_MS);
+  }, [state, pushStateToCloud]);
+
+  // Flush pending cloud sync when tab goes hidden/closes, and retry when coming back online
+  useEffect(() => {
+    if (!syncUserId) return;
+
+    const flushKeepalive = () => {
+      if (!dirtyRef.current || !userIdRef.current || hydratedUserIdRef.current !== userIdRef.current) {
+        return;
+      }
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      dirtyRef.current = false;
+      try {
+        void fetch('/api/sync', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            state: stateRef.current,
+            baseVersion: serverVersionRef.current,
+          }),
+        });
+      } catch {
+        // Ignore keepalive errors on unload
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushKeepalive();
+      }
+    };
+
+    const handleOnline = () => {
+      if (dirtyRef.current) {
+        void pushStateToCloud();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', flushKeepalive);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', flushKeepalive);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [syncUserId, pushStateToCloud]);
 
   // Sync across multiple browser tabs
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) {
-        setState(loadPersistedState());
+        applyRemoteState(loadPersistedState());
       }
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [applyRemoteState]);
 
   // Import partner shortlist from URL hash (#partner=k1.xxx) on initial visit or hash change
   useEffect(() => {
@@ -223,7 +365,6 @@ export function useKindredStore() {
           },
         }));
         setPartnerImportBanner(`Loaded partner's shortlist (${decoded.length} names)!`);
-        // Clean hash so reload doesn't re-trigger banner
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     };
@@ -231,6 +372,33 @@ export function useKindredStore() {
     window.addEventListener('hashchange', processHash);
     return () => window.removeEventListener('hashchange', processHash);
   }, []);
+
+  const syncNow = useCallback(async () => {
+    if (!userIdRef.current) return false;
+    return pushStateToCloud();
+  }, [pushStateToCloud]);
+
+  const flushSyncBeforeSignOut = useCallback(async () => {
+    if (dirtyRef.current && userIdRef.current && hydratedUserIdRef.current === userIdRef.current) {
+      await pushStateToCloud();
+    }
+  }, [pushStateToCloud]);
+
+  const clearLocalData = useCallback(() => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    hydratedUserIdRef.current = null;
+    serverVersionRef.current = 0;
+    dirtyRef.current = false;
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    applyRemoteState(DEFAULT_STATE);
+  }, [applyRemoteState]);
 
   const passedSet = useMemo(() => new Set(state.passedIds), [state.passedIds]);
   const shortlistIdsSet = useMemo(() => new Set(Object.keys(state.shortlist)), [state.shortlist]);
@@ -475,6 +643,11 @@ export function useKindredStore() {
     mutualMatchIds,
     activeExtraFilterCount,
     partnerImportBanner,
+    syncStatus,
+    lastSyncedAt,
+    syncNow,
+    flushSyncBeforeSignOut,
+    clearLocalData,
     dismissPartnerBanner: () => setPartnerImportBanner(null),
     completeOnboarding,
     setGender,
