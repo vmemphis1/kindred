@@ -54,11 +54,16 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
   const displayed = matches.slice(0, visibleCount);
 
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pb-14">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <div className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
+      <div className="flex items-end justify-between gap-3">
         <div>
+<<<<<<< Updated upstream
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
             Explore Names
+=======
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19]">
+            Explore Global Names
+>>>>>>> Stashed changes
           </h1>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065]">
