@@ -204,11 +204,11 @@ export function ShortlistView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pb-14">
+    <div className="mx-auto w-full max-w-4xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
       {/* Top Banner */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19]">
             Your Shortlist
           </h1>
         </div>
@@ -397,6 +397,16 @@ export function ShortlistView({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.currentTarget.blur();
+                }
+              }}
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Search saved names"
               placeholder="Search saved names..."
               className="w-full rounded-xl border border-[#E4DACE] bg-white py-2 pr-3 pl-8.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none"
             />
@@ -436,7 +446,7 @@ export function ShortlistView({
             return (
               <article
                 key={item.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all hover:shadow-md ${
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all hover:shadow-md ${
                   isMutual
                     ? 'border-[#A7D5BE] ring-1 ring-[#2E7D5B]/15'
                     : entry.superLiked

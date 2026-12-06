@@ -5,14 +5,10 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Athena', 'g', 'Greek', 'Wise goddess of craft and strategy', 'a-THEE-na', ['Mythology', 'Virtue']],
   ['Calliope', 'g', 'Greek', 'Beautiful voice of epic poetry', 'ka-LY-oh-pee', ['Mythology', 'Joy']],
   ['Daphne', 'g', 'Greek', 'Evergreen bay laurel tree blossom', 'DAF-nee', ['Botanical', 'Mythology']],
-  ['Elena', 'g', 'Greek', 'Shining torch of bright radiance', 'el-AY-na', ['Light', 'Classic']],
   ['Chloe', 'g', 'Greek', 'Blooming tender green spring shoot', 'KLOH-ee', ['Botanical', 'Joy']],
-  ['Iris', 'g', 'Greek', 'Colorful rainbow messenger of gods', 'EYE-ris', ['Celestial', 'Botanical']],
-  ['Phoebe', 'g', 'Greek', 'Bright and radiant moonlit spirit', 'FEE-bee', ['Light', 'Celestial']],
   ['Thalia', 'g', 'Greek', 'Joyful muse of flourishing abundance', 'TAH-lee-a', ['Joy', 'Mythology']],
   ['Evadne', 'g', 'Greek', 'Pleasing nymph of shining waters', 'eh-VAD-nee', ['Mythology', 'Water']],
   ['Kallisto', 'g', 'Greek', 'Most beautiful star of north', 'ka-LIS-toh', ['Celestial', 'Mythology']],
-  ['Penelope', 'g', 'Greek', 'Clever weaver of steadfast devotion', 'pe-NEL-oh-pee', ['Classic', 'Mythology']],
   ['Selene', 'g', 'Greek', 'Luminous goddess of silver moon', 'se-LEE-nee', ['Celestial', 'Mythology']],
   ['Zoe', 'g', 'Greek', 'Vibrant breath of abundant life', 'ZOH-ee', ['Joy', 'Classic']],
   ['Ariadne', 'g', 'Greek', 'Most holy thread of guidance', 'ar-ee-AD-nee', ['Mythology', 'Royal']],
@@ -24,10 +20,8 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Chiara', 'g', 'Italian', 'Clear light and luminous grace', 'KYAH-ra', ['Light', 'Classic']],
   ['Ginevra', 'g', 'Italian', 'White wave and fragrant juniper', 'jee-NEV-ra', ['Botanical', 'Royal']],
   ['Giulia', 'g', 'Italian', 'Youthful grace of noble lineage', 'JOO-lya', ['Classic', 'Royal']],
-  ['Beatrice', 'g', 'Italian', 'She who brings joyful blessing', 'beh-ah-TREE-che', ['Joy', 'Classic']],
   ['Vittoria', 'g', 'Italian', 'Triumphant spirit of enduring victory', 'vit-TOR-ya', ['Strength', 'Royal']],
   ['Azzurra', 'g', 'Italian', 'Clear azure blue of sky', 'at-ZOO-ra', ['Celestial', 'Water']],
-  ['Bianca', 'g', 'Italian', 'Pure luminous white of grace', 'BYANG-ka', ['Light', 'Classic']],
   ['Allegra', 'g', 'Italian', 'Lively spirit brimming with joy', 'al-LEG-ra', ['Joy', 'Modern']],
   ['Camilla', 'g', 'Italian', 'Noble attendant of sacred rituals', 'ka-MIL-la', ['Classic', 'Mythology']],
   ['Fiorella', 'g', 'Italian', 'Delicate little blossom of spring', 'fyor-EL-la', ['Botanical', 'Joy']],
@@ -38,15 +32,13 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Flaminia', 'g', 'Italian', 'Ancient Roman keeper of flame', 'fla-MEE-nya', ['Light', 'Classic']],
 
   // Spanish — Girls
-  ['Sofía', 'g', 'Spanish', 'Timeless wisdom and calm insight', 'soh-FEE-a', ['Virtue', 'Classic']],
-  ['Lucía', 'g', 'Spanish', 'Radiant light born at dawn', 'loo-SEE-a', ['Light', 'Classic']],
   ['Valentina', 'g', 'Spanish', 'Strong, vibrant, and healthy heart', 'val-en-TEE-na', ['Strength', 'Classic']],
   ['Paloma', 'g', 'Spanish', 'Gentle white dove of peace', 'pa-LOH-ma', ['Nature', 'Virtue']],
   ['Marisol', 'g', 'Spanish', 'Sunlit warmth meeting the sea', 'mar-ee-SOL', ['Water', 'Light']],
   ['Alma', 'g', 'Spanish', 'Nurturing spirit and luminous soul', 'AL-ma', ['Virtue', 'Classic']],
   ['Jimena', 'g', 'Spanish', 'Attentive listener of noble lineage', 'hee-MAY-na', ['Classic', 'Royal']],
   ['Estrella', 'g', 'Spanish', 'Bright guiding star in night', 'es-TRAY-ya', ['Celestial', 'Light']],
-  ['Araceli', 'g', 'Spanish', 'Sacred altar of the heavens', 'ar-a-SEL-ee', ['Celestial', 'Virtue']],
+  ['Araceli', 'g', 'Spanish', 'Sacred altar of the heavens', 'ar-a-SEL-ee', ['Celestial', 'Virtue', 'Classic']],
   ['Carmen', 'g', 'Spanish', 'Poetic song of sunlit garden', 'KAR-men', ['Botanical', 'Classic']],
   ['Esmeralda', 'g', 'Spanish', 'Vivid green emerald of sea', 'ez-meh-RAL-da', ['Nature', 'Royal']],
   ['Rocío', 'g', 'Spanish', 'Fresh morning dew on petals', 'roh-SEE-oh', ['Water', 'Nature']],
@@ -90,9 +82,6 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
 
   // Latin — Girls
   ['Aurelia', 'g', 'Latin', 'Golden radiance of sunlit grace', 'aw-REE-lee-a', ['Light', 'Royal']],
-  ['Clara', 'g', 'Latin', 'Clear brilliance and luminous clarity', 'KLAH-ra', ['Light', 'Classic']],
-  ['Aurora', 'g', 'Latin', 'Rosy goddess of breaking dawn', 'aw-ROR-a', ['Light', 'Mythology']],
-  ['Stella', 'g', 'Latin', 'Bright celestial star of night', 'STEL-a', ['Celestial', 'Classic']],
   ['Sylvia', 'g', 'Latin', 'Spirit of the ancient forest', 'SIL-vee-a', ['Nature', 'Botanical']],
   ['Caelia', 'g', 'Latin', 'Heavenly grace of the skies', 'SEE-lee-a', ['Celestial', 'Classic']],
   ['Flora', 'g', 'Latin', 'Roman goddess of blooming flowers', 'FLOR-a', ['Botanical', 'Mythology']],
@@ -107,7 +96,6 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
 
   // Greek — Boys
   ['Nikolas', 'b', 'Greek', 'Victory of the united people', 'NEE-koh-las', ['Strength', 'Classic']],
-  ['Theo', 'b', 'Greek', 'Sacred gift from the divine', 'THEE-oh', ['Virtue', 'Modern']],
   ['Atlas', 'b', 'Greek', 'Enduring Titan bearing the heavens', 'AT-las', ['Mythology', 'Strength']],
   ['Orion', 'b', 'Greek', 'Rising hunter among winter stars', 'oh-RY-on', ['Celestial', 'Mythology']],
   ['Evander', 'b', 'Greek', 'Good man of valiant strength', 'eh-VAN-der', ['Strength', 'Virtue']],
@@ -119,7 +107,6 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Spyridon', 'b', 'Greek', 'Woven reed basket of Corfu', 'SPEE-ree-don', ['Classic', 'Virtue']],
   ['Yannis', 'b', 'Greek', 'God is ever mercifully gracious', 'YAH-nees', ['Virtue', 'Classic']],
   ['Apollo', 'b', 'Greek', 'Radiant god of music and sun', 'a-POL-oh', ['Light', 'Mythology']],
-  ['Damon', 'b', 'Greek', 'Loyal friend of steadfast devotion', 'DAY-mon', ['Virtue', 'Mythology']],
   ['Christos', 'b', 'Greek', 'Anointed bearer of sacred light', 'KREES-tos', ['Light', 'Classic']],
   ['Lysander', 'b', 'Greek', 'Liberator who frees noble spirits', 'ly-SAN-der', ['Strength', 'Classic']],
 
@@ -154,7 +141,6 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Salvador', 'b', 'Spanish', 'Compassionate savior of hopeful light', 'sal-va-DOR', ['Virtue', 'Light']],
   ['Ramón', 'b', 'Spanish', 'Wise protector of thoughtful counsel', 'ra-MOHN', ['Virtue', 'Strength']],
   ['Cristóbal', 'b', 'Spanish', 'Steadfast bearer of guiding light', 'krees-TOH-bal', ['Light', 'Classic']],
-  ['Martín', 'b', 'Spanish', 'Bold warrior dedicated to Mars', 'mar-TEEN', ['Strength', 'Mythology']],
   ['Fabián', 'b', 'Spanish', 'Prosperous grower of fertile fields', 'fa-BYAN', ['Botanical', 'Classic']],
 
   // Portuguese — Boys
@@ -191,12 +177,9 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Ander', 'b', 'Basque', 'Valiant man of steadfast courage', 'AN-der', ['Strength', 'Modern']],
 
   // Latin — Boys
-  ['Marcus', 'b', 'Latin', 'Dedicated to valiant god Mars', 'MAR-kus', ['Strength', 'Classic']],
-  ['Julian', 'b', 'Latin', 'Youthful heir of sky-father Jove', 'JOO-lee-an', ['Classic', 'Celestial']],
   ['Cassian', 'b', 'Latin', 'Ancient Roman scholar of quiet grace', 'KASH-an', ['Classic', 'Modern']],
   ['Lucius', 'b', 'Latin', 'Born at first breaking light', 'LOO-shus', ['Light', 'Classic']],
   ['Silvanus', 'b', 'Latin', 'Roman deity of wild woodlands', 'sil-VAY-nus', ['Nature', 'Mythology']],
-  ['Felix', 'b', 'Latin', 'Lucky spirit of abundant joy', 'FEE-liks', ['Joy', 'Classic']],
   ['Maximus', 'b', 'Latin', 'Greatest leader of Roman stature', 'MAK-sih-mus', ['Royal', 'Strength']],
   ['Caelum', 'b', 'Latin', 'Vast heavens and starry sky', 'SEE-lum', ['Celestial', 'Modern']],
   ['Augustus', 'b', 'Latin', 'Venerable emperor of exalted grace', 'aw-GUS-tus', ['Royal', 'Classic']],
@@ -210,17 +193,14 @@ export const MEDITERRANEAN_NAMES: readonly RawNameTuple[] = [
   ['Ġużeppi', 'b', 'Maltese', 'Blessed abundance of Maltese tradition', 'joo-ZEP-pee', ['Classic', 'Virtue']],
 
   // Unisex
-  ['Alexis', 'u', 'Greek', 'Steadfast helper and noble defender', 'a-LEK-sis', ['Strength', 'Classic']],
   ['Niko', 'u', 'Greek', 'Bright victory of the people', 'NEE-koh', ['Strength', 'Modern']],
   ['Zephyr', 'u', 'Greek', 'Gentle west wind of spring', 'ZEF-er', ['Nature', 'Mythology']],
   ['Paris', 'u', 'Greek', 'Storied figure of Trojan legend', 'PAR-is', ['Mythology', 'Modern']],
   ['Onyx', 'u', 'Greek', 'Dark polished gemstone of strength', 'ON-iks', ['Nature', 'Modern']],
-  ['Andrea', 'u', 'Italian', 'Courageous spirit of bold heart', 'ahn-DRAY-a', ['Strength', 'Classic']],
-  ['Luca', 'u', 'Italian', 'Bringer of bright Lucanian light', 'LOO-ka', ['Light', 'Modern']],
   ['Celeste', 'u', 'Italian', 'Heavenly blue of clear skies', 'cheh-LES-teh', ['Celestial', 'Classic']],
   ['Fiore', 'u', 'Italian', 'Delicate blossom in full bloom', 'FYOH-reh', ['Botanical', 'Nature']],
-  ['Cruz', 'u', 'Spanish', 'Sacred cross of steadfast faith', 'KROOZ', ['Virtue', 'Modern']],
-  ['Sol', 'u', 'Spanish', 'Radiant sun of Mediterranean warmth', 'SOL', ['Celestial', 'Light']],
+  ['Cruz', 'u', 'Spanish', 'Sacred cross of steadfast faith', 'KROOZ', ['Virtue', 'Modern', 'Classic']],
+  ['Sol', 'u', 'Spanish · Icelandic', 'Radiant sun of Mediterranean warmth; also goddess of the golden arctic sun (Icelandic)', 'SOL', ['Celestial', 'Light']],
   ['Guadalupe', 'u', 'Spanish', 'River valley of sacred grace', 'gwah-da-LOO-peh', ['Water', 'Classic']],
   ['Reyes', 'u', 'Spanish', 'Noble kings of Epiphany star', 'RAY-es', ['Royal', 'Celestial']],
   ['Luar', 'u', 'Portuguese', 'Silvery moonlight on calm waters', 'loo-AR', ['Celestial', 'Light']],

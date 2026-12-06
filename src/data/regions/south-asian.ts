@@ -17,7 +17,6 @@ export const SOUTH_ASIAN_NAMES: readonly RawNameTuple[] = [
   ['Riya', 'g', 'Sanskrit', 'Graceful singer and flowing river gem', 'REE-yah', ['Joy', 'Water']],
   ['Saanvi', 'g', 'Sanskrit', 'Goddess of prosperity and luminous grace', 'SAHN-vee', ['Mythology', 'Modern']],
   ['Shreya', 'g', 'Sanskrit', 'Auspicious, radiant, and supremely blessed soul', 'SHRAY-ah', ['Light', 'Virtue']],
-  ['Tara', 'g', 'Sanskrit', 'Guiding star shining across midnight skies', 'TAH-rah', ['Celestial', 'Light']],
   ['Veda', 'g', 'Sanskrit', 'Sacred ancient knowledge and eternal wisdom', 'VEH-dah', ['Virtue', 'Classic']],
   ['Yashasvi', 'g', 'Sanskrit', 'Crowned with glory and luminous renown', 'yah-SHAHS-vee', ['Light', 'Royal']],
   ['Aarav', 'b', 'Sanskrit', 'Peaceful wisdom and serene harmonious melody', 'AH-rahv', ['Virtue', 'Modern']],

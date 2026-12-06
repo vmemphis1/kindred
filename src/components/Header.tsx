@@ -35,18 +35,18 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-3 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onSelectTab('discover')}
-          className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-85 md:justify-self-start cursor-pointer"
+          className="flex items-center gap-2 sm:gap-2.5 text-left transition-opacity hover:opacity-85 md:justify-self-start cursor-pointer"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E06354] text-[#FAF7F2] shadow-sm shadow-[#E06354]/25">
-            <Heart className="h-4.5 w-4.5 fill-current" />
+          <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] sm:rounded-xl bg-[#E06354] text-[#FAF7F2] shadow-sm shadow-[#E06354]/25">
+            <Heart className="h-4 w-4 sm:h-4.5 sm:w-4.5 fill-current" />
           </div>
           <div className="leading-tight">
-            <span className="font-serif text-xl font-semibold tracking-tight text-[#1F1C19]">
+            <span className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-[#1F1C19]">
               Kindred
             </span>
           </div>
@@ -191,7 +191,7 @@ export function Header({
 
       {/* Compact gender bar when on Discover (below lg) */}
       {activeTab === 'discover' && (
-        <div className="flex items-center justify-center border-t border-[#EFE8DC] bg-[#FAF7F2]/95 px-4 py-2 lg:hidden">
+        <div className="flex items-center justify-center border-t border-[#EFE8DC] bg-[#FAF7F2]/95 px-3.5 py-1.5 sm:px-4 sm:py-2 lg:hidden">
           <div
             role="group"
             aria-label="Filter by baby gender"
@@ -212,7 +212,7 @@ export function Header({
                   key={opt.id}
                   type="button"
                   onClick={() => onSelectGender(opt.id)}
-                  className={`rounded-full py-1 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`rounded-full py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                     active ? activeTone : 'text-[#6E655D]'
                   }`}
                 >
