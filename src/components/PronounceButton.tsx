@@ -31,7 +31,7 @@ export function PronounceButton({ item, variant, className = '', shortcutHint, t
       aria-label={label}
       title={shortcutHint ? `${hint} (${shortcutHint})` : hint}
       tabIndex={tabIndex}
-      className={`relative inline-flex items-center transition-colors cursor-pointer after:absolute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06354]/30 dark:focus-visible:ring-[#F07C6E]/40 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`relative inline-flex items-center transition-all duration-150 active:scale-95 cursor-pointer after:absolute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06354]/30 dark:focus-visible:ring-[#F07C6E]/40 ${VARIANT_CLASSES[variant]} ${className}`}
     >
       <Icon
         aria-hidden="true"

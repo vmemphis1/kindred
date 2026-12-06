@@ -25,12 +25,12 @@ export function OnboardingModal({
   const [surname, setSurname] = useState('');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm dark:bg-black/70">
+    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm dark:bg-black/70">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="animate-float-up relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#362F2A] dark:bg-[#1C1816]"
+        className="animate-modal-in relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#362F2A] dark:bg-[#1C1816]"
       >
         {/* Top warm glow */}
         <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-[#E06354]/14 blur-3xl dark:bg-[#E06354]/18" />
@@ -83,10 +83,10 @@ export function OnboardingModal({
                   key={opt.id}
                   type="button"
                   onClick={() => setSelectedGender(opt.id)}
-                  className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all cursor-pointer ${
+                  className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all duration-200 active:scale-[0.96] cursor-pointer ${
                     active
-                      ? opt.activeClass
-                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
+                      ? `${opt.activeClass} -translate-y-0.5 shadow-sm`
+                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:-translate-y-0.5 hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
                   }`}
                 >
                   <span className={`mb-1 sm:mb-1.5 h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full ${opt.dotClass}`} />
@@ -100,7 +100,7 @@ export function OnboardingModal({
           <button
             type="button"
             onClick={() => setSelectedGender('unisex')}
-            className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all cursor-pointer ${
+            className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
               selectedGender === 'unisex'
                 ? 'border-[#4A7C59] bg-[#EFF6F1] text-[#2F5B3C] ring-2 ring-[#4A7C59]/20 dark:border-[#629B73] dark:bg-[#4A7C59]/22 dark:text-[#9ED3AE] dark:ring-[#4A7C59]/25'
                 : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D]/85 dark:text-[#A99E93] dark:hover:border-[#524840]'

@@ -160,7 +160,7 @@ export function SwipeDeck({
 
   if (deck.length === 0) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-12 text-center">
+      <div className="animate-modal-in mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-12 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#F5ECE4] text-[#D95D4E] dark:bg-[#E06354]/16 dark:text-[#F07C6E]">
           <Sparkles className="h-7 w-7" />
         </div>
@@ -286,7 +286,7 @@ export function SwipeDeck({
           disabled={!undoAvailable}
           aria-label="Undo last swipe"
           title="Undo (Z)"
-          className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#E6DDD0] bg-white text-[#7A6F64] shadow-sm transition-all hover:scale-105 hover:border-[#CFC2B2] hover:text-[#1F1C19] active:scale-95 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:shadow-black/25 dark:hover:border-[#524840] dark:hover:bg-[#2D2723] dark:hover:text-[#F4EFE9]"
+          className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#E6DDD0] bg-white text-[#7A6F64] shadow-sm transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:border-[#CFC2B2] hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:shadow-black/25 dark:hover:border-[#524840] dark:hover:bg-[#2D2723] dark:hover:text-[#F4EFE9]"
         >
           <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
         </button>
@@ -297,7 +297,7 @@ export function SwipeDeck({
           onClick={() => handleTrigger('left')}
           aria-label="Pass on this name"
           title="Pass (Left Arrow)"
-          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all hover:scale-108 hover:bg-[#FDF3F2] active:scale-95 cursor-pointer dark:border-[#D96B5E]/35 dark:bg-[#241F1C] dark:text-[#EA7B6E] dark:shadow-black/30 dark:hover:border-[#EA7B6E]/55 dark:hover:bg-[#342220]"
+          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FDF3F2] active:scale-92 cursor-pointer dark:border-[#D96B5E]/35 dark:bg-[#241F1C] dark:text-[#EA7B6E] dark:shadow-black/30 dark:hover:border-[#EA7B6E]/55 dark:hover:bg-[#342220]"
         >
           <X className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2.5]" />
         </button>
@@ -308,7 +308,7 @@ export function SwipeDeck({
           onClick={() => handleTrigger('up')}
           aria-label="Mark as Top Pick"
           title="Top Pick (Up Arrow)"
-          className="flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all hover:scale-108 hover:bg-[#FEF9EE] active:scale-95 cursor-pointer dark:border-[#D4942A]/35 dark:bg-[#241F1C] dark:text-[#EBB34B] dark:shadow-black/25 dark:hover:border-[#EBB34B]/55 dark:hover:bg-[#332A1C]"
+          className="flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FEF9EE] active:scale-92 cursor-pointer dark:border-[#D4942A]/35 dark:bg-[#241F1C] dark:text-[#EBB34B] dark:shadow-black/25 dark:hover:border-[#EBB34B]/55 dark:hover:bg-[#332A1C]"
         >
           <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
         </button>
@@ -319,7 +319,7 @@ export function SwipeDeck({
           onClick={() => handleTrigger('right')}
           aria-label="Shortlist this name"
           title="Shortlist (Right Arrow)"
-          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all hover:scale-108 hover:bg-[#CF5546] active:scale-95 cursor-pointer dark:shadow-[#E06354]/20 dark:hover:bg-[#E87263]"
+          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/20 dark:hover:bg-[#E87263]"
         >
           <Heart className="h-6 w-6 sm:h-7 sm:w-7 fill-current" />
         </button>

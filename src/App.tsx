@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Undo2, X } from 'lucide-react';
 import { ALL_NAMES } from './data/names';
 import { useAuth } from './hooks/useAuth';
+import { useAnimatedPresence } from './hooks/useAnimatedPresence';
 import { useKindredStore } from './hooks/useKindredStore';
 import { AccountModal } from './components/AccountModal';
 import { Header, type ActiveTab } from './components/Header';
@@ -20,15 +21,33 @@ interface ToastState {
   undoEntry?: ShortlistEntry;
 }
 
+const TAB_ORDER: Record<ActiveTab, number> = {
+  discover: 0,
+  shortlist: 1,
+  explore: 2,
+};
+
 export default function App() {
   const auth = useAuth();
   const store = useKindredStore(auth.user?.id ?? null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('discover');
+  const [tabDirection, setTabDirection] = useState<'left' | 'right' | null>(null);
+  const activeTabRef = useRef<ActiveTab>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [shortlistPulse, setShortlistPulse] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [renderedToast, setRenderedToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const toastPresence = useAnimatedPresence(toast !== null, 200);
+
+  const selectTab = useCallback((next: ActiveTab) => {
+    const prev = activeTabRef.current;
+    if (prev === next) return;
+    activeTabRef.current = next;
+    setTabDirection(TAB_ORDER[next] > TAB_ORDER[prev] ? 'right' : 'left');
+    setActiveTab(next);
+  }, []);
 
   const genderCounts = useMemo(() => {
     let girl = 0;
@@ -47,12 +66,14 @@ export default function App() {
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }
-      setToast({
+      const nextToast: ToastState = {
         id: Date.now(),
         message,
         tone: opts?.tone ?? 'default',
         undoEntry: opts?.undoEntry,
-      });
+      };
+      setToast(nextToast);
+      setRenderedToast(nextToast);
       toastTimerRef.current = window.setTimeout(() => {
         setToast(null);
       }, opts?.undoEntry ? 4500 : 2800);
@@ -124,7 +145,7 @@ export default function App() {
     <div className="paper-bg flex min-h-dvh flex-col">
       <Header
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         gender={store.state.filters.gender}
         onSelectGender={store.setGender}
         shortlistCount={store.shortlistCount}
@@ -141,7 +162,7 @@ export default function App() {
       {/* Partner Import Banner */}
       {store.partnerImportBanner && (
         <div className="mx-auto mt-3 w-full max-w-xl px-4">
-          <div className="animate-float-up flex items-center justify-between gap-3 rounded-2xl border border-[#B8DEC9] bg-[#EEF8F2] px-4 py-2.5 text-xs font-medium text-[#1D563B] shadow-xs dark:border-[#2E7D5B]/45 dark:bg-[#192B22] dark:text-[#A5DFC1]">
+          <div className="animate-toast-in flex items-center justify-between gap-3 rounded-2xl border border-[#B8DEC9] bg-[#EEF8F2] px-4 py-2.5 text-xs font-medium text-[#1D563B] shadow-xs dark:border-[#2E7D5B]/45 dark:bg-[#192B22] dark:text-[#A5DFC1]">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 shrink-0 text-[#2E7D5B] dark:text-[#57BA8E]" />
               <span>{store.partnerImportBanner}</span>
@@ -150,10 +171,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('shortlist');
+                  selectTab('shortlist');
                   store.dismissPartnerBanner();
                 }}
-                className="rounded-lg bg-[#2E7D5B] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#25664A] dark:hover:bg-[#36916A] cursor-pointer"
+                className="rounded-lg bg-[#2E7D5B] px-2.5 py-1 text-[11px] font-semibold text-white transition-all hover:bg-[#25664A] active:scale-95 dark:hover:bg-[#36916A] cursor-pointer"
               >
                 View Matches
               </button>
@@ -172,60 +193,71 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex flex-1 flex-col">
-        {activeTab === 'discover' && (
-          <SwipeDeck
-            deck={store.deck}
-            matchingPoolCount={store.matchingPoolCount}
-            surname={store.state.surname}
-            canUndo={store.state.history.length > 0}
-            lastSwipe={store.state.history[store.state.history.length - 1]}
-            passedCount={store.passedCount}
-            hasExtraFilters={store.activeExtraFilterCount > 0}
-            onSwipe={handleSwipe}
-            onUndo={handleUndo}
-            onOpenFilters={() => setFiltersOpen(true)}
-            onResetFilters={store.resetFilters}
-            onResetPassed={() => {
-              store.resetPassedNames();
-              showToast('Passed names returned to your deck');
-            }}
-            onGoToShortlist={() => setActiveTab('shortlist')}
-          />
-        )}
+        <div
+          key={activeTab}
+          className={`flex flex-1 flex-col ${
+            tabDirection === 'right'
+              ? 'animate-tab-enter-right'
+              : tabDirection === 'left'
+                ? 'animate-tab-enter-left'
+                : ''
+          }`}
+        >
+          {activeTab === 'discover' && (
+            <SwipeDeck
+              deck={store.deck}
+              matchingPoolCount={store.matchingPoolCount}
+              surname={store.state.surname}
+              canUndo={store.state.history.length > 0}
+              lastSwipe={store.state.history[store.state.history.length - 1]}
+              passedCount={store.passedCount}
+              hasExtraFilters={store.activeExtraFilterCount > 0}
+              onSwipe={handleSwipe}
+              onUndo={handleUndo}
+              onOpenFilters={() => setFiltersOpen(true)}
+              onResetFilters={store.resetFilters}
+              onResetPassed={() => {
+                store.resetPassedNames();
+                showToast('Passed names returned to your deck');
+              }}
+              onGoToShortlist={() => selectTab('shortlist')}
+            />
+          )}
 
-        {activeTab === 'shortlist' && (
-          <ShortlistView
-            shortlist={store.state.shortlist}
-            surname={store.state.surname}
-            partnerList={store.state.partnerList}
-            mutualMatchIds={store.mutualMatchIds}
-            onToggleSuperLike={store.toggleSuperLike}
-            onUpdateNote={store.updateNote}
-            onRemove={handleRemoveFromShortlist}
-            onImportPartner={store.importPartnerCode}
-            onClearPartner={() => {
-              store.clearPartnerList();
-              showToast('Removed partner comparison list');
-            }}
-            onGoToDiscover={() => setActiveTab('discover')}
-            onNotify={(msg) => showToast(msg)}
-          />
-        )}
+          {activeTab === 'shortlist' && (
+            <ShortlistView
+              shortlist={store.state.shortlist}
+              surname={store.state.surname}
+              partnerList={store.state.partnerList}
+              mutualMatchIds={store.mutualMatchIds}
+              onToggleSuperLike={store.toggleSuperLike}
+              onUpdateNote={store.updateNote}
+              onRemove={handleRemoveFromShortlist}
+              onImportPartner={store.importPartnerCode}
+              onClearPartner={() => {
+                store.clearPartnerList();
+                showToast('Removed partner comparison list');
+              }}
+              onGoToDiscover={() => selectTab('discover')}
+              onNotify={(msg) => showToast(msg)}
+            />
+          )}
 
-        {activeTab === 'explore' && (
-          <ExploreView
-            shortlist={store.state.shortlist}
-            surname={store.state.surname}
-            onToggleShortlist={store.toggleShortlistFromBrowse}
-          />
-        )}
+          {activeTab === 'explore' && (
+            <ExploreView
+              shortlist={store.state.shortlist}
+              surname={store.state.surname}
+              onToggleShortlist={store.toggleShortlistFromBrowse}
+            />
+          )}
+        </div>
       </main>
 
       {/* Mobile Bottom Nav */}
       <MobileNav
         activeTab={activeTab}
         shortlistCount={store.shortlistCount}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
       />
 
       {/* Filter Drawer */}
@@ -279,30 +311,36 @@ export default function App() {
       />
 
       {/* Floating Toast */}
-      {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.625rem+var(--mobile-nav-pb))] z-50 flex justify-center px-4 md:bottom-6">
+      {toastPresence.mounted && renderedToast && (
+        <div
+          className={`pointer-events-none fixed inset-x-0 bottom-[calc(3.625rem+var(--mobile-nav-pb))] z-50 flex justify-center px-4 transition-all duration-200 ease-out md:bottom-6 ${
+            toast !== null
+              ? 'translate-y-0 scale-100 opacity-100'
+              : 'translate-y-2.5 scale-95 opacity-0'
+          }`}
+        >
           <div
-            key={toast.id}
+            key={renderedToast.id}
             role="status"
-            className={`animate-float-up pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg ${
-              toast.tone === 'match'
+            className={`animate-toast-in pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg ${
+              renderedToast.tone === 'match'
                 ? 'bg-[#2E7D5B] text-white'
                 : 'bg-[#1F1C19] text-[#FAF7F2] dark:bg-[#F2EAE0] dark:text-[#1A1614]'
             }`}
           >
-            {toast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
-            <span>{toast.message}</span>
-            {toast.undoEntry && (
+            {renderedToast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
+            <span>{renderedToast.message}</span>
+            {renderedToast.undoEntry && (
               <button
                 type="button"
                 onClick={() => {
-                  if (toast.undoEntry) {
-                    store.restoreToShortlist(toast.undoEntry);
+                  if (renderedToast.undoEntry) {
+                    store.restoreToShortlist(renderedToast.undoEntry);
                     setToast(null);
                   }
                 }}
-                className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold cursor-pointer ${
-                  toast.tone === 'match'
+                className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-transform active:scale-95 cursor-pointer ${
+                  renderedToast.tone === 'match'
                     ? 'bg-white/18 text-white hover:bg-white/28'
                     : 'bg-white/18 text-white hover:bg-white/28 dark:bg-[#1A1614]/14 dark:text-[#1A1614] dark:hover:bg-[#1A1614]/22'
                 }`}

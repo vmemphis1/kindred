@@ -13,6 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import type { AccountUser, SyncStatus } from '../types';
 import { BrandMark } from './BrandMark';
 
@@ -111,15 +112,16 @@ export function AccountModal({
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { mounted, visible } = useAnimatedPresence(isOpen, 220);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!mounted) {
       setError(null);
       setShowCreatePasskey(false);
       setEditingName(false);
       setConfirmDelete(false);
     }
-  }, [isOpen]);
+  }, [mounted]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -130,7 +132,7 @@ export function AccountModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const handlePasskeySignIn = async () => {
     setError(null);
@@ -225,7 +227,11 @@ export function AccountModal({
   const canRemovePasskey = user ? user.hasGoogle || user.passkeys.length > 1 : false;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm dark:bg-black/70">
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm transition-opacity duration-220 ease-out dark:bg-black/70 ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+    >
       <button
         type="button"
         aria-label="Close account modal"
@@ -237,13 +243,17 @@ export function AccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-modal-title"
-        className="animate-float-up relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-7 dark:border-[#362F2A] dark:bg-[#1C1816]"
+        className={`relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl transition-all sm:p-7 dark:border-[#362F2A] dark:bg-[#1C1816] ${
+          visible
+            ? 'translate-y-0 scale-100 opacity-100 duration-320 ease-[cubic-bezier(0.22,1.18,0.36,1)]'
+            : 'translate-y-3 scale-95 opacity-0 duration-200 ease-in'
+        }`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close account dialog"
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] hover:text-[#1F1C19] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
@@ -313,7 +323,7 @@ export function AccountModal({
                     ) : (
                       <form
                         onSubmit={handlePasskeyCreateAccount}
-                        className="rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#362F2A] dark:bg-[#241F1C]"
+                        className="animate-pop-in rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#362F2A] dark:bg-[#241F1C]"
                       >
                         <label
                           htmlFor="passkey-display-name"
@@ -360,7 +370,7 @@ export function AccountModal({
             {error && (
               <p
                 role="alert"
-                className="mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
+                className="animate-pop-in mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
               >
                 {error}
               </p>
@@ -375,7 +385,7 @@ export function AccountModal({
               </div>
               <div className="min-w-0 flex-1">
                 {editingName ? (
-                  <form onSubmit={handleSaveName} className="flex items-center gap-1.5">
+                  <form onSubmit={handleSaveName} className="animate-pop-in flex items-center gap-1.5">
                     <input
                       type="text"
                       autoFocus
@@ -569,7 +579,7 @@ export function AccountModal({
             {error && (
               <p
                 role="alert"
-                className="mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
+                className="animate-pop-in mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
               >
                 {error}
               </p>
@@ -600,7 +610,7 @@ export function AccountModal({
                   Delete account
                 </button>
               ) : (
-                <div className="rounded-xl border border-[#EED9D6] bg-[#FDF3F2] p-3 text-center dark:border-[#D96B5E]/35 dark:bg-[#342220]">
+                <div className="animate-pop-in rounded-xl border border-[#EED9D6] bg-[#FDF3F2] p-3 text-center dark:border-[#D96B5E]/35 dark:bg-[#342220]">
                   <p className="text-xs font-semibold text-[#A23D43] dark:text-[#F49C92]">
                     Permanently delete your account?
                   </p>

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { NAMES_BY_ID } from '../data/names';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { REGIONS, type BabyName, type ShortlistEntry } from '../types';
 import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
 import { PronounceButton } from './PronounceButton';
@@ -44,6 +45,15 @@ const GENDER_STYLE: Record<BabyName['gender'], string> = {
   unisex: 'bg-[#EFF6F1] text-[#2F5D3D] dark:bg-[#4A7C59]/22 dark:text-[#9BD1AB]',
 };
 
+const SHORTLIST_TAB_TONE: Record<ShortlistTab, string> = {
+  all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  top: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  matches: 'bg-[#2E7D5B]',
+  girl: 'bg-[#C95D63]',
+  boy: 'bg-[#3B6E8C]',
+  unisex: 'bg-[#4A7C59]',
+};
+
 export function ShortlistView({
   shortlist,
   surname,
@@ -65,6 +75,7 @@ export function ShortlistView({
   const [showPartnerPanel, setShowPartnerPanel] = useState(false);
   const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [poppedStarId, setPoppedStarId] = useState<string | null>(null);
 
   const cleanSurname = surname.trim();
   const partnerIdSet = useMemo(() => new Set(partnerList?.ids ?? []), [partnerList]);
@@ -82,6 +93,19 @@ export function ShortlistView({
     () => allItems.filter((r) => r.entry.superLiked).length,
     [allItems],
   );
+
+  const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [
+    allItems.length,
+    topPicksCount,
+    mutualMatchIds.length,
+    Boolean(partnerList),
+  ]);
+
+  const handleToggleStar = (id: string) => {
+    onToggleSuperLike(id);
+    setPoppedStarId(null);
+    window.requestAnimationFrame(() => setPoppedStarId(id));
+  };
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -159,7 +183,7 @@ export function ShortlistView({
           <button
             type="button"
             onClick={onGoToDiscover}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all duration-200 hover:bg-[#332E29] active:scale-[0.97] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
           >
             <Compass className="h-4 w-4" />
             Start Discovering
@@ -167,38 +191,49 @@ export function ShortlistView({
           <button
             type="button"
             onClick={() => setShowPartnerPanel((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.97] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
           >
             <Users className="h-4 w-4" />
             Load Partner Link
           </button>
         </div>
 
-        {showPartnerPanel && (
-          <form
-            onSubmit={handleImportPartnerSubmit}
-            className="mt-6 w-full max-w-md rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A]"
-          >
-            <label className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-              Paste your partner’s Kindred share link
-            </label>
-            <div className="mt-2 flex gap-2">
-              <input
-                type="text"
-                value={partnerInput}
-                onChange={(e) => setPartnerInput(e.target.value)}
-                placeholder="Paste link..."
-                className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-[#E06354] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#CD5446] dark:hover:bg-[#E87263] cursor-pointer"
-              >
-                Compare
-              </button>
-            </div>
-          </form>
-        )}
+        <div
+          aria-hidden={!showPartnerPanel}
+          className={`collapsible-grid grid w-full max-w-md ${
+            showPartnerPanel
+              ? 'mt-6 grid-rows-[1fr] opacity-100'
+              : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <form
+              onSubmit={handleImportPartnerSubmit}
+              className="rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A]"
+            >
+              <label className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
+                Paste your partner’s Kindred share link
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  type="text"
+                  tabIndex={showPartnerPanel ? undefined : -1}
+                  value={partnerInput}
+                  onChange={(e) => setPartnerInput(e.target.value)}
+                  placeholder="Paste link..."
+                  className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
+                />
+                <button
+                  type="submit"
+                  tabIndex={showPartnerPanel ? undefined : -1}
+                  className="rounded-xl bg-[#E06354] px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-[#CD5446] active:scale-95 dark:hover:bg-[#E87263] cursor-pointer"
+                >
+                  Compare
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     );
   }
@@ -218,7 +253,7 @@ export function ShortlistView({
           <button
             type="button"
             onClick={() => setShowPartnerPanel((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
               showPartnerPanel || partnerList
                 ? 'border-[#2E7D5B] bg-[#EFF6F1] text-[#225C43] dark:border-[#4BA87F] dark:bg-[#2E7D5B]/20 dark:text-[#96DAB9]'
                 : 'border-[#E2D8C9] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
@@ -239,10 +274,10 @@ export function ShortlistView({
                     'Shortlist copied with meanings!',
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
               >
                 {copiedKey === 'text' ? (
-                  <Check className="h-3.5 w-3.5 text-[#2E7D5B] dark:text-[#57C995]" />
+                  <Check className="animate-badge-pop h-3.5 w-3.5 text-[#2E7D5B] dark:text-[#57C995]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
@@ -252,7 +287,7 @@ export function ShortlistView({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -262,102 +297,128 @@ export function ShortlistView({
         </div>
       </div>
 
-      {/* Zero-Login Partner Match Panel */}
-      {showPartnerPanel && (
-        <div className="animate-float-up mt-5 rounded-2xl border border-[#D4E6DC] bg-[#F4FAF6] p-4 sm:p-5 dark:border-[#2E7D5B]/35 dark:bg-[#18261F]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#1D4E38] dark:text-[#B4E8CD]">
-                <Sparkles className="h-4 w-4 text-[#2E7D5B] dark:text-[#5AC092]" />
-                Partner Match
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowPartnerPanel(false)}
-              aria-label="Close partner panel"
-              className="text-[#466A59] hover:text-[#1D4E38] dark:text-[#7BB89B] dark:hover:text-[#D0F2E1] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {/* Share your link */}
-            <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]">
-              <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">1. Share your shortlist</p>
-              <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
-                Send a private link encoding your shortlisted names.
-              </p>
+      {/* Zero-Login Partner Match Panel — smoothly expands & collapses */}
+      <div
+        aria-hidden={!showPartnerPanel}
+        className={`collapsible-grid grid ${
+          showPartnerPanel
+            ? 'mt-5 grid-rows-[1fr] opacity-100'
+            : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="rounded-2xl border border-[#D4E6DC] bg-[#F4FAF6] p-4 sm:p-5 dark:border-[#2E7D5B]/35 dark:bg-[#18261F]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-bold text-[#1D4E38] dark:text-[#B4E8CD]">
+                  <Sparkles className="h-4 w-4 text-[#2E7D5B] dark:text-[#5AC092]" />
+                  Partner Match
+                </h2>
+              </div>
               <button
                 type="button"
-                disabled={allItems.length === 0}
-                onClick={() =>
-                  copyWithFeedback(
-                    'link',
-                    buildPartnerShareUrl(Object.keys(shortlist)),
-                    'Partner match link copied!',
-                  )
-                }
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2E7D5B] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#25664A] dark:hover:bg-[#36916A] disabled:opacity-40 cursor-pointer"
+                tabIndex={showPartnerPanel ? undefined : -1}
+                onClick={() => setShowPartnerPanel(false)}
+                aria-label="Close partner panel"
+                className="text-[#466A59] transition-colors hover:text-[#1D4E38] dark:text-[#7BB89B] dark:hover:text-[#D0F2E1] cursor-pointer"
               >
-                {copiedKey === 'link' ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Link2 className="h-3.5 w-3.5" />
-                )}
-                {copiedKey === 'link' ? 'Link Copied!' : 'Copy Partner Share Link'}
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Load partner link */}
-            <form
-              onSubmit={handleImportPartnerSubmit}
-              className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]"
-            >
-              <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">2. Compare with partner</p>
-              <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
-                Paste their Kindred link to see mutual matches.
-              </p>
-              <div className="mt-3 flex gap-2">
-                <input
-                  type="text"
-                  value={partnerInput}
-                  onChange={(e) => setPartnerInput(e.target.value)}
-                  placeholder="Paste link or k1. code..."
-                  className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#2E7D5B] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#4DB887]"
-                />
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {/* Share your link */}
+              <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]">
+                <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">1. Share your shortlist</p>
+                <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
+                  Send a private link encoding your shortlisted names.
+                </p>
                 <button
-                  type="submit"
-                  className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white hover:bg-[#332E29] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+                  type="button"
+                  tabIndex={showPartnerPanel ? undefined : -1}
+                  disabled={allItems.length === 0}
+                  onClick={() =>
+                    copyWithFeedback(
+                      'link',
+                      buildPartnerShareUrl(Object.keys(shortlist)),
+                      'Partner match link copied!',
+                    )
+                  }
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2E7D5B] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#25664A] active:scale-[0.98] dark:hover:bg-[#36916A] disabled:opacity-40 cursor-pointer"
                 >
-                  Load
+                  {copiedKey === 'link' ? (
+                    <Check className="animate-badge-pop h-3.5 w-3.5" />
+                  ) : (
+                    <Link2 className="h-3.5 w-3.5" />
+                  )}
+                  {copiedKey === 'link' ? 'Link Copied!' : 'Copy Partner Share Link'}
                 </button>
               </div>
-            </form>
-          </div>
 
-          {partnerList && (
-            <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46] dark:bg-[#211D1A]/85 dark:text-[#9CDAB9]">
-              <span>
-                Partner shortlist active: <strong>{partnerList.ids.length}</strong> names (
-                <strong>{mutualMatchIds.length}</strong> mutual matches)
-              </span>
-              <button
-                type="button"
-                onClick={onClearPartner}
-                className="font-semibold text-[#B84638] hover:underline dark:text-[#F08275] cursor-pointer"
+              {/* Load partner link */}
+              <form
+                onSubmit={handleImportPartnerSubmit}
+                className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]"
               >
-                Remove
-              </button>
+                <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">2. Compare with partner</p>
+                <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
+                  Paste their Kindred link to see mutual matches.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    type="text"
+                    tabIndex={showPartnerPanel ? undefined : -1}
+                    value={partnerInput}
+                    onChange={(e) => setPartnerInput(e.target.value)}
+                    placeholder="Paste link or k1. code..."
+                    className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#2E7D5B] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#4DB887]"
+                  />
+                  <button
+                    type="submit"
+                    tabIndex={showPartnerPanel ? undefined : -1}
+                    className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#332E29] active:scale-95 dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+                  >
+                    Load
+                  </button>
+                </div>
+              </form>
             </div>
-          )}
+
+            {partnerList && (
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46] dark:bg-[#211D1A]/85 dark:text-[#9CDAB9]">
+                <span>
+                  Partner shortlist active: <strong>{partnerList.ids.length}</strong> names (
+                  <strong>{mutualMatchIds.length}</strong> mutual matches)
+                </span>
+                <button
+                  type="button"
+                  tabIndex={showPartnerPanel ? undefined : -1}
+                  onClick={onClearPartner}
+                  className="font-semibold text-[#B84638] hover:underline dark:text-[#F08275] cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Filter tabs + Search + Sort */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          ref={tabSlider.containerRef}
+          role="tablist"
+          aria-label="Filter shortlisted names"
+          className="relative inline-flex flex-wrap items-center gap-0.5 self-start overflow-hidden rounded-[22px] border border-[#E5DCD0] bg-white/90 p-1 shadow-2xs dark:border-[#362F2A] dark:bg-[#211D1A]"
+        >
+          <span
+            aria-hidden="true"
+            style={tabSlider.indicatorStyle}
+            className={`pointer-events-none absolute top-0 left-0 z-0 rounded-full shadow-xs ${
+              tabSlider.animated ? 'sliding-pill' : ''
+            } ${SHORTLIST_TAB_TONE[tab]}`}
+          />
           {(
             [
               { id: 'all', label: `All (${allItems.length})` },
@@ -371,17 +432,22 @@ export function ShortlistView({
             ] as { id: ShortlistTab; label: string }[]
           ).map((t) => {
             const active = tab === t.id;
+            const activeTextClass =
+              t.id === 'all' || t.id === 'top'
+                ? 'text-white dark:text-[#1A1614]'
+                : 'text-white';
             return (
               <button
                 key={t.id}
+                ref={tabSlider.setItemRef(t.id)}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.97] cursor-pointer ${
                   active
-                    ? t.id === 'matches'
-                      ? 'bg-[#2E7D5B] text-white'
-                      : 'bg-[#1F1C19] text-white dark:bg-[#F2EAE0] dark:text-[#1A1614]'
-                    : 'border border-[#E5DCD0] bg-white text-[#5D534A] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#CFC5BA] dark:hover:border-[#524840]'
+                    ? activeTextClass
+                    : 'text-[#5D534A] hover:text-[#1F1C19] dark:text-[#CFC5BA] dark:hover:text-[#F4EFE9]'
                 }`}
               >
                 {t.label}
@@ -391,7 +457,7 @@ export function ShortlistView({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-52">
+          <div className="relative min-w-0 flex-1 sm:w-52">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9B8F83] dark:text-[#8E8378]" />
             <input
               type="search"
@@ -446,7 +512,7 @@ export function ShortlistView({
             return (
               <article
                 key={item.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all hover:shadow-md dark:bg-[#211D1A] dark:hover:shadow-black/35 ${
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-[#211D1A] dark:hover:shadow-black/35 ${
                   isMutual
                     ? 'border-[#A7D5BE] ring-1 ring-[#2E7D5B]/15 dark:border-[#3A8F6A]/65 dark:ring-[#3A8F6A]/25'
                     : entry.superLiked
@@ -492,16 +558,21 @@ export function ShortlistView({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => onToggleSuperLike(item.id)}
+                        onClick={() => handleToggleStar(item.id)}
                         aria-label={entry.superLiked ? 'Remove from Top Picks' : 'Mark as Top Pick'}
                         title={entry.superLiked ? 'Top Pick' : 'Mark as Top Pick'}
-                        className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                        className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 active:scale-90 cursor-pointer ${
                           entry.superLiked
                             ? 'bg-[#FEF6E4] text-[#D4942A] dark:bg-[#D4942A]/20 dark:text-[#F0BC59]'
                             : 'text-[#B5AAA0] hover:bg-[#FAF7F2] hover:text-[#D4942A] dark:text-[#786E64] dark:hover:bg-[#2C2622] dark:hover:text-[#F0BC59]'
                         }`}
                       >
-                        <Star className={`h-4 w-4 ${entry.superLiked ? 'fill-current' : ''}`} />
+                        <Star
+                          onAnimationEnd={() => setPoppedStarId((cur) => (cur === item.id ? null : cur))}
+                          className={`h-4 w-4 ${entry.superLiked ? 'fill-current' : ''} ${
+                            poppedStarId === item.id ? 'animate-heart-pop' : ''
+                          }`}
+                        />
                       </button>
 
                       <button
@@ -509,7 +580,7 @@ export function ShortlistView({
                         onClick={() => onRemove(item.id)}
                         aria-label={`Remove ${item.name} from shortlist`}
                         title="Remove from shortlist"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#B5AAA0] transition-colors hover:bg-[#FDF1F0] hover:text-[#C45549] dark:text-[#786E64] dark:hover:bg-[#D96B5E]/18 dark:hover:text-[#F08275] cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#B5AAA0] transition-all duration-200 hover:bg-[#FDF1F0] hover:text-[#C45549] active:scale-90 dark:text-[#786E64] dark:hover:bg-[#D96B5E]/18 dark:hover:text-[#F08275] cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -542,7 +613,7 @@ export function ShortlistView({
                 {/* Personal Note */}
                 <div className="mt-3.5 border-t border-[#F3ECE2] pt-3 dark:border-[#2F2925]">
                   {isEditing ? (
-                    <div className="flex items-center gap-2">
+                    <div className="animate-pop-in flex items-center gap-2">
                       <input
                         type="text"
                         autoFocus
