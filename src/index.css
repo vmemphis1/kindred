@@ -17,6 +17,36 @@
 }
 
 /*
+  Space under the buttons of the phone tab bar (MobileNav). The swipe deck and the toast
+  read it too, so they always stay just above the bar.
+*/
+:root {
+  --mobile-nav-pb: calc(0.35rem + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+  iPhone Safari 26 and later keeps its own toolbar below the page, and that toolbar already
+  covers the home indicator. Safari still reports the home indicator's inset, though, so
+  adding all of it left a tall empty band under the tab bar. Only the part of the inset
+  above a small allowance is used here. That keeps the bar compact above Safari's toolbar
+  and still clear of the home indicator in layouts where the page reaches the bottom edge.
+  -webkit-touch-callout only exists in Safari on iOS, and animation-timeline arrived in
+  Safari 26, so older iPhones and Android phones keep the rule above.
+*/
+@supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+  :root {
+    --mobile-nav-pb: max(0.35rem, env(safe-area-inset-bottom, 0px) - 1.25rem);
+  }
+}
+
+/* Apps added to the Home Screen have no browser toolbar, so keep the full inset there. */
+@media (display-mode: standalone) {
+  :root {
+    --mobile-nav-pb: max(0.35rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/*
   Phones (iOS Safari in particular) zoom the whole page when a form field with text
   smaller than 16px is focused. Keep fields at 16px on touch screens so they don't.
   Left outside @layer on purpose so it wins over Tailwind's text-xs / text-sm classes.
