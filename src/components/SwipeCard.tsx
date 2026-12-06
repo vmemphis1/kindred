@@ -13,6 +13,11 @@ interface SwipeCardProps {
   dragProgressOfTop: number; // 0..1 from top card
   isTopDragging: boolean;
   programmaticExit: SwipeDirection | null;
+  /** Undo: when this card mounts on top, fly it back in from where a swipe this way sent it. */
+  enterFrom?: SwipeDirection | null;
+  /** Undo pressed while this card is still flying out: pull it straight back. */
+  rewind?: boolean;
+  onExitStart?: () => void;
   onDragProgressChange?: (progress: number) => void;
   onDraggingChange?: (dragging: boolean) => void;
   onSwipeComplete?: (direction: SwipeDirection) => void;
@@ -23,6 +28,35 @@ interface ExitMotion {
   durationMs: number;
   programmatic: boolean;
 }
+
+interface ReturnMotion {
+  direction: SwipeDirection;
+  phase: 'start' | 'settling';
+}
+
+// Where a button/keyboard swipe sends the card (see triggerExit); undo flies it back in from here
+const OFFSCREEN_OFFSET: Record<SwipeDirection, { x: number; y: number }> = {
+  right: { x: 460, y: 34 },
+  left: { x: -460, y: 34 },
+  up: { x: 0, y: -480 },
+};
+const RETURN_MS = 500;
+const RETURN_STAMP_TRANSITION = `opacity ${Math.round(RETURN_MS * 0.5)}ms ease ${Math.round(RETURN_MS * 0.3)}ms`;
+
+const TINT_CLASS: Record<SwipeDirection, string> = {
+  right: 'bg-[#2E7D5B]/8 dark:bg-[#4DB887]/14',
+  left: 'bg-[#B44B41]/8 dark:bg-[#EB7C70]/14',
+  up: 'bg-[#D4942A]/10 dark:bg-[#EBB34B]/16',
+};
+
+// Resting pose of each stack layer; the 4th is hidden behind the 3rd so cards fade in/out
+// smoothly as the stack advances on a swipe or shuffles back on undo
+const STACK_LAYERS = [
+  { scale: 1, y: 0, opacity: 1 },
+  { scale: 0.945, y: 11, opacity: 0.92 },
+  { scale: 0.89, y: 22, opacity: 0.65 },
+  { scale: 0.89, y: 22, opacity: 0 },
+];
 
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
@@ -55,14 +89,22 @@ export function SwipeCard({
   dragProgressOfTop,
   isTopDragging,
   programmaticExit,
+  enterFrom,
+  rewind,
+  onExitStart,
   onDragProgressChange,
   onDraggingChange,
   onSwipeComplete,
 }: SwipeCardProps) {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [offset, setOffset] = useState(() =>
+    isTop && enterFrom ? OFFSCREEN_OFFSET[enterFrom] : { x: 0, y: 0 },
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [exitMotion, setExitMotion] = useState<ExitMotion | null>(null);
   const [exitFading, setExitFading] = useState(false);
+  const [returnMotion, setReturnMotion] = useState<ReturnMotion | null>(() =>
+    isTop && enterFrom ? { direction: enterFrom, phase: 'start' } : null,
+  );
 
   const dragStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const samplesRef = useRef<Array<{ x: number; y: number; t: number }>>([]);
@@ -136,7 +178,9 @@ export function SwipeCard({
 
     setIsDragging(false);
     onDraggingChange?.(false);
+    setReturnMotion(null);
     setExitMotion({ direction, durationMs, programmatic });
+    onExitStart?.();
 
     // Wait for browser to commit the non-'none' CSS transition before applying target transform
     scheduleAfterPaint(() => {
@@ -157,9 +201,52 @@ export function SwipeCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [programmaticExit, isTop]);
 
+  // Undo: once the off-screen start pose has painted, glide back to centre
+  useEffect(() => {
+    if (returnMotion?.phase !== 'start') return;
+    let innerId = 0;
+    const outerId = window.requestAnimationFrame(() => {
+      innerId = window.requestAnimationFrame(() => {
+        setOffset({ x: 0, y: 0 });
+        setReturnMotion((m) => (m ? { ...m, phase: 'settling' } : m));
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(outerId);
+      window.cancelAnimationFrame(innerId);
+    };
+  }, [returnMotion?.phase]);
+
+  useEffect(() => {
+    if (returnMotion?.phase !== 'settling') return;
+    const id = window.setTimeout(() => setReturnMotion(null), RETURN_MS + 40);
+    return () => window.clearTimeout(id);
+  }, [returnMotion]);
+
+  // Undo pressed mid-exit: the swipe isn't recorded yet, so cancel it and reverse the flight
+  useEffect(() => {
+    if (!rewind || !exitMotion) return;
+    for (const id of rafIdsRef.current) {
+      window.cancelAnimationFrame(id);
+    }
+    rafIdsRef.current = [];
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    hasCompletedRef.current = false;
+    setExitMotion(null);
+    setExitFading(false);
+    setOffset({ x: 0, y: 0 });
+    setReturnMotion({ direction: exitMotion.direction, phase: 'settling' });
+    onDragProgressChange?.(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rewind]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isTop || exitMotion) return;
     if ((e.target as HTMLElement).closest('button')) return;
+    setReturnMotion(null);
 
     const now = performance.now();
     dragStartRef.current = { x: e.clientX, y: e.clientY, time: now };
@@ -237,7 +324,8 @@ export function SwipeCard({
     : 'transform 0.42s cubic-bezier(0.18, 1.14, 0.32, 1), opacity 0.3s ease';
 
   if (isTop) {
-    const rawRotation = exiting === 'up' ? offset.x * 0.015 : offset.x * 0.04;
+    const motionDirection = exiting ?? returnMotion?.direction;
+    const rawRotation = motionDirection === 'up' ? offset.x * 0.015 : offset.x * 0.04;
     const rotation = Math.max(-18, Math.min(18, rawRotation));
     transform = `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${rotation}deg)`;
     if (exitMotion) {
@@ -249,33 +337,54 @@ export function SwipeCard({
       const fadeDelay = Math.round(durationMs * 0.38);
       const fadeDuration = Math.round(durationMs * 0.58);
       transition = `transform ${durationMs}ms ${curve}, opacity ${fadeDuration}ms ease ${fadeDelay}ms`;
+    } else if (returnMotion) {
+      // Mirror of the exit: fade in early while flying back, decelerating into place
+      if (returnMotion.phase === 'start') {
+        opacity = 0;
+        transition = 'none';
+      } else {
+        transition = `transform ${RETURN_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(RETURN_MS * 0.45)}ms ease-out`;
+      }
     }
   } else {
     const p = dragProgressOfTop;
-    const baseScale = stackIndex === 1 ? 0.945 : 0.89;
-    const targetScale = stackIndex === 1 ? 1 : 0.945;
-    const scale = baseScale + (targetScale - baseScale) * p;
-
-    const baseY = stackIndex === 1 ? 11 : 22;
-    const targetY = stackIndex === 1 ? 0 : 11;
-    const ty = baseY + (targetY - baseY) * p;
+    const from = STACK_LAYERS[Math.min(stackIndex, STACK_LAYERS.length - 1)];
+    const to = STACK_LAYERS[Math.min(stackIndex, STACK_LAYERS.length - 1) - 1];
+    const scale = from.scale + (to.scale - from.scale) * p;
+    const ty = from.y + (to.y - from.y) * p;
 
     transform = `translate3d(0, ${ty}px, 0) scale(${scale})`;
-    opacity = stackIndex === 1 ? 0.92 + 0.08 * p : 0.65 + 0.27 * p;
+    opacity = from.opacity + (to.opacity - from.opacity) * p;
     transition = isTopDragging
       ? 'none'
       : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease';
   }
 
-  // Stamp intensities (0..1)
-  const rightStamp = exiting === 'right' ? 1 : Math.min(1, Math.max(0, (offset.x - 24) / 88));
-  const leftStamp = exiting === 'left' ? 1 : Math.min(1, Math.max(0, (-offset.x - 24) / 88));
-  const upStamp =
-    exiting === 'up'
-      ? 1
-      : Math.abs(offset.x) < 90
-        ? Math.min(1, Math.max(0, (-offset.y - 30) / 80))
-        : 0;
+  // Stamp intensities (0..1). While an undone card flies back, its stamp starts on and lifts as it lands.
+  const returnStamp = returnMotion?.phase === 'start' ? 1 : 0;
+  const stampFor = (direction: SwipeDirection, dragValue: number) =>
+    exiting === direction ? 1 : returnMotion?.direction === direction ? returnStamp : dragValue;
+  const rightStamp = stampFor('right', Math.min(1, Math.max(0, (offset.x - 24) / 88)));
+  const leftStamp = stampFor('left', Math.min(1, Math.max(0, (-offset.x - 24) / 88)));
+  const upStamp = stampFor(
+    'up',
+    Math.abs(offset.x) < 90 ? Math.min(1, Math.max(0, (-offset.y - 30) / 80)) : 0,
+  );
+  const showStamp = (direction: SwipeDirection, value: number) =>
+    isTop && (value > 0.04 || returnMotion?.direction === direction);
+  const stampTransition = returnMotion ? RETURN_STAMP_TRANSITION : undefined;
+
+  const tintDirection: SwipeDirection | null = returnMotion
+    ? returnMotion.direction
+    : rightStamp > 0
+      ? 'right'
+      : leftStamp > 0
+        ? 'left'
+        : upStamp > 0
+          ? 'up'
+          : null;
+  const tintOpacity =
+    tintDirection === 'right' ? rightStamp : tintDirection === 'left' ? leftStamp : upStamp;
 
   // Dynamic font size so short and long names stay balanced on compact & desktop screens
   const nameLen = item.name.length;
@@ -302,6 +411,7 @@ export function SwipeCard({
         zIndex: 30 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
+      aria-hidden={stackIndex >= 3 || undefined}
       className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none dark:border-[#362F2A] dark:bg-[#211D1A] ${
         isTop
           ? 'card-shadow will-change-transform cursor-grab active:cursor-grabbing'
@@ -309,25 +419,17 @@ export function SwipeCard({
       }`}
     >
       {/* Swipe visual tint overlay */}
-      {isTop && (rightStamp > 0 || leftStamp > 0 || upStamp > 0) && (
+      {isTop && tintDirection && (
         <div
-          className={`pointer-events-none absolute inset-0 z-10 ${
-            rightStamp > 0
-              ? 'bg-[#2E7D5B]/8 dark:bg-[#4DB887]/14'
-              : leftStamp > 0
-                ? 'bg-[#B44B41]/8 dark:bg-[#EB7C70]/14'
-                : 'bg-[#D4942A]/10 dark:bg-[#EBB34B]/16'
-          }`}
-          style={{
-            opacity: rightStamp > 0 ? rightStamp : leftStamp > 0 ? leftStamp : upStamp,
-          }}
+          className={`pointer-events-none absolute inset-0 z-10 ${TINT_CLASS[tintDirection]}`}
+          style={{ opacity: tintOpacity, transition: stampTransition }}
         />
       )}
 
       {/* SHORTLIST Stamp */}
-      {isTop && rightStamp > 0.04 && (
+      {showStamp('right', rightStamp) && (
         <div
-          style={{ opacity: rightStamp }}
+          style={{ opacity: rightStamp, transition: stampTransition }}
           className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#4DB887] dark:bg-[#1D1917]/92"
         >
           <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase dark:text-[#57C995]">
@@ -338,9 +440,9 @@ export function SwipeCard({
       )}
 
       {/* PASS Stamp */}
-      {isTop && leftStamp > 0.04 && (
+      {showStamp('left', leftStamp) && (
         <div
-          style={{ opacity: leftStamp }}
+          style={{ opacity: leftStamp, transition: stampTransition }}
           className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#EB7C70] dark:bg-[#1D1917]/92"
         >
           <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase dark:text-[#F0877B]">
@@ -351,9 +453,9 @@ export function SwipeCard({
       )}
 
       {/* TOP PICK Stamp */}
-      {isTop && upStamp > 0.04 && (
+      {showStamp('up', upStamp) && (
         <div
-          style={{ opacity: upStamp }}
+          style={{ opacity: upStamp, transition: stampTransition }}
           className="pointer-events-none absolute bottom-14 sm:bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm dark:border-[#EBB34B] dark:bg-[#1D1917]/94"
         >
           <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap dark:text-[#F2BE5C]">

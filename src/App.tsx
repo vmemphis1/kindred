@@ -147,6 +147,7 @@ export default function App() {
             matchingPoolCount={store.matchingPoolCount}
             surname={store.state.surname}
             canUndo={store.state.history.length > 0}
+            lastSwipe={store.state.history[store.state.history.length - 1]}
             passedCount={store.passedCount}
             hasExtraFilters={store.activeExtraFilterCount > 0}
             onSwipe={handleSwipe}

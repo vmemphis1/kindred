@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Heart, RotateCcw, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { pronounce } from '../hooks/usePronunciation';
-import type { BabyName } from '../types';
+import type { BabyName, SwipeAction } from '../types';
 import { SwipeCard, type SwipeDirection } from './SwipeCard';
 
 interface SwipeDeckProps {
@@ -9,6 +9,7 @@ interface SwipeDeckProps {
   matchingPoolCount: number;
   surname: string;
   canUndo: boolean;
+  lastSwipe?: SwipeAction;
   passedCount: number;
   hasExtraFilters: boolean;
   onSwipe: (item: BabyName, decision: 'like' | 'pass' | 'super') => void;
@@ -29,11 +30,18 @@ const SPARKLE_VECTORS = [
   { tx: '72px', ty: '-8px', colorClass: 'bg-[#2E7D5B] dark:bg-[#57C995]' },
 ];
 
+const DIRECTION_BY_DECISION: Record<SwipeAction['decision'], SwipeDirection> = {
+  like: 'right',
+  pass: 'left',
+  super: 'up',
+};
+
 export function SwipeDeck({
   deck,
   matchingPoolCount,
   surname,
   canUndo,
+  lastSwipe,
   passedCount,
   hasExtraFilters,
   onSwipe,
@@ -50,9 +58,18 @@ export function SwipeDeck({
     direction: SwipeDirection;
   } | null>(null);
   const [sparkleKey, setSparkleKey] = useState(0);
+  // Top card that is mid-exit: its swipe is only recorded once the flight finishes
+  const [exitingCardId, setExitingCardId] = useState<string | null>(null);
+  // One-render hints for undo: the restored card and the way it left, or the in-flight card to pull back
+  const [returning, setReturning] = useState<{ cardId: string; direction: SwipeDirection } | null>(
+    null,
+  );
+  const [rewindCardId, setRewindCardId] = useState<string | null>(null);
 
   const topCard = deck[0];
-  const visibleCards = deck.slice(0, 3);
+  // A 4th, invisible layer lets the back of the stack fade rather than pop as cards come and go
+  const visibleCards = deck.slice(0, 4);
+  const undoAvailable = canUndo || exitingCardId !== null;
 
   const handleTrigger = useCallback(
     (direction: SwipeDirection) => {
@@ -68,6 +85,7 @@ export function SwipeDeck({
       setDragProgress(0);
       setIsTopDragging(false);
       setProgrammaticExit(null);
+      setExitingCardId(null);
 
       const decision = direction === 'right' ? 'like' : direction === 'up' ? 'super' : 'pass';
       if (decision === 'super') {
@@ -77,6 +95,26 @@ export function SwipeDeck({
     },
     [onSwipe],
   );
+
+  const handleUndo = useCallback(() => {
+    if (exitingCardId) {
+      setExitingCardId(null);
+      setProgrammaticExit(null);
+      setRewindCardId(exitingCardId);
+      return;
+    }
+    if (!lastSwipe) return;
+    setReturning({ cardId: lastSwipe.id, direction: DIRECTION_BY_DECISION[lastSwipe.decision] });
+    onUndo();
+  }, [exitingCardId, lastSwipe, onUndo]);
+
+  // The cards read these hints in the render they're set; clear them so they can't replay later
+  useEffect(() => {
+    if (returning) setReturning(null);
+  }, [returning]);
+  useEffect(() => {
+    if (rewindCardId) setRewindCardId(null);
+  }, [rewindCardId]);
 
   // Keyboard shortcuts for fast, joyful desktop swiping
   useEffect(() => {
@@ -100,9 +138,9 @@ export function SwipeDeck({
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         handleTrigger('up');
-      } else if ((e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') && canUndo) {
+      } else if ((e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') && undoAvailable) {
         e.preventDefault();
-        onUndo();
+        handleUndo();
       } else if (
         (e.key === 'p' || e.key === 'P') &&
         !e.metaKey &&
@@ -118,7 +156,7 @@ export function SwipeDeck({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleTrigger, canUndo, onUndo, topCard]);
+  }, [handleTrigger, undoAvailable, handleUndo, topCard]);
 
   if (deck.length === 0) {
     return (
@@ -226,6 +264,9 @@ export function SwipeDeck({
                   ? programmaticExit.direction
                   : null
               }
+              enterFrom={isTop && returning?.cardId === card.id ? returning.direction : null}
+              rewind={isTop && rewindCardId === card.id}
+              onExitStart={isTop ? () => setExitingCardId(card.id) : undefined}
               onDragProgressChange={isTop ? setDragProgress : undefined}
               onDraggingChange={isTop ? setIsTopDragging : undefined}
               onSwipeComplete={
@@ -241,8 +282,8 @@ export function SwipeDeck({
         {/* Undo */}
         <button
           type="button"
-          onClick={onUndo}
-          disabled={!canUndo}
+          onClick={handleUndo}
+          disabled={!undoAvailable}
           aria-label="Undo last swipe"
           title="Undo (Z)"
           className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#E6DDD0] bg-white text-[#7A6F64] shadow-sm transition-all hover:scale-105 hover:border-[#CFC2B2] hover:text-[#1F1C19] active:scale-95 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:shadow-black/25 dark:hover:border-[#524840] dark:hover:bg-[#2D2723] dark:hover:text-[#F4EFE9]"
