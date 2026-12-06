@@ -1,36 +1,41 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  // Cloudflare Workers Static Assets. Pages and files are served straight from ./dist (free and unlimited).
-  // Only /api/* requests run the Worker in ./worker, which voices names for the "hear pronunciation" button.
-  "name": "kindred-names",
-  "main": "./worker/index.ts",
-  "compatibility_date": "2026-12-04",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
-  // Workers AI makes the spoken clips.
-  "ai": {
-    "binding": "AI"
-  },
-  // Keeps every clip once it is made, so each name only uses the AI once.
-  // Wrangler creates this store automatically on the first deploy.
-  "kv_namespaces": [
-    {
-      "binding": "PRONUNCIATIONS"
-    }
-  ],
-  "observability": {
-    "enabled": true,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.01
-    }
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Cloudflare Workers Static Assets. Pages and files are served straight from ./dist (free and unlimited).
+	// Only /api/* requests run the Worker in ./worker, which voices names for the "hear pronunciation" button.
+	"name": "kindred-names",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-12-04",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	// Workers AI makes the spoken clips.
+	"ai": {
+		"binding": "AI"
+	},
+	// Keeps every clip once it is made, so each name only uses the AI once.
+	// Wrangler creates this store automatically on the first deploy.
+	"kv_namespaces": [
+		{
+			"binding": "PRONUNCIATIONS",
+			"id": "4ce7660360e1484ab33d30106d71ca0e"
+		}
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 0.01
+		}
+	}
 }
