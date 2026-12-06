@@ -1,5 +1,6 @@
 import { Compass, Heart, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { GenderFilter } from '../types';
+import { BrandMark } from './BrandMark';
 
 export type ActiveTab = 'discover' | 'shortlist' | 'explore';
 
@@ -42,9 +43,7 @@ export function Header({
           onClick={() => onSelectTab('discover')}
           className="flex items-center gap-2 sm:gap-2.5 text-left transition-opacity hover:opacity-85 md:justify-self-start cursor-pointer"
         >
-          <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] sm:rounded-xl bg-[#E06354] text-[#FAF7F2] shadow-sm shadow-[#E06354]/25 dark:shadow-[#E06354]/15">
-            <Heart className="h-4 w-4 sm:h-4.5 sm:w-4.5 fill-current" />
-          </div>
+          <BrandMark className="h-8 w-8 sm:h-9 sm:w-9 rounded-[10px] sm:rounded-xl shadow-sm shadow-[#E06354]/25 dark:shadow-[#E06354]/15" />
           <div className="leading-tight">
             <span className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
               Kindred

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Heart} from 'lucide-react';
 import type { GenderFilter } from '../types';
+import { BrandMark } from './BrandMark';
 
 interface OnboardingModalProps {
   totalNames: number;
@@ -32,9 +32,7 @@ export function OnboardingModal({
         <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-[#E06354]/14 blur-3xl dark:bg-[#E06354]/18" />
 
         <div className="relative text-center">
-          <div className="mx-auto mb-3 sm:mb-4 flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#E06354] text-[#FAF7F2] shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15">
-            <Heart className="h-5 w-5 sm:h-6 sm:w-6 fill-current" />
-          </div>
+          <BrandMark className="mx-auto mb-3 sm:mb-4 h-11 w-11 sm:h-13 sm:w-13 rounded-2xl shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15" />
 
           <h1
             id="onboarding-title"
