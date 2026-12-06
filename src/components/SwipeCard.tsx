@@ -240,8 +240,8 @@ export function SwipeCard({
     const targetScale = stackIndex === 1 ? 1 : 0.945;
     const scale = baseScale + (targetScale - baseScale) * p;
 
-    const baseY = stackIndex === 1 ? 15 : 30;
-    const targetY = stackIndex === 1 ? 0 : 15;
+    const baseY = stackIndex === 1 ? 11 : 22;
+    const targetY = stackIndex === 1 ? 0 : 11;
     const ty = baseY + (targetY - baseY) * p;
 
     transform = `translate3d(0, ${ty}px, 0) scale(${scale})`;
@@ -261,14 +261,14 @@ export function SwipeCard({
         ? Math.min(1, Math.max(0, (-offset.y - 30) / 80))
         : 0;
 
-  // Dynamic font size so short and long names look equally editorial
+  // Dynamic font size so short and long names stay balanced on compact & desktop screens
   const nameLen = item.name.length;
   const nameSizeClass =
     nameLen <= 6
-      ? 'text-[52px] sm:text-[60px]'
+      ? 'text-[40px] sm:text-[58px]'
       : nameLen <= 10
-        ? 'text-[44px] sm:text-[52px]'
-        : 'text-[34px] sm:text-[42px]';
+        ? 'text-[34px] sm:text-[50px]'
+        : 'text-[27px] sm:text-[40px]';
 
   const cleanSurname = surname.trim();
 
@@ -286,7 +286,7 @@ export function SwipeCard({
         zIndex: 30 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] border border-[#E9E0D2] bg-white select-none ${
+      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none ${
         isTop
           ? 'card-shadow will-change-transform cursor-grab active:cursor-grabbing'
           : 'card-shadow-back pointer-events-none'
@@ -311,10 +311,10 @@ export function SwipeCard({
       {isTop && rightStamp > 0.04 && (
         <div
           style={{ opacity: rightStamp }}
-          className="pointer-events-none absolute top-9 left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-3.5 py-1.5 shadow-sm"
+          className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm"
         >
-          <span className="flex items-center gap-1.5 text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase">
-            <Heart className="h-4 w-4 fill-current" />
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase">
+            <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
             Shortlist
           </span>
         </div>
@@ -324,10 +324,10 @@ export function SwipeCard({
       {isTop && leftStamp > 0.04 && (
         <div
           style={{ opacity: leftStamp }}
-          className="pointer-events-none absolute top-9 right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-3.5 py-1.5 shadow-sm"
+          className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm"
         >
-          <span className="flex items-center gap-1.5 text-base font-extrabold tracking-wider text-[#C45549] uppercase">
-            <X className="h-4.5 w-4.5 stroke-[2.8]" />
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase">
+            <X className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.8]" />
             Pass
           </span>
         </div>
@@ -337,21 +337,21 @@ export function SwipeCard({
       {isTop && upStamp > 0.04 && (
         <div
           style={{ opacity: upStamp }}
-          className="pointer-events-none absolute bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-4 py-1.5 shadow-sm"
+          className="pointer-events-none absolute bottom-14 sm:bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm"
         >
-          <span className="flex items-center gap-1.5 text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap">
-            <Star className="h-4 w-4 fill-current" />
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap">
+            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
             Top Pick
           </span>
         </div>
       )}
 
       {/* Card Body */}
-      <div className="relative z-0 flex flex-1 flex-col justify-between px-6 pt-5 pb-6 sm:px-8 sm:pt-6 sm:pb-7">
+      <div className="relative z-0 flex flex-1 flex-col justify-between px-4.5 pt-3.5 pb-4 sm:px-8 sm:pt-6 sm:pb-7">
         {/* Top Metadata Row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-3 py-1 text-xs font-semibold text-[#4E463F]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#4E463F]">
               <span
                 className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
@@ -361,7 +361,7 @@ export function SwipeCard({
           </div>
 
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${genderStyle.bg} ${genderStyle.text}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold ${genderStyle.bg} ${genderStyle.text}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${genderStyle.dot}`} />
             {genderStyle.label}
@@ -369,50 +369,50 @@ export function SwipeCard({
         </div>
 
         {/* Center Hero Name + Pronunciation */}
-        <div className="my-auto py-3 text-center">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-widest text-[#9C9084] uppercase">
+        <div className="my-auto py-1.5 sm:py-3 text-center">
+          <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium tracking-widest text-[#9C9084] uppercase">
             <Globe2 className="h-3 w-3" />
             <span>{regionMeta?.shortLabel ?? item.region}</span>
           </div>
 
           <h2
-            className={`mt-2 font-serif leading-[1.06] font-semibold tracking-tight text-[#1F1C19] ${nameSizeClass}`}
+            className={`mt-1.5 sm:mt-2 font-serif leading-[1.06] font-semibold tracking-tight text-[#1F1C19] ${nameSizeClass}`}
           >
             {item.name}
           </h2>
 
           {cleanSurname && (
-            <p className="mt-1 font-serif text-xl font-medium text-[#8D8176]">
+            <p className="mt-0.5 sm:mt-1 font-serif text-base sm:text-xl font-medium text-[#8D8176]">
               {item.name} {cleanSurname}
             </p>
           )}
 
           {/* Pronunciation pill */}
-          <div className="mt-3.5 inline-flex items-center rounded-full border border-[#EFE8DC] bg-[#FAF7F2] px-3.5 py-1.5">
-            <span className="text-xs font-medium tracking-wide text-[#6A6056]">
+          <div className="mt-2 sm:mt-3.5 inline-flex items-center rounded-full border border-[#EFE8DC] bg-[#FAF7F2] px-3 py-1 sm:px-3.5 sm:py-1.5">
+            <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[#6A6056]">
               /{item.pronunciation}/
             </span>
           </div>
 
           {/* Meaning Editorial Box */}
-          <div className="mx-auto mt-5 max-w-[310px] rounded-2xl border border-[#EFE7DA] bg-[#FCF9F4] px-4.5 py-3.5">
-            <p className="text-[10px] font-bold tracking-[0.14em] text-[#9B8E80] uppercase">
+          <div className="mx-auto mt-3 sm:mt-5 max-w-[310px] rounded-xl sm:rounded-2xl border border-[#EFE7DA] bg-[#FCF9F4] px-3.5 py-2.5 sm:px-4.5 sm:py-3.5">
+            <p className="text-[9px] sm:text-[10px] font-bold tracking-[0.14em] text-[#9B8E80] uppercase">
               Meaning
             </p>
-            <p className="mt-1 font-serif text-[17px] leading-snug text-[#2F2A25]">
+            <p className="mt-0.5 sm:mt-1 font-serif text-[14px] sm:text-[17px] leading-snug text-[#2F2A25]">
               “{item.meaning}”
             </p>
           </div>
         </div>
 
-        {/* Bottom Vibes + Syllables */}
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBE0] pt-3.5">
+        {/* Bottom Vibes */}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBE0] pt-2.5 sm:pt-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {item.vibes.map((vibe) => (
                 <span
                   key={vibe}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-2.5 py-1 text-[11px] font-medium text-[#5E544B]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#5E544B]"
                 >
                   <Sparkles className="h-2.5 w-2.5 text-[#C7935B]" />
                   {vibe}

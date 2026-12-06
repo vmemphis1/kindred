@@ -173,9 +173,9 @@ export function SwipeDeck({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pt-3 pb-24 sm:pt-5 sm:pb-10">
-      {/* Card Stack Container */}
-      <div className="relative h-[440px] w-full max-w-[380px] sm:h-[480px]">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-3.5 pt-2 pb-[calc(4.1rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-5 md:pb-10">
+      {/* Card Stack Container — fluidly adapts to compact screens like iPhone mini / SE */}
+      <div className="relative h-[clamp(300px,calc(100dvh-235px),440px)] w-full max-w-[335px] sm:h-[min(470px,calc(100dvh-230px))] sm:max-w-[380px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}
         {sparkleKey > 0 && (
           <div
@@ -227,7 +227,7 @@ export function SwipeDeck({
       </div>
 
       {/* Tactile Action Controls */}
-      <div className="mt-7 flex items-center justify-center gap-3.5 sm:gap-5">
+      <div className="mt-4 flex items-center justify-center gap-3 sm:mt-6 sm:gap-5">
         {/* Undo */}
         <button
           type="button"
@@ -235,9 +235,9 @@ export function SwipeDeck({
           disabled={!canUndo}
           aria-label="Undo last swipe"
           title="Undo (Z)"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E6DDD0] bg-white text-[#7A6F64] shadow-sm transition-all hover:scale-105 hover:border-[#CFC2B2] hover:text-[#1F1C19] active:scale-95 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed"
+          className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#E6DDD0] bg-white text-[#7A6F64] shadow-sm transition-all hover:scale-105 hover:border-[#CFC2B2] hover:text-[#1F1C19] active:scale-95 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed"
         >
-          <RotateCcw className="h-4.5 w-4.5" />
+          <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
         </button>
 
         {/* Pass */}
@@ -246,9 +246,9 @@ export function SwipeDeck({
           onClick={() => handleTrigger('left')}
           aria-label="Pass on this name"
           title="Pass (Left Arrow)"
-          className="flex h-15 w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all hover:scale-108 hover:bg-[#FDF3F2] active:scale-95 cursor-pointer"
+          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all hover:scale-108 hover:bg-[#FDF3F2] active:scale-95 cursor-pointer"
         >
-          <X className="h-7 w-7 stroke-[2.5]" />
+          <X className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2.5]" />
         </button>
 
         {/* Super-Like / Top Pick */}
@@ -257,9 +257,9 @@ export function SwipeDeck({
           onClick={() => handleTrigger('up')}
           aria-label="Mark as Top Pick"
           title="Top Pick (Up Arrow)"
-          className="flex h-13 w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all hover:scale-108 hover:bg-[#FEF9EE] active:scale-95 cursor-pointer"
+          className="flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all hover:scale-108 hover:bg-[#FEF9EE] active:scale-95 cursor-pointer"
         >
-          <Star className="h-5.5 w-5.5 fill-current" />
+          <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
         </button>
 
         {/* Shortlist / Like */}
@@ -268,9 +268,9 @@ export function SwipeDeck({
           onClick={() => handleTrigger('right')}
           aria-label="Shortlist this name"
           title="Shortlist (Right Arrow)"
-          className="flex h-15 w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all hover:scale-108 hover:bg-[#CF5546] active:scale-95 cursor-pointer"
+          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all hover:scale-108 hover:bg-[#CF5546] active:scale-95 cursor-pointer"
         >
-          <Heart className="h-7 w-7 fill-current" />
+          <Heart className="h-6 w-6 sm:h-7 sm:w-7 fill-current" />
         </button>
       </div>
     </div>
