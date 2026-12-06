@@ -60,48 +60,22 @@ function buildDataset(): BabyName[] {
       const name = rawName.trim();
       if (!name) continue;
       const slug = slugify(name);
-      if (!slug) continue;
+      // Each name is listed once across all region files (enforced by `npm run validate:names`).
+      // If a duplicate slips in, the first listing wins so the name never shows up twice.
+      if (!slug || bySlug.has(slug)) continue;
 
-      const gender = mapGender(rawGender);
-      const origin = rawOrigin.trim();
-      const meaning = rawMeaning.trim().replace(/\.$/, '');
       const pronunciation = rawPronunciation.trim();
-      const vibes = Array.from(new Set(rawVibes)) as NameVibe[];
-
-      const existing = bySlug.get(slug);
-      if (existing) {
-        // Cross-cultural name: enrich the existing card rather than duplicating it in the swipe deck
-        if (!existing.origin.toLowerCase().includes(origin.toLowerCase())) {
-          existing.origin = `${existing.origin} · ${origin}`;
-        }
-        if (
-          meaning &&
-          !existing.meaning.toLowerCase().includes(meaning.toLowerCase().slice(0, 14)) &&
-          existing.meaning.length < 95
-        ) {
-          existing.meaning = `${existing.meaning}; also ${meaning.charAt(0).toLowerCase()}${meaning.slice(1)} (${origin})`;
-        }
-        if (existing.gender !== gender) {
-          existing.gender = 'unisex';
-        }
-        for (const v of vibes) {
-          if (!existing.vibes.includes(v) && existing.vibes.length < 3) {
-            existing.vibes.push(v);
-          }
-        }
-      } else {
-        bySlug.set(slug, {
-          id: slug,
-          name,
-          gender,
-          origin,
-          region,
-          meaning,
-          pronunciation,
-          vibes,
-          syllables: estimateSyllables(pronunciation, name),
-        });
-      }
+      bySlug.set(slug, {
+        id: slug,
+        name,
+        gender: mapGender(rawGender),
+        origin: rawOrigin.trim(),
+        region,
+        meaning: rawMeaning.trim().replace(/\.$/, ''),
+        pronunciation,
+        vibes: Array.from(new Set(rawVibes)) as NameVibe[],
+        syllables: estimateSyllables(pronunciation, name),
+      });
     }
   }
 

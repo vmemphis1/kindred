@@ -22,6 +22,17 @@ const ALLOWED_VIBES = new Set([
 
 const ALLOWED_GENDERS = new Set(['g', 'b', 'u']);
 
+// Must match slugify() in src/data/names.ts: names with the same slug share one app ID,
+// so they count as the same name (e.g. "Sofia" and "Sofía").
+function slugify(input) {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 const files = fs.readdirSync(regionsDir).filter((f) => f.endsWith('.ts')).sort();
 
 let totalRaw = 0;
@@ -73,13 +84,18 @@ for (const file of files) {
       }
     }
 
-    const key = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    if (localSeen.has(key)) {
+    const key = typeof name === 'string' ? slugify(name.trim()) : '';
+    if (!key) {
+      issues.push(`${file}[${i}]: name "${name}" has no usable letters`);
+    } else if (localSeen.has(key)) {
       issues.push(`${file}[${i}]: duplicate within file "${name}"`);
+    } else if (globalSeen.has(key)) {
+      const first = globalSeen.get(key);
+      issues.push(`${file}[${i}]: duplicate name "${name}" (already listed as "${first.name}" in ${first.file})`);
     }
     localSeen.add(key);
 
-    if (!globalSeen.has(key)) {
+    if (key && !globalSeen.has(key)) {
       globalSeen.set(key, { file, name });
     }
 
@@ -94,7 +110,9 @@ for (const file of files) {
       genderCounts.u++;
     }
 
-    origins.add(origin.trim());
+    if (typeof origin === 'string') {
+      for (const part of origin.split('·')) origins.add(part.trim());
+    }
     totalRaw++;
   }
 

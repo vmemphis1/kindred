@@ -79,8 +79,21 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                 setQuery(e.target.value);
                 setVisibleCount(60);
               }}
+              onKeyDown={(e) => {
+                // Results update as you type, so Enter just closes the keyboard
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.currentTarget.blur();
+                }
+              }}
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Search names"
               placeholder='Search by name, culture, or meaning'
-              className="w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pr-10 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15"
+              className={`w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15 ${
+                query ? 'pr-10' : 'pr-4'
+              }`}
             />
             {query && (
               <button
@@ -102,7 +115,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                 setGender(e.target.value as GenderFilter);
                 setVisibleCount(60);
               }}
-              className="rounded-2xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none cursor-pointer"
+              className="min-w-0 flex-1 rounded-2xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none sm:flex-none cursor-pointer"
             >
               <option value="all">All Genders</option>
               <option value="girl">Girl</option>
@@ -117,7 +130,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                 setRegion(e.target.value as CulturalRegion | 'all');
                 setVisibleCount(60);
               }}
-              className="flex-1 rounded-2xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none sm:w-48 cursor-pointer"
+              className="min-w-0 flex-1 rounded-2xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none sm:w-48 sm:flex-none cursor-pointer"
             >
               <option value="all">All Cultures</option>
               {REGIONS.map((r) => (

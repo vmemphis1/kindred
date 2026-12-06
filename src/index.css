@@ -16,6 +16,19 @@
   }
 }
 
+/*
+  Phones (iOS Safari in particular) zoom the whole page when a form field with text
+  smaller than 16px is focused. Keep fields at 16px on touch screens so they don't.
+  Left outside @layer on purpose so it wins over Tailwind's text-xs / text-sm classes.
+*/
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .paper-bg {
   background-color: #faf7f2;
   background-image:

@@ -51,7 +51,6 @@ export const NORDIC_GERMANIC_NAMES: readonly RawNameTuple[] = [
   // Icelandic
   ['Katla', 'g', 'Icelandic', 'Fiery cauldron beneath a glacial volcano', 'KAHT-lah', ['Nature', 'Strength']],
   ['Hekla', 'g', 'Icelandic', 'Cloaked mountain peak of volcanic fire', 'HEK-lah', ['Nature', 'Strength']],
-  ['Sól', 'g', 'Icelandic', 'Goddess of the golden arctic sun', 'SOHL', ['Celestial', 'Light']],
   ['Brynja', 'g', 'Icelandic', 'Shining armor and resolute mythic protector', 'BRIN-yah', ['Strength', 'Mythology']],
   ['Elín', 'g', 'Icelandic', 'Shining torch of warm northern light', 'EH-leen', ['Light', 'Classic']],
   ['Hrefna', 'g', 'Icelandic', 'Clever raven gliding over icy fjords', 'HREV-nah', ['Nature', 'Mythology']],
@@ -72,18 +71,15 @@ export const NORDIC_GERMANIC_NAMES: readonly RawNameTuple[] = [
   ['Suvi', 'g', 'Finnish', 'Golden warmth of northern midsummer light', 'SOO-vee', ['Nature', 'Light']],
 
   // Sami
-  ['Ánne', 'g', 'Sami', 'Gracious gift blessed beneath aurora skies', 'AHN-neh', ['Virtue', 'Classic']],
   ['Biret', 'g', 'Sami', 'Exalted strength of the tundra homeland', 'BEE-ret', ['Strength', 'Classic']],
   ['Elle', 'g', 'Sami', 'Radiant sunbeam across northern snowfields', 'EL-leh', ['Light', 'Modern']],
   ['Máret', 'g', 'Sami', 'Precious pearl of the Arctic coast', 'MAH-ret', ['Water', 'Classic']],
   ['Rávdná', 'g', 'Sami', 'Sacred rowan berry tree of protection', 'RAHV-nah', ['Botanical', 'Mythology']],
-  ['Sárá', 'g', 'Sami', 'Noble princess of wide reindeer plains', 'SAH-rah', ['Royal', 'Nature']],
 
   // German
   ['Anneliese', 'g', 'German', 'Gracious devotion and gentle timeless charm', 'ah-neh-LEE-zeh', ['Classic', 'Virtue']],
   ['Liesel', 'g', 'German', 'Pledged to faith with joyful warmth', 'LEE-zel', ['Classic', 'Joy']],
   ['Gretel', 'g', 'German', 'Little pearl of enchanted woodland folklore', 'GRET-el', ['Classic', 'Mythology']],
-  ['Heidi', 'g', 'German', 'Of noble kin and alpine brightness', 'HY-dee', ['Nature', 'Joy']],
   ['Frieda', 'g', 'German', 'Peaceful ruler bringing calm lasting harmony', 'FREE-dah', ['Virtue', 'Classic']],
   ['Lorelei', 'g', 'German', 'Alluring river siren of the Rhine', 'LOR-eh-ly', ['Water', 'Mythology']],
   ['Mathilda', 'g', 'German', 'Mighty in battle with steadfast spirit', 'mah-TIL-dah', ['Strength', 'Royal']],
@@ -203,7 +199,6 @@ export const NORDIC_GERMANIC_NAMES: readonly RawNameTuple[] = [
   ['Xaver', 'b', 'German', 'Bright new house gleaming with promise', 'KSAH-ver', ['Light', 'Classic']],
 
   // Dutch
-  ['Bram', 'b', 'Dutch', 'Bramble bush and father of multitudes', 'BRAHM', ['Botanical', 'Modern']],
   ['Daan', 'b', 'Dutch', 'Just and discerning judge of truth', 'DAHN', ['Virtue', 'Modern']],
   ['Hendrik', 'b', 'Dutch', 'Steadfast ruler of hearth and home', 'HEN-drik', ['Royal', 'Classic']],
   ['Joris', 'b', 'Dutch', 'Earthworker cultivating abundance and quiet peace', 'YOH-ris', ['Nature', 'Classic']],

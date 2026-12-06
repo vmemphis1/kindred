@@ -7,7 +7,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
   ['Élodie', 'g', 'French', 'Blossoming foreign riches and marsh flower', 'eh-loh-DEE', ['Botanical', 'Classic']],
   ['Colette', 'g', 'French', 'Victorious spirit beloved by the people', 'koh-LET', ['Classic', 'Strength']],
   ['Fleur', 'g', 'French', 'Delicate flower unfolding in spring light', 'FLUR', ['Botanical', 'Nature']],
-  ['Geneviève', 'g', 'French', 'Tribe woman and patron of Paris', 'zhen-VYEV', ['Classic', 'Strength']],
   ['Margaux', 'g', 'French', 'Lustrous pearl of timeless French elegance', 'mar-GOH', ['Classic', 'Water']],
   ['Manon', 'g', 'French', 'Beloved star sparkling over calm waters', 'mah-NOHN', ['Water', 'Classic']],
   ['Solène', 'g', 'French', 'Solemn dignity bathed in golden sunlight', 'soh-LEN', ['Light', 'Classic']],
@@ -26,7 +25,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
 
   // Slavic
   ['Zora', 'g', 'Slavic', 'Rosy dawn breaking over eastern hills', 'ZOH-rah', ['Light', 'Celestial']],
-  ['Mila', 'g', 'Slavic', 'Dear one cherished with tender affection', 'MEE-lah', ['Joy', 'Classic']],
   ['Vesna', 'g', 'Slavic', 'Goddess of spring and joyful renewal', 'VES-nah', ['Mythology', 'Nature']],
   ['Danica', 'g', 'Slavic', 'Bright morning star announcing the sunrise', 'DAH-nee-tsah', ['Celestial', 'Light']],
   ['Lada', 'g', 'Slavic', 'Ancient goddess of beauty and harmony', 'LAH-dah', ['Mythology', 'Virtue']],
@@ -53,7 +51,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
   ['Anežka', 'g', 'Czech', 'Pure of heart with gentle radiance', 'AH-nesh-kah', ['Virtue', 'Classic']],
   ['Božena', 'g', 'Czech', 'Divinely blessed with grace and wisdom', 'BOH-zheh-nah', ['Virtue', 'Classic']],
   ['Eliška', 'g', 'Czech', 'Devoted promise of royal Bohemian heritage', 'EH-lish-kah', ['Royal', 'Classic']],
-  ['Tereza', 'g', 'Czech', 'Bountiful summer harvest under warm skies', 'teh-REH-zah', ['Nature', 'Classic']],
   ['Libuše', 'g', 'Czech', 'Beloved visionary prophetess who founded Prague', 'LEE-boo-sheh', ['Mythology', 'Royal']],
 
   // Croatian
@@ -126,7 +123,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
   ['Henri', 'b', 'French', 'Ruler of the estate with elegance', 'ahn-REE', ['Royal', 'Classic']],
   ['Olivier', 'b', 'French', 'Peaceful olive tree symbolizing enduring harmony', 'oh-lee-VYAY', ['Botanical', 'Virtue']],
   ['Rémy', 'b', 'French', 'Steady oarsman gliding across calm rivers', 'ray-MEE', ['Water', 'Modern']],
-  ['Théo', 'b', 'French', 'Cherished divine gift of warm spirit', 'tay-OH', ['Joy', 'Modern']],
   ['Luc', 'b', 'French', 'Bringer of clear and luminous light', 'LOOK', ['Light', 'Classic']],
   ['Étienne', 'b', 'French', 'Crowned with the garland of victory', 'ay-TYEN', ['Royal', 'Classic']],
   ['Laurent', 'b', 'French', 'Crowned with evergreen fragrant laurel leaves', 'loh-RAHN', ['Botanical', 'Classic']],
@@ -156,7 +152,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
   ['Aleksei', 'b', 'Russian', 'Valiant defender and steadfast loyal protector', 'ah-lek-SAY', ['Strength', 'Classic']],
   ['Nikolai', 'b', 'Russian', 'Triumph and victory of the people', 'nee-koh-LY', ['Royal', 'Strength']],
   ['Maxim', 'b', 'Russian', 'Greatest in stature and generous heart', 'mahk-SEEM', ['Royal', 'Modern']],
-  ['Lev', 'b', 'Russian', 'Courageous lion with a noble heart', 'LEF', ['Nature', 'Strength']],
   ['Yuri', 'b', 'Russian', 'Earth steward and pioneer of stars', 'YOO-ree', ['Nature', 'Celestial']],
   ['Fyodor', 'b', 'Russian', 'Precious divine gift of literary depth', 'FYOH-dor', ['Classic', 'Virtue']],
 
@@ -240,8 +235,6 @@ export const EUROPEAN_NAMES: readonly RawNameTuple[] = [
   ['Jaan', 'b', 'Estonian', 'Gracious gift of midsummer bonfire light', 'YAHN', ['Light', 'Classic']],
 
   // Unisex (24)
-  ['Camille', 'u', 'French', 'Noble attendant of quiet classic grace', 'kah-MEEL', ['Classic', 'Virtue']],
-  ['Jules', 'u', 'French', 'Youthful spirit glowing with warm charm', 'ZHOOL', ['Classic', 'Joy']],
   ['Swann', 'u', 'French', 'Graceful white swan gliding over water', 'SWAHN', ['Nature', 'Water']],
   ['Dominique', 'u', 'French', 'Belonging to the sacred luminous heavens', 'doh-mee-NEEK', ['Classic', 'Virtue']],
   ['Claude', 'u', 'French', 'Timeless elegance of French artistic heritage', 'KLOHD', ['Classic', 'Modern']],
