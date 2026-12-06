@@ -51,7 +51,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md dark:border-[#2E2823]/90 dark:bg-[#161311]/88">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-3 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-3 md:grid md:gap-x-6 md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]">
         {/* Brand */}
         <button
           type="button"
@@ -214,7 +214,7 @@ export function Header({
               title={user ? `${user.displayName} — Account & Sync` : 'Sign in to sync'}
               className={`relative flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
                 user
-                  ? 'border-[#E4DACE] bg-white p-0.5 pr-0.5 sm:pr-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
+                  ? 'border-[#E4DACE] bg-white p-0.5 pr-0.5 sm:pr-2.5 md:pr-0.5 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
                   : 'border-[#E4DACE] bg-white px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] hover:bg-[#FCFBF9] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
               }`}
             >
@@ -232,7 +232,7 @@ export function Header({
                       }`}
                     />
                   </span>
-                  <span className="hidden max-w-20 truncate sm:inline">{user.displayName}</span>
+                  <span className="hidden max-w-20 truncate sm:inline md:hidden">{user.displayName}</span>
                 </>
               ) : (
                 <>
