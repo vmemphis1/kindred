@@ -259,10 +259,6 @@ export function AccountModal({
               >
                 Sync across devices
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#6E655D] dark:text-[#A99E93]">
-                Keep your shortlist, Top Picks, notes, and partner matches synced between phones and
-                browsers.
-              </p>
             </div>
 
             {!accountsEnabled ? (
@@ -312,7 +308,7 @@ export function AccountModal({
                         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D8CCBC] bg-white/60 px-3 py-2.5 text-xs font-semibold text-[#5E544B] transition-colors hover:border-[#C2B29E] hover:text-[#1F1C19] dark:border-[#3A322C] dark:bg-[#241F1C]/60 dark:text-[#CFC5BA] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
-                        New here? Create a Passkey account
+                        Create an account
                       </button>
                     ) : (
                       <form
@@ -323,11 +319,8 @@ export function AccountModal({
                           htmlFor="passkey-display-name"
                           className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]"
                         >
-                          Create a passwordless account
+                          Create an account using a Passkey
                         </label>
-                        <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
-                          Uses Face ID, Touch ID, or your device passkey — no email needed.
-                        </p>
                         <div className="mt-2.5 flex gap-2">
                           <input
                             id="passkey-display-name"
@@ -372,10 +365,6 @@ export function AccountModal({
                 {error}
               </p>
             )}
-
-            <p className="mt-4 text-center text-[11px] text-[#8C8177] dark:text-[#9D9185]">
-              Any names you’ve already shortlisted on this browser will merge automatically.
-            </p>
           </div>
         ) : (
           /* Signed-in view */
@@ -608,12 +597,12 @@ export function AccountModal({
                   onClick={() => setConfirmDelete(true)}
                   className="w-full py-1 text-center text-[11px] font-medium text-[#8C8177] hover:text-[#C45549] dark:text-[#9D9185] dark:hover:text-[#F08275] cursor-pointer"
                 >
-                  Delete account & synced data
+                  Delete account
                 </button>
               ) : (
                 <div className="rounded-xl border border-[#EED9D6] bg-[#FDF3F2] p-3 text-center dark:border-[#D96B5E]/35 dark:bg-[#342220]">
                   <p className="text-xs font-semibold text-[#A23D43] dark:text-[#F49C92]">
-                    Permanently delete your account and cloud shortlist?
+                    Permanently delete your account?
                   </p>
                   <div className="mt-2.5 flex justify-center gap-2">
                     <button
