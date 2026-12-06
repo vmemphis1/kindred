@@ -27,9 +27,24 @@ interface ExitMotion {
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
 const GENDER_BADGE: Record<BabyName['gender'], { label: string; bg: string; text: string; dot: string }> = {
-  girl: { label: 'Girl', bg: 'bg-[#FDF0F0]', text: 'text-[#A23D43]', dot: 'bg-[#C95D63]' },
-  boy: { label: 'Boy', bg: 'bg-[#EEF5F9]', text: 'text-[#29536B]', dot: 'bg-[#3B6E8C]' },
-  unisex: { label: 'Unisex', bg: 'bg-[#EFF6F1]', text: 'text-[#2F5D3D]', dot: 'bg-[#4A7C59]' },
+  girl: {
+    label: 'Girl',
+    bg: 'bg-[#FDF0F0] dark:bg-[#C95D63]/18',
+    text: 'text-[#A23D43] dark:text-[#F09EA3]',
+    dot: 'bg-[#C95D63] dark:bg-[#E27B81]',
+  },
+  boy: {
+    label: 'Boy',
+    bg: 'bg-[#EEF5F9] dark:bg-[#4A89AD]/20',
+    text: 'text-[#29536B] dark:text-[#93C7E6]',
+    dot: 'bg-[#3B6E8C] dark:bg-[#6BA8CC]',
+  },
+  unisex: {
+    label: 'Unisex',
+    bg: 'bg-[#EFF6F1] dark:bg-[#4A7C59]/22',
+    text: 'text-[#2F5D3D] dark:text-[#9BD1AB]',
+    dot: 'bg-[#4A7C59] dark:bg-[#6EA87F]',
+  },
 };
 
 export function SwipeCard({
@@ -287,7 +302,7 @@ export function SwipeCard({
         zIndex: 30 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none ${
+      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none dark:border-[#362F2A] dark:bg-[#211D1A] ${
         isTop
           ? 'card-shadow will-change-transform cursor-grab active:cursor-grabbing'
           : 'card-shadow-back pointer-events-none'
@@ -296,14 +311,15 @@ export function SwipeCard({
       {/* Swipe visual tint overlay */}
       {isTop && (rightStamp > 0 || leftStamp > 0 || upStamp > 0) && (
         <div
-          className="pointer-events-none absolute inset-0 z-10"
+          className={`pointer-events-none absolute inset-0 z-10 ${
+            rightStamp > 0
+              ? 'bg-[#2E7D5B]/8 dark:bg-[#4DB887]/14'
+              : leftStamp > 0
+                ? 'bg-[#B44B41]/8 dark:bg-[#EB7C70]/14'
+                : 'bg-[#D4942A]/10 dark:bg-[#EBB34B]/16'
+          }`}
           style={{
-            backgroundColor:
-              rightStamp > 0
-                ? `rgba(46, 125, 91, ${rightStamp * 0.08})`
-                : leftStamp > 0
-                  ? `rgba(180, 75, 65, ${leftStamp * 0.08})`
-                  : `rgba(212, 148, 42, ${upStamp * 0.1})`,
+            opacity: rightStamp > 0 ? rightStamp : leftStamp > 0 ? leftStamp : upStamp,
           }}
         />
       )}
@@ -312,9 +328,9 @@ export function SwipeCard({
       {isTop && rightStamp > 0.04 && (
         <div
           style={{ opacity: rightStamp }}
-          className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm"
+          className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#4DB887] dark:bg-[#1D1917]/92"
         >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase">
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase dark:text-[#57C995]">
             <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
             Shortlist
           </span>
@@ -325,9 +341,9 @@ export function SwipeCard({
       {isTop && leftStamp > 0.04 && (
         <div
           style={{ opacity: leftStamp }}
-          className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm"
+          className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#EB7C70] dark:bg-[#1D1917]/92"
         >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase">
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase dark:text-[#F0877B]">
             <X className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.8]" />
             Pass
           </span>
@@ -338,9 +354,9 @@ export function SwipeCard({
       {isTop && upStamp > 0.04 && (
         <div
           style={{ opacity: upStamp }}
-          className="pointer-events-none absolute bottom-14 sm:bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm"
+          className="pointer-events-none absolute bottom-14 sm:bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm dark:border-[#EBB34B] dark:bg-[#1D1917]/94"
         >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap">
+          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap dark:text-[#F2BE5C]">
             <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
             Top Pick
           </span>
@@ -352,9 +368,9 @@ export function SwipeCard({
         {/* Top Metadata Row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#4E463F]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#4E463F] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#D9CFC4]">
               <span
-                className="h-2 w-2 rounded-full shrink-0"
+                className="h-2 w-2 rounded-full shrink-0 dark:brightness-125"
                 style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
               />
               {item.origin}
@@ -371,19 +387,19 @@ export function SwipeCard({
 
         {/* Center Hero Name + Pronunciation */}
         <div className="my-auto py-1.5 sm:py-3 text-center">
-          <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium tracking-widest text-[#9C9084] uppercase">
+          <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium tracking-widest text-[#9C9084] uppercase dark:text-[#9D9185]">
             <Globe2 className="h-3 w-3" />
             <span>{regionMeta?.shortLabel ?? item.region}</span>
           </div>
 
           <h2
-            className={`mt-1.5 sm:mt-2 font-serif leading-[1.06] font-semibold tracking-tight text-[#1F1C19] ${nameSizeClass}`}
+            className={`mt-1.5 sm:mt-2 font-serif leading-[1.06] font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9] ${nameSizeClass}`}
           >
             {item.name}
           </h2>
 
           {cleanSurname && (
-            <p className="mt-0.5 sm:mt-1 font-serif text-base sm:text-xl font-medium text-[#8D8176]">
+            <p className="mt-0.5 sm:mt-1 font-serif text-base sm:text-xl font-medium text-[#8D8176] dark:text-[#9D9185]">
               {item.name} {cleanSurname}
             </p>
           )}
@@ -398,11 +414,11 @@ export function SwipeCard({
           />
 
           {/* Meaning Editorial Box */}
-          <div className="mx-auto mt-3 sm:mt-5 max-w-[310px] rounded-xl sm:rounded-2xl border border-[#EFE7DA] bg-[#FCF9F4] px-3.5 py-2.5 sm:px-4.5 sm:py-3.5">
-            <p className="text-[9px] sm:text-[10px] font-bold tracking-[0.14em] text-[#9B8E80] uppercase">
+          <div className="mx-auto mt-3 sm:mt-5 max-w-[310px] rounded-xl sm:rounded-2xl border border-[#EFE7DA] bg-[#FCF9F4] px-3.5 py-2.5 sm:px-4.5 sm:py-3.5 dark:border-[#39322C] dark:bg-[#28231E]">
+            <p className="text-[9px] sm:text-[10px] font-bold tracking-[0.14em] text-[#9B8E80] uppercase dark:text-[#9D9185]">
               Meaning
             </p>
-            <p className="mt-0.5 sm:mt-1 font-serif text-[14px] sm:text-[17px] leading-snug text-[#2F2A25]">
+            <p className="mt-0.5 sm:mt-1 font-serif text-[14px] sm:text-[17px] leading-snug text-[#2F2A25] dark:text-[#E7DFD6]">
               “{item.meaning}”
             </p>
           </div>
@@ -410,14 +426,14 @@ export function SwipeCard({
 
         {/* Bottom Vibes */}
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBE0] pt-2.5 sm:pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBE0] pt-2.5 sm:pt-3.5 dark:border-[#2F2925]">
             <div className="flex flex-wrap items-center gap-1.5">
               {item.vibes.map((vibe) => (
                 <span
                   key={vibe}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#5E544B]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#5E544B] dark:bg-[#2C2622] dark:text-[#CFC5BA]"
                 >
-                  <Sparkles className="h-2.5 w-2.5 text-[#C7935B]" />
+                  <Sparkles className="h-2.5 w-2.5 text-[#C7935B] dark:text-[#DBA76B]" />
                   {vibe}
                 </span>
               ))}

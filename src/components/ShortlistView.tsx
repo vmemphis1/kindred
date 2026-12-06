@@ -39,9 +39,9 @@ type SortMode = 'newest' | 'top' | 'alpha' | 'shortest';
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
 const GENDER_STYLE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#FDF0F0] text-[#A23D43]',
-  boy: 'bg-[#EEF5F9] text-[#29536B]',
-  unisex: 'bg-[#EFF6F1] text-[#2F5D3D]',
+  girl: 'bg-[#FDF0F0] text-[#A23D43] dark:bg-[#C95D63]/18 dark:text-[#F09EA3]',
+  boy: 'bg-[#EEF5F9] text-[#29536B] dark:bg-[#4A89AD]/20 dark:text-[#93C7E6]',
+  unisex: 'bg-[#EFF6F1] text-[#2F5D3D] dark:bg-[#4A7C59]/22 dark:text-[#9BD1AB]',
 };
 
 export function ShortlistView({
@@ -149,17 +149,17 @@ export function ShortlistView({
   if (allItems.length === 0 && !partnerList) {
     return (
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-5 py-16 text-center pb-28">
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#F8EAE6] text-[#E06354]">
+        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#F8EAE6] text-[#E06354] dark:bg-[#E06354]/16 dark:text-[#F07C6E]">
           <Heart className="h-7 w-7" />
         </div>
-        <h2 className="mt-5 font-serif text-2xl font-semibold text-[#1F1C19]">
+        <h2 className="mt-5 font-serif text-2xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
           Your shortlist is waiting
         </h2>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={onGoToDiscover}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
           >
             <Compass className="h-4 w-4" />
             Start Discovering
@@ -167,7 +167,7 @@ export function ShortlistView({
           <button
             type="button"
             onClick={() => setShowPartnerPanel((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] hover:bg-[#FAF7F2] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
           >
             <Users className="h-4 w-4" />
             Load Partner Link
@@ -177,9 +177,9 @@ export function ShortlistView({
         {showPartnerPanel && (
           <form
             onSubmit={handleImportPartnerSubmit}
-            className="mt-6 w-full max-w-md rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm"
+            className="mt-6 w-full max-w-md rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A]"
           >
-            <label className="block text-xs font-semibold text-[#1F1C19]">
+            <label className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
               Paste your partner’s Kindred share link
             </label>
             <div className="mt-2 flex gap-2">
@@ -188,11 +188,11 @@ export function ShortlistView({
                 value={partnerInput}
                 onChange={(e) => setPartnerInput(e.target.value)}
                 placeholder="Paste link..."
-                className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] focus:border-[#E06354] focus:outline-none"
+                className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-[#E06354] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#CD5446] cursor-pointer"
+                className="rounded-xl bg-[#E06354] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#CD5446] dark:hover:bg-[#E87263] cursor-pointer"
               >
                 Compare
               </button>
@@ -208,7 +208,7 @@ export function ShortlistView({
       {/* Top Banner */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
             Your Shortlist
           </h1>
         </div>
@@ -220,8 +220,8 @@ export function ShortlistView({
             onClick={() => setShowPartnerPanel((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
               showPartnerPanel || partnerList
-                ? 'border-[#2E7D5B] bg-[#EFF6F1] text-[#225C43]'
-                : 'border-[#E2D8C9] bg-white text-[#1F1C19] hover:border-[#CBBDAE]'
+                ? 'border-[#2E7D5B] bg-[#EFF6F1] text-[#225C43] dark:border-[#4BA87F] dark:bg-[#2E7D5B]/20 dark:text-[#96DAB9]'
+                : 'border-[#E2D8C9] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -239,10 +239,10 @@ export function ShortlistView({
                     'Shortlist copied with meanings!',
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
               >
                 {copiedKey === 'text' ? (
-                  <Check className="h-3.5 w-3.5 text-[#2E7D5B]" />
+                  <Check className="h-3.5 w-3.5 text-[#2E7D5B] dark:text-[#57C995]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
@@ -252,7 +252,7 @@ export function ShortlistView({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -264,11 +264,11 @@ export function ShortlistView({
 
       {/* Zero-Login Partner Match Panel */}
       {showPartnerPanel && (
-        <div className="animate-float-up mt-5 rounded-2xl border border-[#D4E6DC] bg-[#F4FAF6] p-4 sm:p-5">
+        <div className="animate-float-up mt-5 rounded-2xl border border-[#D4E6DC] bg-[#F4FAF6] p-4 sm:p-5 dark:border-[#2E7D5B]/35 dark:bg-[#18261F]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#1D4E38]">
-                <Sparkles className="h-4 w-4 text-[#2E7D5B]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#1D4E38] dark:text-[#B4E8CD]">
+                <Sparkles className="h-4 w-4 text-[#2E7D5B] dark:text-[#5AC092]" />
                 Partner Match
               </h2>
             </div>
@@ -276,7 +276,7 @@ export function ShortlistView({
               type="button"
               onClick={() => setShowPartnerPanel(false)}
               aria-label="Close partner panel"
-              className="text-[#466A59] hover:text-[#1D4E38] cursor-pointer"
+              className="text-[#466A59] hover:text-[#1D4E38] dark:text-[#7BB89B] dark:hover:text-[#D0F2E1] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -284,9 +284,9 @@ export function ShortlistView({
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {/* Share your link */}
-            <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5">
-              <p className="text-xs font-semibold text-[#1F1C19]">1. Share your shortlist</p>
-              <p className="mt-0.5 text-[11px] text-[#7A7065]">
+            <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]">
+              <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">1. Share your shortlist</p>
+              <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
                 Send a private link encoding your shortlisted names.
               </p>
               <button
@@ -299,7 +299,7 @@ export function ShortlistView({
                     'Partner match link copied!',
                   )
                 }
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2E7D5B] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#25664A] disabled:opacity-40 cursor-pointer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2E7D5B] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#25664A] dark:hover:bg-[#36916A] disabled:opacity-40 cursor-pointer"
               >
                 {copiedKey === 'link' ? (
                   <Check className="h-3.5 w-3.5" />
@@ -313,10 +313,10 @@ export function ShortlistView({
             {/* Load partner link */}
             <form
               onSubmit={handleImportPartnerSubmit}
-              className="rounded-xl border border-[#DCECE2] bg-white p-3.5"
+              className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]"
             >
-              <p className="text-xs font-semibold text-[#1F1C19]">2. Compare with partner</p>
-              <p className="mt-0.5 text-[11px] text-[#7A7065]">
+              <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">2. Compare with partner</p>
+              <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
                 Paste their Kindred link to see mutual matches.
               </p>
               <div className="mt-3 flex gap-2">
@@ -325,11 +325,11 @@ export function ShortlistView({
                   value={partnerInput}
                   onChange={(e) => setPartnerInput(e.target.value)}
                   placeholder="Paste link or k1. code..."
-                  className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] focus:border-[#2E7D5B] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#2E7D5B] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#4DB887]"
                 />
                 <button
                   type="submit"
-                  className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white hover:bg-[#332E29] cursor-pointer"
+                  className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white hover:bg-[#332E29] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
                 >
                   Load
                 </button>
@@ -338,7 +338,7 @@ export function ShortlistView({
           </div>
 
           {partnerList && (
-            <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46]">
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46] dark:bg-[#211D1A]/85 dark:text-[#9CDAB9]">
               <span>
                 Partner shortlist active: <strong>{partnerList.ids.length}</strong> names (
                 <strong>{mutualMatchIds.length}</strong> mutual matches)
@@ -346,7 +346,7 @@ export function ShortlistView({
               <button
                 type="button"
                 onClick={onClearPartner}
-                className="font-semibold text-[#B84638] hover:underline cursor-pointer"
+                className="font-semibold text-[#B84638] hover:underline dark:text-[#F08275] cursor-pointer"
               >
                 Remove
               </button>
@@ -380,8 +380,8 @@ export function ShortlistView({
                   active
                     ? t.id === 'matches'
                       ? 'bg-[#2E7D5B] text-white'
-                      : 'bg-[#1F1C19] text-white'
-                    : 'border border-[#E5DCD0] bg-white text-[#5D534A] hover:border-[#CBBDAE]'
+                      : 'bg-[#1F1C19] text-white dark:bg-[#F2EAE0] dark:text-[#1A1614]'
+                    : 'border border-[#E5DCD0] bg-white text-[#5D534A] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#CFC5BA] dark:hover:border-[#524840]'
                 }`}
               >
                 {t.label}
@@ -392,7 +392,7 @@ export function ShortlistView({
 
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-52">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9B8F83]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9B8F83] dark:text-[#8E8378]" />
             <input
               type="search"
               value={query}
@@ -408,7 +408,7 @@ export function ShortlistView({
               spellCheck={false}
               aria-label="Search saved names"
               placeholder="Search saved names..."
-              className="w-full rounded-xl border border-[#E4DACE] bg-white py-2 pr-3 pl-8.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none"
+              className="w-full rounded-xl border border-[#E4DACE] bg-white py-2 pr-3 pl-8.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
             />
           </div>
 
@@ -416,7 +416,7 @@ export function ShortlistView({
             aria-label="Sort shortlisted names"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortMode)}
-            className="rounded-xl border border-[#E4DACE] bg-white px-3 py-2 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none cursor-pointer"
+            className="rounded-xl border border-[#E4DACE] bg-white px-3 py-2 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#DDD4CA] dark:focus:border-[#F07C6E] cursor-pointer"
           >
             <option value="newest">Newest</option>
             <option value="top">Top Picks first</option>
@@ -428,11 +428,11 @@ export function ShortlistView({
 
       {/* Cards Grid */}
       {filteredItems.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-[#E9E0D2] bg-white/75 p-10 text-center">
-          <p className="font-serif text-lg font-semibold text-[#1F1C19]">
+        <div className="mt-10 rounded-3xl border border-[#E9E0D2] bg-white/75 p-10 text-center dark:border-[#362F2A] dark:bg-[#211D1A]/85">
+          <p className="font-serif text-lg font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
             No shortlisted names match this view
           </p>
-          <p className="mt-1 text-xs text-[#7D7267]">
+          <p className="mt-1 text-xs text-[#7D7267] dark:text-[#A99E93]">
             Try switching tabs or clearing your search box.
           </p>
         </div>
@@ -446,12 +446,12 @@ export function ShortlistView({
             return (
               <article
                 key={item.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all hover:shadow-md ${
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all hover:shadow-md dark:bg-[#211D1A] dark:hover:shadow-black/35 ${
                   isMutual
-                    ? 'border-[#A7D5BE] ring-1 ring-[#2E7D5B]/15'
+                    ? 'border-[#A7D5BE] ring-1 ring-[#2E7D5B]/15 dark:border-[#3A8F6A]/65 dark:ring-[#3A8F6A]/25'
                     : entry.superLiked
-                      ? 'border-[#EDD7A7]'
-                      : 'border-[#EAE2D6]'
+                      ? 'border-[#EDD7A7] dark:border-[#C79033]/50'
+                      : 'border-[#EAE2D6] dark:border-[#362F2A]'
                 }`}
               >
                 <div>
@@ -459,28 +459,28 @@ export function ShortlistView({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-serif text-2xl font-semibold tracking-tight text-[#1F1C19]">
+                        <h3 className="font-serif text-2xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
                           {item.name}
                           {cleanSurname && (
-                            <span className="ml-1.5 font-medium text-[#8D8176]">
+                            <span className="ml-1.5 font-medium text-[#8D8176] dark:text-[#9D9185]">
                               {cleanSurname}
                             </span>
                           )}
                         </h3>
                         {isMutual && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F6EE] px-2 py-0.5 text-[10px] font-bold text-[#226B4A]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F6EE] px-2 py-0.5 text-[10px] font-bold text-[#226B4A] dark:bg-[#2E7D5B]/25 dark:text-[#8FDAB4]">
                             <Sparkles className="h-2.5 w-2.5" />
                             Match
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065]">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065] dark:text-[#A99E93]">
                         <PronounceButton item={item} variant="inline" />
                         <span className="opacity-40">·</span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#544B42]">
+                        <span className="inline-flex items-center gap-1 font-medium text-[#544B42] dark:text-[#CFC5BA]">
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
+                            className="h-1.5 w-1.5 rounded-full dark:brightness-125"
                             style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
                           />
                           {item.origin}
@@ -497,8 +497,8 @@ export function ShortlistView({
                         title={entry.superLiked ? 'Top Pick' : 'Mark as Top Pick'}
                         className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
                           entry.superLiked
-                            ? 'bg-[#FEF6E4] text-[#D4942A]'
-                            : 'text-[#B5AAA0] hover:bg-[#FAF7F2] hover:text-[#D4942A]'
+                            ? 'bg-[#FEF6E4] text-[#D4942A] dark:bg-[#D4942A]/20 dark:text-[#F0BC59]'
+                            : 'text-[#B5AAA0] hover:bg-[#FAF7F2] hover:text-[#D4942A] dark:text-[#786E64] dark:hover:bg-[#2C2622] dark:hover:text-[#F0BC59]'
                         }`}
                       >
                         <Star className={`h-4 w-4 ${entry.superLiked ? 'fill-current' : ''}`} />
@@ -509,7 +509,7 @@ export function ShortlistView({
                         onClick={() => onRemove(item.id)}
                         aria-label={`Remove ${item.name} from shortlist`}
                         title="Remove from shortlist"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#B5AAA0] transition-colors hover:bg-[#FDF1F0] hover:text-[#C45549] cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#B5AAA0] transition-colors hover:bg-[#FDF1F0] hover:text-[#C45549] dark:text-[#786E64] dark:hover:bg-[#D96B5E]/18 dark:hover:text-[#F08275] cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -517,7 +517,7 @@ export function ShortlistView({
                   </div>
 
                   {/* Meaning */}
-                  <p className="mt-3 rounded-xl bg-[#FAF7F2] px-3.5 py-2.5 font-serif text-[15px] leading-snug text-[#352F2A]">
+                  <p className="mt-3 rounded-xl bg-[#FAF7F2] px-3.5 py-2.5 font-serif text-[15px] leading-snug text-[#352F2A] dark:bg-[#28231E] dark:text-[#E7DFD6]">
                     “{item.meaning}”
                   </p>
 
@@ -531,7 +531,7 @@ export function ShortlistView({
                     {item.vibes.map((v) => (
                       <span
                         key={v}
-                        className="rounded-full bg-[#F4EEE6] px-2.5 py-0.5 text-[11px] font-medium text-[#6A6056]"
+                        className="rounded-full bg-[#F4EEE6] px-2.5 py-0.5 text-[11px] font-medium text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]"
                       >
                         {v}
                       </span>
@@ -540,7 +540,7 @@ export function ShortlistView({
                 </div>
 
                 {/* Personal Note */}
-                <div className="mt-3.5 border-t border-[#F3ECE2] pt-3">
+                <div className="mt-3.5 border-t border-[#F3ECE2] pt-3 dark:border-[#2F2925]">
                   {isEditing ? (
                     <div className="flex items-center gap-2">
                       <input
@@ -558,7 +558,7 @@ export function ShortlistView({
                         }}
                         placeholder="Add a personal note (e.g. middle name ideas)"
                         maxLength={140}
-                        className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#1F1C19] focus:border-[#E06354] focus:outline-none"
+                        className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
                       />
                       <button
                         type="button"
@@ -566,7 +566,7 @@ export function ShortlistView({
                           onUpdateNote(item.id, noteDraft.trim());
                           setEditingNoteId(null);
                         }}
-                        className="rounded-lg bg-[#1F1C19] px-2.5 py-1.5 text-[11px] font-semibold text-white cursor-pointer"
+                        className="rounded-lg bg-[#1F1C19] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#F2EAE0] dark:text-[#1A1614] cursor-pointer"
                       >
                         Save
                       </button>
@@ -578,10 +578,10 @@ export function ShortlistView({
                         setEditingNoteId(item.id);
                         setNoteDraft(entry.note ?? '');
                       }}
-                      className="flex w-full items-center gap-1.5 text-left text-xs text-[#8C8177] hover:text-[#1F1C19] cursor-pointer"
+                      className="flex w-full items-center gap-1.5 text-left text-xs text-[#8C8177] hover:text-[#1F1C19] dark:text-[#9D9185] dark:hover:text-[#F4EFE9] cursor-pointer"
                     >
                       <Pencil className="h-3 w-3 shrink-0" />
-                      <span className={entry.note ? 'text-[#47403A]' : 'italic'}>
+                      <span className={entry.note ? 'text-[#47403A] dark:text-[#DDD4CA]' : 'italic'}>
                         {entry.note || 'Add a personal note...'}
                       </span>
                     </button>

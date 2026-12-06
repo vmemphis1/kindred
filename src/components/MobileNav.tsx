@@ -11,14 +11,16 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-(--mobile-nav-pb) backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-(--mobile-nav-pb) backdrop-blur-md md:hidden dark:border-[#2E2823] dark:bg-[#161311]/95"
     >
       <div className="mx-auto grid max-w-sm grid-cols-3 gap-1">
         <button
           type="button"
           onClick={() => onSelectTab('discover')}
           className={`flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'discover' ? 'text-[#E06354]' : 'text-[#7C7166]'
+            activeTab === 'discover'
+              ? 'text-[#E06354] dark:text-[#F07C6E]'
+              : 'text-[#7C7166] dark:text-[#9A8F84]'
           }`}
         >
           <Compass className="h-4.5 w-4.5" />
@@ -29,7 +31,9 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
           type="button"
           onClick={() => onSelectTab('shortlist')}
           className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'shortlist' ? 'text-[#E06354]' : 'text-[#7C7166]'
+            activeTab === 'shortlist'
+              ? 'text-[#E06354] dark:text-[#F07C6E]'
+              : 'text-[#7C7166] dark:text-[#9A8F84]'
           }`}
         >
           <div className="relative">
@@ -47,7 +51,9 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
           type="button"
           onClick={() => onSelectTab('explore')}
           className={`flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'explore' ? 'text-[#E06354]' : 'text-[#7C7166]'
+            activeTab === 'explore'
+              ? 'text-[#E06354] dark:text-[#F07C6E]'
+              : 'text-[#7C7166] dark:text-[#9A8F84]'
           }`}
         >
           <Search className="h-4.5 w-4.5" />

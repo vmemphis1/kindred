@@ -110,9 +110,9 @@ export default function App() {
       {/* Partner Import Banner */}
       {store.partnerImportBanner && (
         <div className="mx-auto mt-3 w-full max-w-xl px-4">
-          <div className="animate-float-up flex items-center justify-between gap-3 rounded-2xl border border-[#B8DEC9] bg-[#EEF8F2] px-4 py-2.5 text-xs font-medium text-[#1D563B] shadow-xs">
+          <div className="animate-float-up flex items-center justify-between gap-3 rounded-2xl border border-[#B8DEC9] bg-[#EEF8F2] px-4 py-2.5 text-xs font-medium text-[#1D563B] shadow-xs dark:border-[#2E7D5B]/45 dark:bg-[#192B22] dark:text-[#A5DFC1]">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#2E7D5B]" />
+              <Sparkles className="h-4 w-4 shrink-0 text-[#2E7D5B] dark:text-[#57BA8E]" />
               <span>{store.partnerImportBanner}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export default function App() {
                   setActiveTab('shortlist');
                   store.dismissPartnerBanner();
                 }}
-                className="rounded-lg bg-[#2E7D5B] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                className="rounded-lg bg-[#2E7D5B] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#25664A] dark:hover:bg-[#36916A] cursor-pointer"
               >
                 View Matches
               </button>
@@ -130,7 +130,7 @@ export default function App() {
                 type="button"
                 onClick={store.dismissPartnerBanner}
                 aria-label="Dismiss banner"
-                className="text-[#2E7D5B] hover:text-[#174630] cursor-pointer"
+                className="text-[#2E7D5B] hover:text-[#174630] dark:text-[#6EC7A0] dark:hover:text-[#CBEFDA] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -228,7 +228,7 @@ export default function App() {
             className={`animate-float-up pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg ${
               toast.tone === 'match'
                 ? 'bg-[#2E7D5B] text-white'
-                : 'bg-[#1F1C19] text-[#FAF7F2]'
+                : 'bg-[#1F1C19] text-[#FAF7F2] dark:bg-[#F2EAE0] dark:text-[#1A1614]'
             }`}
           >
             {toast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
@@ -242,7 +242,11 @@ export default function App() {
                     setToast(null);
                   }
                 }}
-                className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-white/28 cursor-pointer"
+                className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold cursor-pointer ${
+                  toast.tone === 'match'
+                    ? 'bg-white/18 text-white hover:bg-white/28'
+                    : 'bg-white/18 text-white hover:bg-white/28 dark:bg-[#1A1614]/14 dark:text-[#1A1614] dark:hover:bg-[#1A1614]/22'
+                }`}
               >
                 <Undo2 className="h-3 w-3" />
                 Undo

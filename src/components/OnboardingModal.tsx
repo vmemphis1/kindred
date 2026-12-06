@@ -21,24 +21,24 @@ export function OnboardingModal({
   const [surname, setSurname] = useState('');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm dark:bg-black/70">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="animate-float-up relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8"
+        className="animate-float-up relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#362F2A] dark:bg-[#1C1816]"
       >
         {/* Top warm glow */}
-        <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-[#E06354]/14 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-[#E06354]/14 blur-3xl dark:bg-[#E06354]/18" />
 
         <div className="relative text-center">
-          <div className="mx-auto mb-3 sm:mb-4 flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#E06354] text-[#FAF7F2] shadow-md shadow-[#E06354]/25">
+          <div className="mx-auto mb-3 sm:mb-4 flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#E06354] text-[#FAF7F2] shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15">
             <Heart className="h-5 w-5 sm:h-6 sm:w-6 fill-current" />
           </div>
 
           <h1
             id="onboarding-title"
-            className="font-serif text-2xl sm:text-[34px] font-semibold tracking-tight text-[#1F1C19]"
+            className="font-serif text-2xl sm:text-[34px] font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]"
           >
             Welcome to Kindred
           </h1>
@@ -53,22 +53,25 @@ export function OnboardingModal({
                   id: 'girl',
                   label: 'Girl',
                   count: girlCount,
-                  activeClass: 'border-[#C95D63] bg-[#FDF0F0] text-[#9E3B41] ring-2 ring-[#C95D63]/20',
-                  dotClass: 'bg-[#C95D63]',
+                  activeClass:
+                    'border-[#C95D63] bg-[#FDF0F0] text-[#9E3B41] ring-2 ring-[#C95D63]/20 dark:border-[#DC747A] dark:bg-[#C95D63]/18 dark:text-[#F2A4A9] dark:ring-[#C95D63]/25',
+                  dotClass: 'bg-[#C95D63] dark:bg-[#E27B81]',
                 },
                 {
                   id: 'boy',
                   label: 'Boy',
                   count: boyCount,
-                  activeClass: 'border-[#3B6E8C] bg-[#EEF5F9] text-[#285068] ring-2 ring-[#3B6E8C]/20',
-                  dotClass: 'bg-[#3B6E8C]',
+                  activeClass:
+                    'border-[#3B6E8C] bg-[#EEF5F9] text-[#285068] ring-2 ring-[#3B6E8C]/20 dark:border-[#5C9ABF] dark:bg-[#4A89AD]/20 dark:text-[#99CBE8] dark:ring-[#4A89AD]/25',
+                  dotClass: 'bg-[#3B6E8C] dark:bg-[#6BA8CC]',
                 },
                 {
                   id: 'all',
                   label: 'All',
                   count: totalNames,
-                  activeClass: 'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20',
-                  dotClass: 'bg-[#E06354]',
+                  activeClass:
+                    'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20 dark:border-[#E87263] dark:bg-[#E06354]/18 dark:text-[#F7A499] dark:ring-[#E06354]/25',
+                  dotClass: 'bg-[#E06354] dark:bg-[#F07C6E]',
                 },
               ] as const
             ).map((opt) => {
@@ -81,7 +84,7 @@ export function OnboardingModal({
                   className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all cursor-pointer ${
                     active
                       ? opt.activeClass
-                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:border-[#D4C7B7]'
+                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
                   }`}
                 >
                   <span className={`mb-1 sm:mb-1.5 h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full ${opt.dotClass}`} />
@@ -97,8 +100,8 @@ export function OnboardingModal({
             onClick={() => setSelectedGender('unisex')}
             className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all cursor-pointer ${
               selectedGender === 'unisex'
-                ? 'border-[#4A7C59] bg-[#EFF6F1] text-[#2F5B3C] ring-2 ring-[#4A7C59]/20'
-                : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7]'
+                ? 'border-[#4A7C59] bg-[#EFF6F1] text-[#2F5B3C] ring-2 ring-[#4A7C59]/20 dark:border-[#629B73] dark:bg-[#4A7C59]/22 dark:text-[#9ED3AE] dark:ring-[#4A7C59]/25'
+                : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D]/85 dark:text-[#A99E93] dark:hover:border-[#524840]'
             }`}
           >
             Unisex ({unisexCount})
@@ -109,9 +112,9 @@ export function OnboardingModal({
         <div className="mt-4 sm:mt-5">
           <label
             htmlFor="onboarding-surname"
-            className="mb-1 sm:mb-1.5 block text-xs font-medium text-[#6E655D]"
+            className="mb-1 sm:mb-1.5 block text-xs font-medium text-[#6E655D] dark:text-[#A99E93]"
           >
-            Last name <span className="text-[#9E9388]">(optional)</span>
+            Last name <span className="text-[#9E9388] dark:text-[#8E8378]">(optional)</span>
           </label>
           <input
             id="onboarding-surname"
@@ -120,7 +123,7 @@ export function OnboardingModal({
             onChange={(e) => setSurname(e.target.value)}
             placeholder="Last name..."
             maxLength={32}
-            className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2 sm:py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20"
+            className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2 sm:py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
           />
         </div>
 
@@ -128,7 +131,7 @@ export function OnboardingModal({
         <button
           type="button"
           onClick={() => onComplete(selectedGender, surname)}
-          className="mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 sm:py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] cursor-pointer"
+          className="mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 sm:py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:shadow-black/30 dark:hover:bg-[#E4DACD] cursor-pointer"
         >
           Enter
         </button>
