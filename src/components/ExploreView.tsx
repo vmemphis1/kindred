@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Globe2, Heart, Search, X } from 'lucide-react';
 import { ALL_NAMES } from '../data/names';
 import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
+import { PronounceButton } from './PronounceButton';
 
 interface ExploreViewProps {
   shortlist: Record<string, ShortlistEntry>;
@@ -57,13 +58,8 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
     <div className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
       <div className="flex items-end justify-between gap-3">
         <div>
-<<<<<<< Updated upstream
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
-            Explore Names
-=======
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19]">
             Explore Global Names
->>>>>>> Stashed changes
           </h1>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065]">
@@ -207,7 +203,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                           )}
                         </h3>
                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#7D7267]">
-                          <span>/{item.pronunciation}/</span>
+                          <PronounceButton item={item} variant="inline" />
                         </div>
                       </div>
 

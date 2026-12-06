@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Globe2, Heart, Sparkles, Star, X } from 'lucide-react';
 import { REGIONS, type BabyName } from '../types';
+import { PronounceButton } from './PronounceButton';
 
 export type SwipeDirection = 'left' | 'right' | 'up';
 
@@ -387,12 +388,14 @@ export function SwipeCard({
             </p>
           )}
 
-          {/* Pronunciation pill */}
-          <div className="mt-2 sm:mt-3.5 inline-flex items-center rounded-full border border-[#EFE8DC] bg-[#FAF7F2] px-3 py-1 sm:px-3.5 sm:py-1.5">
-            <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[#6A6056]">
-              /{item.pronunciation}/
-            </span>
-          </div>
+          {/* Pronunciation pill: tap to hear the name */}
+          <PronounceButton
+            item={item}
+            variant="pill"
+            className="mt-2 sm:mt-3.5"
+            shortcutHint={isTop ? 'P' : undefined}
+            tabIndex={isTop ? undefined : -1}
+          />
 
           {/* Meaning Editorial Box */}
           <div className="mx-auto mt-3 sm:mt-5 max-w-[310px] rounded-xl sm:rounded-2xl border border-[#EFE7DA] bg-[#FCF9F4] px-3.5 py-2.5 sm:px-4.5 sm:py-3.5">
