@@ -58,7 +58,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1F1C19]">
-            Explore Global Names
+            Explore Names
           </h1>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065]">
