@@ -184,7 +184,7 @@ export function SwipeDeck({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-3.5 pt-2 pb-[calc(4.1rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-5 md:pb-10">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-3.5 pt-2 pb-[calc(3.75rem+var(--mobile-nav-pb))] sm:px-4 sm:pt-5 md:pb-10">
       {/* Card Stack Container — fluidly adapts to compact screens like iPhone mini / SE */}
       <div className="relative h-[clamp(300px,calc(100dvh-235px),440px)] w-full max-w-[335px] sm:h-[min(470px,calc(100dvh-230px))] sm:max-w-[380px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}

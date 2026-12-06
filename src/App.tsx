@@ -221,7 +221,7 @@ export default function App() {
 
       {/* Floating Toast */}
       {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-16 z-50 flex justify-center px-4 md:bottom-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.625rem+var(--mobile-nav-pb))] z-50 flex justify-center px-4 md:bottom-6">
           <div
             key={toast.id}
             role="status"

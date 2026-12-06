@@ -11,7 +11,7 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-[calc(0.35rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-(--mobile-nav-pb) backdrop-blur-md md:hidden"
     >
       <div className="mx-auto grid max-w-sm grid-cols-3 gap-1">
         <button
