@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Globe2, Heart, Search, X } from 'lucide-react';
 import { ALL_NAMES } from '../data/names';
 import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
+import { PronounceButton } from './PronounceButton';
 
 interface ExploreViewProps {
   shortlist: Record<string, ShortlistEntry>;
@@ -189,7 +190,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                           )}
                         </h3>
                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#7D7267]">
-                          <span>/{item.pronunciation}/</span>
+                          <PronounceButton item={item} variant="inline" />
                         </div>
                       </div>
 

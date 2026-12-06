@@ -17,6 +17,7 @@ import {
 import { NAMES_BY_ID } from '../data/names';
 import { REGIONS, type BabyName, type ShortlistEntry } from '../types';
 import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
+import { PronounceButton } from './PronounceButton';
 
 interface ShortlistViewProps {
   shortlist: Record<string, ShortlistEntry>;
@@ -465,7 +466,7 @@ export function ShortlistView({
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065]">
-                        <span>/{item.pronunciation}/</span>
+                        <PronounceButton item={item} variant="inline" />
                         <span className="opacity-40">·</span>
                         <span className="inline-flex items-center gap-1 font-medium text-[#544B42]">
                           <span

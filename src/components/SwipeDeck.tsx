@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Heart, RotateCcw, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
+import { pronounce } from '../hooks/usePronunciation';
 import type { BabyName } from '../types';
 import { SwipeCard, type SwipeDirection } from './SwipeCard';
 
@@ -102,12 +103,22 @@ export function SwipeDeck({
       } else if ((e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') && canUndo) {
         e.preventDefault();
         onUndo();
+      } else if (
+        (e.key === 'p' || e.key === 'P') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.repeat &&
+        topCard
+      ) {
+        e.preventDefault();
+        pronounce(topCard);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleTrigger, canUndo, onUndo]);
+  }, [handleTrigger, canUndo, onUndo, topCard]);
 
   if (deck.length === 0) {
     return (
