@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { Globe2, Heart, Sparkles, Star, X } from 'lucide-react';
+import { Globe2, Heart, Star, X } from 'lucide-react';
 import type { CardDomHandles } from '../hooks/useSwipeController';
 import { REGIONS, type BabyName } from '../types';
 import { PronounceButton } from './PronounceButton';
@@ -225,23 +225,6 @@ export const SwipeCard = memo(function SwipeCard({
             <p className="mt-0.5 sm:mt-1 font-serif text-[14px] sm:text-[17px] leading-snug text-[#2F2A25] dark:text-[#E7DFD6]">
               “{item.meaning}”
             </p>
-          </div>
-        </div>
-
-        {/* Bottom Vibes */}
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBE0] pt-2.5 sm:pt-3.5 dark:border-[#2F2925]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {item.vibes.map((vibe) => (
-                <span
-                  key={vibe}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#5E544B] dark:bg-[#2C2622] dark:text-[#CFC5BA]"
-                >
-                  <Sparkles className="h-2.5 w-2.5 text-[#C7935B] dark:text-[#DBA76B]" />
-                  {vibe}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </div>

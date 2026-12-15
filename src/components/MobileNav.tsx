@@ -32,25 +32,28 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
           ref={slider.setItemRef('discover')}
           type="button"
           onClick={() => onSelectTab('discover')}
-          className={`relative z-10 flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors duration-300 active:scale-95 cursor-pointer ${
+          aria-label="Discover"
+          aria-current={activeTab === 'discover' ? 'page' : undefined}
+          className={`relative z-10 flex h-11 items-center justify-center rounded-2xl transition-colors duration-300 active:scale-95 cursor-pointer ${
             activeTab === 'discover'
               ? 'text-[#E06354] dark:text-[#F07C6E]'
               : 'text-[#7C7166] dark:text-[#9A8F84]'
           }`}
         >
           <Compass
-            className={`h-4.5 w-4.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-              activeTab === 'discover' ? '-translate-y-0.5 -rotate-12 scale-110' : ''
+            className={`h-5.5 w-5.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+              activeTab === 'discover' ? '-rotate-12 scale-110' : ''
             }`}
           />
-          <span>Discover</span>
         </button>
 
         <button
           ref={slider.setItemRef('shortlist')}
           type="button"
           onClick={() => onSelectTab('shortlist')}
-          className={`relative z-10 flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors duration-300 active:scale-95 cursor-pointer ${
+          aria-label="Shortlist"
+          aria-current={activeTab === 'shortlist' ? 'page' : undefined}
+          className={`relative z-10 flex h-11 items-center justify-center rounded-2xl transition-colors duration-300 active:scale-95 cursor-pointer ${
             activeTab === 'shortlist'
               ? 'text-[#E06354] dark:text-[#F07C6E]'
               : 'text-[#7C7166] dark:text-[#9A8F84]'
@@ -58,8 +61,8 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
         >
           <div className="relative">
             <Heart
-              className={`h-4.5 w-4.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                activeTab === 'shortlist' ? 'fill-current -translate-y-0.5 scale-110' : ''
+              className={`h-5.5 w-5.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                activeTab === 'shortlist' ? 'fill-current scale-110' : ''
               }`}
             />
             {shortlistCount > 0 && (
@@ -71,25 +74,25 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
               </span>
             )}
           </div>
-          <span>Shortlist</span>
         </button>
 
         <button
           ref={slider.setItemRef('explore')}
           type="button"
           onClick={() => onSelectTab('explore')}
-          className={`relative z-10 flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-colors duration-300 active:scale-95 cursor-pointer ${
+          aria-label="Explore"
+          aria-current={activeTab === 'explore' ? 'page' : undefined}
+          className={`relative z-10 flex h-11 items-center justify-center rounded-2xl transition-colors duration-300 active:scale-95 cursor-pointer ${
             activeTab === 'explore'
               ? 'text-[#E06354] dark:text-[#F07C6E]'
               : 'text-[#7C7166] dark:text-[#9A8F84]'
           }`}
         >
           <Search
-            className={`h-4.5 w-4.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-              activeTab === 'explore' ? '-translate-y-0.5 scale-110' : ''
+            className={`h-5.5 w-5.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+              activeTab === 'explore' ? 'scale-110' : ''
             }`}
           />
-          <span>Explore</span>
         </button>
       </div>
     </nav>

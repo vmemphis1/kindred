@@ -233,7 +233,7 @@ export function Header({
                   type="button"
                   tabIndex={isDiscover ? undefined : -1}
                   onClick={() => onSelectGender(opt.id)}
-                  className={`relative z-10 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
+                  className={`relative z-10 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                     active
                       ? 'text-white dark:text-[#1A1614]'
                       : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
@@ -358,7 +358,7 @@ export function Header({
                     type="button"
                     tabIndex={isDiscover ? undefined : -1}
                     onClick={() => onSelectGender(opt.id)}
-                    className={`relative z-10 rounded-full py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
+                    className={`relative z-10 rounded-full py-2 text-xs sm:text-sm font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                       active
                         ? 'text-white dark:text-[#1A1614]'
                         : 'text-[#6E655D] dark:text-[#A99E93]'

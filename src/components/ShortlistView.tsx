@@ -495,34 +495,34 @@ export function ShortlistView({
           </p>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map(({ entry, item }) => {
             const isMutual = partnerIdSet.has(item.id);
 
             return (
               <article
                 key={item.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-[#211D1A] dark:hover:shadow-black/35 ${
+                className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm dark:bg-[#211D1A] dark:hover:shadow-black/30 ${
                   isMutual
-                    ? 'border-[#A7D5BE] ring-1 ring-[#2E7D5B]/15 dark:border-[#3A8F6A]/65 dark:ring-[#3A8F6A]/25'
+                    ? 'border-[#A7D5BE] dark:border-[#3A8F6A]/65'
                     : entry.superLiked
                       ? 'border-[#EDD7A7] dark:border-[#C79033]/50'
-                      : 'border-[#EAE2D6] dark:border-[#362F2A]'
+                      : 'border-[#EAE2D6] hover:border-[#D7C9B6] dark:border-[#362F2A] dark:hover:border-[#524840]'
                 }`}
               >
                 <div>
-                  {/* Top Row */}
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-serif text-2xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
-                          {item.name}
-                          {cleanSurname && (
-                            <span className="ml-1.5 font-medium text-[#8D8176] dark:text-[#9D9185]">
-                              {cleanSurname}
-                            </span>
-                          )}
-                        </h3>
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
+                        {item.name}
+                        {cleanSurname && (
+                          <span className="ml-1 text-base font-medium text-[#94887B] dark:text-[#9D9185]">
+                            {cleanSurname}
+                          </span>
+                        )}
+                      </h3>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#7D7267] dark:text-[#A99E93]">
+                        <PronounceButton item={item} variant="inline" />
                         {isMutual && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F6EE] px-2 py-0.5 text-[10px] font-bold text-[#226B4A] dark:bg-[#2E7D5B]/25 dark:text-[#8FDAB4]">
                             <Sparkles className="h-2.5 w-2.5" />
@@ -530,27 +530,18 @@ export function ShortlistView({
                           </span>
                         )}
                       </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065] dark:text-[#A99E93]">
-                        <PronounceButton item={item} variant="inline" />
-                        <span className="opacity-40">·</span>
-                        <span className="font-medium text-[#544B42] dark:text-[#CFC5BA]">
-                          {item.origin}
-                        </span>
-                      </div>
                     </div>
 
-                    {/* Action Icons */}
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleToggleStar(item.id)}
                         aria-label={entry.superLiked ? 'Remove from Top Picks' : 'Mark as Top Pick'}
                         title={entry.superLiked ? 'Top Pick' : 'Mark as Top Pick'}
-                        className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 active:scale-90 cursor-pointer ${
+                        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 active:scale-90 cursor-pointer ${
                           entry.superLiked
-                            ? 'bg-[#FEF6E4] text-[#D4942A] dark:bg-[#D4942A]/20 dark:text-[#F0BC59]'
-                            : 'text-[#B5AAA0] hover:bg-[#FAF7F2] hover:text-[#D4942A] dark:text-[#786E64] dark:hover:bg-[#2C2622] dark:hover:text-[#F0BC59]'
+                            ? 'border-[#D4942A] bg-[#D4942A] text-white shadow-xs dark:border-[#E0A640] dark:bg-[#E0A640] dark:text-[#1A1614]'
+                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#D4942A] hover:text-[#D4942A] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F0BC59] dark:hover:text-[#F0BC59]'
                         }`}
                       >
                         <Star
@@ -566,34 +557,27 @@ export function ShortlistView({
                         onClick={() => onRemove(item.id)}
                         aria-label={`Remove ${item.name} from shortlist`}
                         title="Remove from shortlist"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#B5AAA0] transition-all duration-200 hover:bg-[#FDF1F0] hover:text-[#C45549] active:scale-90 dark:text-[#786E64] dark:hover:bg-[#D96B5E]/18 dark:hover:text-[#F08275] cursor-pointer"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] transition-all duration-200 hover:border-[#E06354] hover:text-[#E06354] active:scale-90 dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E] cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Meaning */}
-                  <p className="mt-3 rounded-xl bg-[#FAF7F2] px-3.5 py-2.5 font-serif text-[15px] leading-snug text-[#352F2A] dark:bg-[#28231E] dark:text-[#E7DFD6]">
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#423B35] dark:text-[#DDD4CA]">
                     “{item.meaning}”
                   </p>
+                </div>
 
-                  {/* Badges */}
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${GENDER_STYLE[item.gender]}`}
-                    >
-                      {item.gender}
-                    </span>
-                    {item.vibes.map((v) => (
-                      <span
-                        key={v}
-                        className="rounded-full bg-[#F4EEE6] px-2.5 py-0.5 text-[11px] font-medium text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]"
-                      >
-                        {v}
-                      </span>
-                    ))}
-                  </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2F2925]">
+                  <span className="text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
+                    {item.origin}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${GENDER_STYLE[item.gender]}`}
+                  >
+                    {item.gender}
+                  </span>
                 </div>
               </article>
             );
