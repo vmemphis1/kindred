@@ -27,9 +27,9 @@ const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
 
 const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  girl: 'bg-[#C95D63]',
-  boy: 'bg-[#3B6E8C]',
-  unisex: 'bg-[#4A7C59]',
+  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
 export function FilterDrawer({
@@ -155,9 +155,7 @@ export function FilterDrawer({
                     onClick={() => onUpdateFilters({ gender: g.id })}
                     className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                       active
-                        ? g.id === 'all'
-                          ? 'text-white dark:text-[#1A1614]'
-                          : 'text-white'
+                        ? 'text-white dark:text-[#1A1614]'
                         : 'text-[#4E463F] hover:text-[#1F1C19] dark:text-[#DDD4CA] dark:hover:text-[#F4EFE9]'
                     }`}
                   >

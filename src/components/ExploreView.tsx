@@ -11,7 +11,6 @@ interface ExploreViewProps {
   onToggleShortlist: (id: string) => void;
 }
 
-const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
 const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -22,28 +21,15 @@ const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
 
 const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  girl: 'bg-[#C95D63]',
-  boy: 'bg-[#3B6E8C]',
-  unisex: 'bg-[#4A7C59]',
+  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
-const QUICK_MEANING_PROMPTS = [
-  'Light',
-  'Star',
-  'Ocean',
-  'Moon',
-  'Joy',
-  'Peace',
-  'Flower',
-  'Brave',
-  'Sun',
-  'Wisdom',
-];
-
 const GENDER_BADGE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#FDF0F0] text-[#A23D43] dark:bg-[#C95D63]/18 dark:text-[#F09EA3]',
-  boy: 'bg-[#EEF5F9] text-[#29536B] dark:bg-[#4A89AD]/20 dark:text-[#93C7E6]',
-  unisex: 'bg-[#EFF6F1] text-[#2F5D3D] dark:bg-[#4A7C59]/22 dark:text-[#9BD1AB]',
+  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
 };
 
 export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreViewProps) {
@@ -158,9 +144,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                     }}
                     className={`relative z-10 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] sm:px-3 cursor-pointer ${
                       active
-                        ? opt.id === 'all'
-                          ? 'text-white dark:text-[#1A1614]'
-                          : 'text-white'
+                        ? 'text-white dark:text-[#1A1614]'
                         : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
                     }`}
                   >
@@ -188,31 +172,6 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
             </select>
           </div>
         </div>
-
-        {/* Quick meaning inspiration chips */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-semibold text-[#94887B] dark:text-[#9D9185]">Try meaning:</span>
-          {QUICK_MEANING_PROMPTS.map((word) => {
-            const active = query.toLowerCase() === word.toLowerCase();
-            return (
-              <button
-                key={word}
-                type="button"
-                onClick={() => {
-                  setQuery(active ? '' : word);
-                  setVisibleCount(60);
-                }}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                  active
-                    ? 'bg-[#E06354] text-white shadow-xs shadow-[#E06354]/25'
-                    : 'border border-[#E7DFD3] bg-white text-[#5F554C] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#CFC5BA] dark:hover:border-[#524840]'
-                }`}
-              >
-                {word}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Results Grid */}
@@ -230,7 +189,6 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {displayed.map((item) => {
               const saved = Boolean(shortlist[item.id]);
-              const regionMeta = REGION_META_MAP.get(item.region);
 
               return (
                 <div
@@ -278,11 +236,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2F2925]">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
-                      <span
-                        className="h-2 w-2 rounded-full dark:brightness-125"
-                        style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
-                      />
+                    <span className="text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
                       {item.origin}
                     </span>
                     <span

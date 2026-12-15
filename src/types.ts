@@ -109,7 +109,6 @@ export interface RegionMeta {
   id: CulturalRegion;
   label: string;
   shortLabel: string;
-  accent: string;
   examples: string;
 }
 
@@ -118,77 +117,66 @@ export const REGIONS: RegionMeta[] = [
     id: 'everyday-classic',
     label: 'Everyday & Classic',
     shortLabel: 'Everyday & Classic',
-    accent: '#D96B52',
     examples: 'Mike, Aaron, Jack, Emily, Olivia, Noah, Grace, James',
   },
   {
     id: 'east-southeast-asian',
     label: 'East & Southeast Asian',
     shortLabel: 'East & SE Asian',
-    accent: '#C95D63',
     examples: 'Japanese, Chinese, Korean, Vietnamese, Thai, Filipino',
   },
   {
     id: 'south-asian',
     label: 'South Asian',
     shortLabel: 'South Asian',
-    accent: '#D4832A',
     examples: 'Sanskrit, Hindi, Tamil, Punjabi, Bengali, Nepali, Urdu',
   },
   {
     id: 'middle-eastern-central-asian',
     label: 'Middle Eastern & Central Asian',
     shortLabel: 'Middle Eastern',
-    accent: '#B86B43',
     examples: 'Arabic, Persian, Hebrew, Turkish, Kurdish, Armenian',
   },
   {
     id: 'african',
     label: 'African',
     shortLabel: 'African',
-    accent: '#9C5E35',
     examples: 'Yoruba, Igbo, Swahili, Akan, Zulu, Amharic, Amazigh',
   },
   {
     id: 'celtic-british',
     label: 'Celtic & British',
     shortLabel: 'Celtic & British',
-    accent: '#3F7D58',
     examples: 'Irish, Scottish, Welsh, English, Cornish',
   },
   {
     id: 'mediterranean',
     label: 'Mediterranean',
     shortLabel: 'Mediterranean',
-    accent: '#3B6E8C',
     examples: 'Greek, Italian, Spanish, Portuguese, Catalan, Basque',
   },
   {
     id: 'nordic-germanic',
     label: 'Nordic & Germanic',
     shortLabel: 'Nordic & Germanic',
-    accent: '#4E6B8A',
     examples: 'Norse, Swedish, Norwegian, Icelandic, Finnish, German, Dutch',
   },
   {
     id: 'european',
     label: 'Western & Eastern European',
     shortLabel: 'European',
-    accent: '#7A5C88',
     examples: 'French, Polish, Slavic, Ukrainian, Hungarian, Georgian',
   },
   {
     id: 'americas-indigenous',
     label: 'Americas & Indigenous',
     shortLabel: 'Americas',
-    accent: '#A85549',
     examples: 'Nahuatl, Mayan, Quechua, Cherokee, Lakota, Navajo, Tupi',
   },
   {
     id: 'oceanic-pacific',
     label: 'Oceanic & Pacific',
     shortLabel: 'Oceanic & Pacific',
-    accent: '#2F7D82',
     examples: 'Hawaiian, Māori, Samoan, Tahitian, Tongan, Australian',
   },
 ];

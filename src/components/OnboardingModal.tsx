@@ -12,6 +12,10 @@ interface OnboardingModalProps {
   onComplete: (gender: GenderFilter, surname: string) => void;
 }
 
+// Every gender option uses the same highlight, so no gender gets its own colour.
+const ACTIVE_OPTION =
+  'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20 dark:border-[#E87263] dark:bg-[#E06354]/18 dark:text-[#F7A499] dark:ring-[#E06354]/25';
+
 export function OnboardingModal({
   totalNames,
   girlCount,
@@ -55,25 +59,16 @@ export function OnboardingModal({
                   id: 'girl',
                   label: 'Girl',
                   count: girlCount,
-                  activeClass:
-                    'border-[#C95D63] bg-[#FDF0F0] text-[#9E3B41] ring-2 ring-[#C95D63]/20 dark:border-[#DC747A] dark:bg-[#C95D63]/18 dark:text-[#F2A4A9] dark:ring-[#C95D63]/25',
-                  dotClass: 'bg-[#C95D63] dark:bg-[#E27B81]',
                 },
                 {
                   id: 'boy',
                   label: 'Boy',
                   count: boyCount,
-                  activeClass:
-                    'border-[#3B6E8C] bg-[#EEF5F9] text-[#285068] ring-2 ring-[#3B6E8C]/20 dark:border-[#5C9ABF] dark:bg-[#4A89AD]/20 dark:text-[#99CBE8] dark:ring-[#4A89AD]/25',
-                  dotClass: 'bg-[#3B6E8C] dark:bg-[#6BA8CC]',
                 },
                 {
                   id: 'all',
                   label: 'All',
                   count: totalNames,
-                  activeClass:
-                    'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20 dark:border-[#E87263] dark:bg-[#E06354]/18 dark:text-[#F7A499] dark:ring-[#E06354]/25',
-                  dotClass: 'bg-[#E06354] dark:bg-[#F07C6E]',
                 },
               ] as const
             ).map((opt) => {
@@ -85,11 +80,10 @@ export function OnboardingModal({
                   onClick={() => setSelectedGender(opt.id)}
                   className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all duration-200 active:scale-[0.96] cursor-pointer ${
                     active
-                      ? `${opt.activeClass} -translate-y-0.5 shadow-sm`
+                      ? `${ACTIVE_OPTION} -translate-y-0.5 shadow-sm`
                       : 'border-[#E6DDD0] bg-white text-[#47403A] hover:-translate-y-0.5 hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
                   }`}
                 >
-                  <span className={`mb-1 sm:mb-1.5 h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full ${opt.dotClass}`} />
                   <span className="text-xs sm:text-sm font-semibold">{opt.label}</span>
                   <span className="mt-0.5 text-[10px] sm:text-[11px] opacity-75">{opt.count.toLocaleString()}</span>
                 </button>
@@ -102,7 +96,7 @@ export function OnboardingModal({
             onClick={() => setSelectedGender('unisex')}
             className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
               selectedGender === 'unisex'
-                ? 'border-[#4A7C59] bg-[#EFF6F1] text-[#2F5B3C] ring-2 ring-[#4A7C59]/20 dark:border-[#629B73] dark:bg-[#4A7C59]/22 dark:text-[#9ED3AE] dark:ring-[#4A7C59]/25'
+                ? ACTIVE_OPTION
                 : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D]/85 dark:text-[#A99E93] dark:hover:border-[#524840]'
             }`}
           >

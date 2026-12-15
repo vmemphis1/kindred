@@ -38,9 +38,9 @@ const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
 
 const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  girl: 'bg-[#C95D63]',
-  boy: 'bg-[#3B6E8C]',
-  unisex: 'bg-[#4A7C59]',
+  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
 type PillPhase = 'idle-visible' | 'entering' | 'exiting' | 'hidden';
@@ -235,9 +235,7 @@ export function Header({
                   onClick={() => onSelectGender(opt.id)}
                   className={`relative z-10 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                     active
-                      ? opt.id === 'all'
-                        ? 'text-white dark:text-[#1A1614]'
-                        : 'text-white'
+                      ? 'text-white dark:text-[#1A1614]'
                       : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
                   }`}
                 >
@@ -362,9 +360,7 @@ export function Header({
                     onClick={() => onSelectGender(opt.id)}
                     className={`relative z-10 rounded-full py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                       active
-                        ? opt.id === 'all'
-                          ? 'text-white dark:text-[#1A1614]'
-                          : 'text-white'
+                        ? 'text-white dark:text-[#1A1614]'
                         : 'text-[#6E655D] dark:text-[#A99E93]'
                     }`}
                   >

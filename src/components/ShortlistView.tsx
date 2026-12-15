@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { NAMES_BY_ID } from '../data/names';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
-import { REGIONS, type BabyName, type ShortlistEntry } from '../types';
+import type { BabyName, ShortlistEntry } from '../types';
 import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
 import { PronounceButton } from './PronounceButton';
 
@@ -35,21 +35,20 @@ interface ShortlistViewProps {
 type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex';
 type SortMode = 'newest' | 'top' | 'alpha' | 'shortest';
 
-const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
 const GENDER_STYLE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#FDF0F0] text-[#A23D43] dark:bg-[#C95D63]/18 dark:text-[#F09EA3]',
-  boy: 'bg-[#EEF5F9] text-[#29536B] dark:bg-[#4A89AD]/20 dark:text-[#93C7E6]',
-  unisex: 'bg-[#EFF6F1] text-[#2F5D3D] dark:bg-[#4A7C59]/22 dark:text-[#9BD1AB]',
+  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
 };
 
 const SHORTLIST_TAB_TONE: Record<ShortlistTab, string> = {
   all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
   top: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
   matches: 'bg-[#2E7D5B]',
-  girl: 'bg-[#C95D63]',
-  boy: 'bg-[#3B6E8C]',
-  unisex: 'bg-[#4A7C59]',
+  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
+  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
 export function ShortlistView({
@@ -428,9 +427,7 @@ export function ShortlistView({
           ).map((t) => {
             const active = tab === t.id;
             const activeTextClass =
-              t.id === 'all' || t.id === 'top'
-                ? 'text-white dark:text-[#1A1614]'
-                : 'text-white';
+              t.id === 'matches' ? 'text-white' : 'text-white dark:text-[#1A1614]';
             return (
               <button
                 key={t.id}
@@ -500,7 +497,6 @@ export function ShortlistView({
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {filteredItems.map(({ entry, item }) => {
-            const regionMeta = REGION_META_MAP.get(item.region);
             const isMutual = partnerIdSet.has(item.id);
 
             return (
@@ -538,11 +534,7 @@ export function ShortlistView({
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#7A7065] dark:text-[#A99E93]">
                         <PronounceButton item={item} variant="inline" />
                         <span className="opacity-40">·</span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#544B42] dark:text-[#CFC5BA]">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full dark:brightness-125"
-                            style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
-                          />
+                        <span className="font-medium text-[#544B42] dark:text-[#CFC5BA]">
                           {item.origin}
                         </span>
                       </div>

@@ -26,28 +26,10 @@ interface SwipeCardProps {
 
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
-const GENDER_BADGE: Record<
-  BabyName['gender'],
-  { label: string; bg: string; text: string; dot: string }
-> = {
-  girl: {
-    label: 'Girl',
-    bg: 'bg-[#FDF0F0] dark:bg-[#C95D63]/18',
-    text: 'text-[#A23D43] dark:text-[#F09EA3]',
-    dot: 'bg-[#C95D63] dark:bg-[#E27B81]',
-  },
-  boy: {
-    label: 'Boy',
-    bg: 'bg-[#EEF5F9] dark:bg-[#4A89AD]/20',
-    text: 'text-[#29536B] dark:text-[#93C7E6]',
-    dot: 'bg-[#3B6E8C] dark:bg-[#6BA8CC]',
-  },
-  unisex: {
-    label: 'Unisex',
-    bg: 'bg-[#EFF6F1] dark:bg-[#4A7C59]/22',
-    text: 'text-[#2F5D3D] dark:text-[#9BD1AB]',
-    dot: 'bg-[#4A7C59] dark:bg-[#6EA87F]',
-  },
+const GENDER_LABEL: Record<BabyName['gender'], string> = {
+  girl: 'Girl',
+  boy: 'Boy',
+  unisex: 'Unisex',
 };
 
 export const SwipeCard = memo(function SwipeCard({
@@ -86,7 +68,6 @@ export const SwipeCard = memo(function SwipeCard({
   }, [item.id, isTop, registerCard]);
 
   const regionMeta = REGION_META_MAP.get(item.region);
-  const genderStyle = GENDER_BADGE[item.gender];
 
   // Dynamic font size so short and long names stay balanced on compact & desktop screens
   const nameLen = item.name.length;
@@ -196,20 +177,15 @@ export const SwipeCard = memo(function SwipeCard({
         {/* Top Metadata Row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#4E463F] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#D9CFC4]">
-              <span
-                className="h-2 w-2 rounded-full shrink-0 dark:brightness-125"
-                style={{ backgroundColor: regionMeta?.accent ?? '#E06354' }}
-              />
+            <span className="inline-flex items-center rounded-full border border-[#ECE4D8] bg-[#FAF7F2] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#4E463F] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#D9CFC4]">
               {item.origin}
             </span>
           </div>
 
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold ${genderStyle.bg} ${genderStyle.text}`}
+            className="inline-flex shrink-0 items-center rounded-full bg-[#F4EEE6] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]"
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${genderStyle.dot}`} />
-            {genderStyle.label}
+            {GENDER_LABEL[item.gender]}
           </span>
         </div>
 
