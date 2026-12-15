@@ -30,6 +30,25 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
 
+    // Send plain http:// visits to https:// so browsers never show the site as "Not Secure".
+    // Local development (wrangler dev) runs on http://localhost, so leave that alone.
+    if (url.protocol === 'http:' && !isLocalHost(url.hostname)) {
+      url.protocol = 'https:';
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: url.toString(),
+          'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
+
+    // Pages and files come straight from the static assets.
+    if (!url.pathname.startsWith('/api/')) {
+      return env.ASSETS.fetch(request);
+    }
+
     if (url.pathname.startsWith('/api/auth/')) {
       return handleAuthRequest(request, env, ctx);
     }
@@ -153,6 +172,10 @@ function audioResponse(request: Request, clip: ArrayBuffer): Response {
   }
   const body = request.method === 'HEAD' ? null : clip.slice(start, end + 1);
   return new Response(body, { status: range ? 206 : 200, headers });
+}
+
+function isLocalHost(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname.endsWith('.localhost');
 }
 
 function plain(status: number, message: string, extraHeaders: Record<string, string> = {}): Response {

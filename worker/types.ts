@@ -1,5 +1,6 @@
 export interface WorkerEnv {
   AI: Ai;
+  ASSETS: Fetcher;
   PRONUNCIATIONS?: KVNamespace;
   DB?: D1Database;
   GOOGLE_CLIENT_ID?: string;

@@ -6,7 +6,6 @@ import {
   Download,
   Heart,
   Link2,
-  Pencil,
   Search,
   Sparkles,
   Star,
@@ -26,7 +25,6 @@ interface ShortlistViewProps {
   partnerList?: { label: string; ids: string[]; importedAt: number };
   mutualMatchIds: string[];
   onToggleSuperLike: (id: string) => void;
-  onUpdateNote: (id: string, note: string) => void;
   onRemove: (id: string) => void;
   onImportPartner: (codeOrUrl: string) => number;
   onClearPartner: () => void;
@@ -60,7 +58,6 @@ export function ShortlistView({
   partnerList,
   mutualMatchIds,
   onToggleSuperLike,
-  onUpdateNote,
   onRemove,
   onImportPartner,
   onClearPartner,
@@ -70,8 +67,6 @@ export function ShortlistView({
   const [tab, setTab] = useState<ShortlistTab>('all');
   const [sort, setSort] = useState<SortMode>('newest');
   const [query, setQuery] = useState('');
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
-  const [noteDraft, setNoteDraft] = useState('');
   const [showPartnerPanel, setShowPartnerPanel] = useState(false);
   const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -117,7 +112,7 @@ export function ShortlistView({
       if (tab === 'unisex' && item.gender !== 'unisex') return false;
 
       if (q) {
-        const hay = `${item.name} ${item.origin} ${item.meaning} ${entry.note ?? ''} ${item.vibes.join(' ')}`.toLowerCase();
+        const hay = `${item.name} ${item.origin} ${item.meaning} ${item.vibes.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -507,7 +502,6 @@ export function ShortlistView({
           {filteredItems.map(({ entry, item }) => {
             const regionMeta = REGION_META_MAP.get(item.region);
             const isMutual = partnerIdSet.has(item.id);
-            const isEditing = editingNoteId === item.id;
 
             return (
               <article
@@ -608,55 +602,6 @@ export function ShortlistView({
                       </span>
                     ))}
                   </div>
-                </div>
-
-                {/* Personal Note */}
-                <div className="mt-3.5 border-t border-[#F3ECE2] pt-3 dark:border-[#2F2925]">
-                  {isEditing ? (
-                    <div className="animate-pop-in flex items-center gap-2">
-                      <input
-                        type="text"
-                        autoFocus
-                        value={noteDraft}
-                        onChange={(e) => setNoteDraft(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            onUpdateNote(item.id, noteDraft.trim());
-                            setEditingNoteId(null);
-                          } else if (e.key === 'Escape') {
-                            setEditingNoteId(null);
-                          }
-                        }}
-                        placeholder="Add a personal note (e.g. middle name ideas)"
-                        maxLength={140}
-                        className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onUpdateNote(item.id, noteDraft.trim());
-                          setEditingNoteId(null);
-                        }}
-                        className="rounded-lg bg-[#1F1C19] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#F2EAE0] dark:text-[#1A1614] cursor-pointer"
-                      >
-                        Save
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingNoteId(item.id);
-                        setNoteDraft(entry.note ?? '');
-                      }}
-                      className="flex w-full items-center gap-1.5 text-left text-xs text-[#8C8177] hover:text-[#1F1C19] dark:text-[#9D9185] dark:hover:text-[#F4EFE9] cursor-pointer"
-                    >
-                      <Pencil className="h-3 w-3 shrink-0" />
-                      <span className={entry.note ? 'text-[#47403A] dark:text-[#DDD4CA]' : 'italic'}>
-                        {entry.note || 'Add a personal note...'}
-                      </span>
-                    </button>
-                  )}
                 </div>
               </article>
             );

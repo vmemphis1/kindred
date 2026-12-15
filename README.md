@@ -7,7 +7,7 @@ A Tinder-style baby name discovery web app featuring curated baby names with mea
 - **Swipe Deck:** Drag right (`→`) to shortlist, left (`←`) to pass, up (`↑`) for Top Picks, plus multi-step Undo (`Z`).
 - **Gender & Cultural Filters:** Filter by Girl, Boy, Unisex, or All; world cultural regions, meaning genres, name length, and starting letter.
 - **Rich Name Details:** Meaning, specific cultural origin, phonetic pronunciation, syllable count, and optional family surname preview.
-- **Persistent Shortlist & Optional Cloud Sync:** Automatically saved in browser `localStorage` with Top Pick stars, personal notes, search/sort, copy-with-meanings, CSV export, and zero-login Partner Match links. Optional **Google** and **Passkey (WebAuthn)** accounts sync your data across devices on Cloudflare D1 ($0/mo).
+- **Persistent Shortlist & Optional Cloud Sync:** Automatically saved in browser `localStorage` with Top Pick stars, search/sort, copy-with-meanings, CSV export, and zero-login Partner Match links. Optional **Google** and **Passkey (WebAuthn)** accounts sync your data across devices on Cloudflare D1 ($0/mo).
 - **Explore All:** Search the entire 2,480+ name catalog by name, culture, or meaning keyword.
 
 ## Development & Deployment

@@ -468,7 +468,6 @@ export function useKindredStore(syncUserId: string | null = null) {
           id,
           addedAt: Date.now(),
           superLiked: decision === 'super',
-          note: prev.shortlist[id]?.note,
         };
         if (nextPassed.includes(id)) {
           nextPassed = nextPassed.filter((pid) => pid !== id);
@@ -580,20 +579,6 @@ export function useKindredStore(syncUserId: string | null = null) {
     });
   }, []);
 
-  const updateNote = useCallback((id: string, note: string) => {
-    setState((prev) => {
-      const existing = prev.shortlist[id];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        shortlist: {
-          ...prev.shortlist,
-          [id]: { ...existing, note },
-        },
-      };
-    });
-  }, []);
-
   const resetPassedNames = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -660,7 +645,6 @@ export function useKindredStore(syncUserId: string | null = null) {
     removeFromShortlist,
     restoreToShortlist,
     toggleSuperLike,
-    updateNote,
     resetPassedNames,
     importPartnerCode,
     clearPartnerList,

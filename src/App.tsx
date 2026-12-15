@@ -231,7 +231,6 @@ export default function App() {
               partnerList={store.state.partnerList}
               mutualMatchIds={store.mutualMatchIds}
               onToggleSuperLike={store.toggleSuperLike}
-              onUpdateNote={store.updateNote}
               onRemove={handleRemoveFromShortlist}
               onImportPartner={store.importPartnerCode}
               onClearPartner={() => {

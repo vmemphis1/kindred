@@ -80,8 +80,7 @@ export function formatShortlistText(
     ...entries.map(({ entry, item }) => {
       const fullName = cleanSurname ? `${item.name} ${cleanSurname}` : item.name;
       const star = entry.superLiked ? '★ ' : '• ';
-      const notePart = entry.note?.trim() ? ` — Note: ${entry.note.trim()}` : '';
-      return `${star}${fullName} (${item.origin}, ${item.gender}) — "${item.meaning}" [${item.pronunciation}]${notePart}`;
+      return `${star}${fullName} (${item.origin}, ${item.gender}) — "${item.meaning}" [${item.pronunciation}]`;
     }),
   ];
   return lines.join('\n');
@@ -101,7 +100,7 @@ export function buildShortlistCsv(
   surname: string,
 ): string {
   const cleanSurname = surname.trim();
-  const header = ['Name', 'Full Name', 'Top Pick', 'Gender', 'Origin', 'Pronunciation', 'Meaning', 'Vibes', 'Note'];
+  const header = ['Name', 'Full Name', 'Top Pick', 'Gender', 'Origin', 'Pronunciation', 'Meaning', 'Vibes'];
   const rows = entries.map(({ entry, item }) => [
     item.name,
     cleanSurname ? `${item.name} ${cleanSurname}` : item.name,
@@ -111,7 +110,6 @@ export function buildShortlistCsv(
     item.pronunciation,
     item.meaning,
     item.vibes.join(', '),
-    entry.note?.trim() ?? '',
   ]);
   return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
 }

@@ -17,7 +17,6 @@ const VALID_REGIONS = new Set<CulturalRegion>(REGIONS.map((r) => r.id));
 const VALID_VIBES = new Set<NameVibe>(ALL_VIBES);
 const VALID_DECISIONS = new Set<SwipeAction['decision']>(['like', 'pass', 'super']);
 const MAX_SURNAME_LENGTH = 32;
-const MAX_NOTE_LENGTH = 140;
 
 export const DEFAULT_FILTERS: FilterState = {
   gender: 'all',
@@ -68,8 +67,6 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
   if (parsed.shortlist && typeof parsed.shortlist === 'object') {
     for (const [id, entry] of Object.entries(parsed.shortlist)) {
       if (NAMES_BY_ID.has(id) && entry && typeof entry === 'object') {
-        const cleanNote =
-          typeof entry.note === 'string' ? entry.note.slice(0, MAX_NOTE_LENGTH) : undefined;
         validShortlist[id] = {
           id,
           addedAt:
@@ -77,7 +74,6 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
               ? entry.addedAt
               : Date.now(),
           superLiked: Boolean(entry.superLiked),
-          ...(cleanNote ? { note: cleanNote } : {}),
         };
       }
     }
@@ -190,15 +186,10 @@ export function mergePersistedStates(
     const a = remote.shortlist[id];
     const b = local.shortlist[id];
     if (a && b) {
-      const bIsNewer = b.addedAt >= a.addedAt;
-      const noteA = a.note?.trim() ?? '';
-      const noteB = b.note?.trim() ?? '';
-      const note = noteA && noteB ? (bIsNewer ? noteB : noteA) : noteB || noteA || undefined;
       mergedShortlist[id] = {
         id,
         addedAt: Math.max(a.addedAt, b.addedAt),
         superLiked: a.superLiked || b.superLiked,
-        ...(note ? { note } : {}),
       };
     } else if (b) {
       mergedShortlist[id] = b;

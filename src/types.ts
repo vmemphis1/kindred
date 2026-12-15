@@ -56,7 +56,6 @@ export interface ShortlistEntry {
   id: string;
   addedAt: number;
   superLiked: boolean;
-  note?: string;
 }
 
 export interface SwipeAction {
