@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Heart, RotateCcw, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { pronounce } from '../hooks/usePronunciation';
+import { useSwipeController, type SwipeDirection } from '../hooks/useSwipeController';
 import type { BabyName, SwipeAction } from '../types';
-import { SwipeCard, type SwipeDirection } from './SwipeCard';
+import { SwipeCard } from './SwipeCard';
 
 interface SwipeDeckProps {
   deck: BabyName[];
@@ -51,42 +52,14 @@ export function SwipeDeck({
   onResetPassed,
   onGoToShortlist,
 }: SwipeDeckProps) {
-  const [dragProgress, setDragProgress] = useState(0);
-  const [isTopDragging, setIsTopDragging] = useState(false);
-  const [programmaticExit, setProgrammaticExit] = useState<{
-    cardId: string;
-    direction: SwipeDirection;
-  } | null>(null);
   const [sparkleKey, setSparkleKey] = useState(0);
-  // Top card that is mid-exit: its swipe is only recorded once the flight finishes
-  const [exitingCardId, setExitingCardId] = useState<string | null>(null);
-  // One-render hints for undo: the restored card and the way it left, or the in-flight card to pull back
-  const [returning, setReturning] = useState<{ cardId: string; direction: SwipeDirection } | null>(
-    null,
-  );
-  const [rewindCardId, setRewindCardId] = useState<string | null>(null);
 
   const topCard = deck[0];
   // A 4th, invisible layer lets the back of the stack fade rather than pop as cards come and go
-  const visibleCards = deck.slice(0, 4);
-  const undoAvailable = canUndo || exitingCardId !== null;
-
-  const handleTrigger = useCallback(
-    (direction: SwipeDirection) => {
-      if (!topCard) return;
-      if (programmaticExit && programmaticExit.cardId === topCard.id) return;
-      setProgrammaticExit({ cardId: topCard.id, direction });
-    },
-    [topCard, programmaticExit],
-  );
+  const visibleCards = useMemo(() => deck.slice(0, 4), [deck]);
 
   const handleCardComplete = useCallback(
     (item: BabyName, direction: SwipeDirection) => {
-      setDragProgress(0);
-      setIsTopDragging(false);
-      setProgrammaticExit(null);
-      setExitingCardId(null);
-
       const decision = direction === 'right' ? 'like' : direction === 'up' ? 'super' : 'pass';
       if (decision === 'super') {
         setSparkleKey((k) => k + 1);
@@ -96,25 +69,35 @@ export function SwipeDeck({
     [onSwipe],
   );
 
-  const handleUndo = useCallback(() => {
-    if (exitingCardId) {
-      setExitingCardId(null);
-      setProgrammaticExit(null);
-      setRewindCardId(exitingCardId);
-      return;
-    }
-    if (!lastSwipe) return;
-    setReturning({ cardId: lastSwipe.id, direction: DIRECTION_BY_DECISION[lastSwipe.decision] });
-    onUndo();
-  }, [exitingCardId, lastSwipe, onUndo]);
+  const {
+    exitingCardId,
+    registerCard,
+    setActionButtonRef,
+    triggerSwipe,
+    rewindExit,
+    queueUndoReturn,
+    topCardPointerHandlers,
+  } = useSwipeController({
+    visibleCards,
+    onSwipeComplete: handleCardComplete,
+  });
 
-  // The cards read these hints in the render they're set; clear them so they can't replay later
-  useEffect(() => {
-    if (returning) setReturning(null);
-  }, [returning]);
-  useEffect(() => {
-    if (rewindCardId) setRewindCardId(null);
-  }, [rewindCardId]);
+  const undoAvailable = canUndo || exitingCardId !== null;
+
+  const handleTrigger = useCallback(
+    (direction: SwipeDirection) => {
+      if (!topCard) return;
+      triggerSwipe(direction);
+    },
+    [topCard, triggerSwipe],
+  );
+
+  const handleUndo = useCallback(() => {
+    if (rewindExit()) return;
+    if (!lastSwipe) return;
+    queueUndoReturn(lastSwipe.id, DIRECTION_BY_DECISION[lastSwipe.decision]);
+    onUndo();
+  }, [rewindExit, lastSwipe, queueUndoReturn, onUndo]);
 
   // Keyboard shortcuts for fast, joyful desktop swiping
   useEffect(() => {
@@ -223,8 +206,8 @@ export function SwipeDeck({
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-3.5 pt-2 pb-[calc(3.75rem+var(--mobile-nav-pb))] sm:px-4 sm:pt-5 md:pb-10">
-      {/* Card Stack Container — fluidly adapts to compact screens like iPhone mini / SE */}
-      <div className="relative h-[clamp(300px,calc(100dvh-235px),440px)] w-full max-w-[335px] sm:h-[min(470px,calc(100dvh-230px))] sm:max-w-[380px]">
+      {/* Card Stack Container — isolated stacking context, fluidly adapts to compact screens */}
+      <div className="relative isolate h-[clamp(300px,calc(100dvh-235px),440px)] w-full max-w-[335px] sm:h-[min(470px,calc(100dvh-230px))] sm:max-w-[380px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}
         {sparkleKey > 0 && (
           <div
@@ -257,21 +240,8 @@ export function SwipeDeck({
               surname={surname}
               isTop={isTop}
               stackIndex={stackIndex}
-              dragProgressOfTop={dragProgress}
-              isTopDragging={isTopDragging}
-              programmaticExit={
-                isTop && programmaticExit?.cardId === card.id
-                  ? programmaticExit.direction
-                  : null
-              }
-              enterFrom={isTop && returning?.cardId === card.id ? returning.direction : null}
-              rewind={isTop && rewindCardId === card.id}
-              onExitStart={isTop ? () => setExitingCardId(card.id) : undefined}
-              onDragProgressChange={isTop ? setDragProgress : undefined}
-              onDraggingChange={isTop ? setIsTopDragging : undefined}
-              onSwipeComplete={
-                isTop ? (dir) => handleCardComplete(card, dir) : undefined
-              }
+              registerCard={registerCard}
+              pointerHandlers={isTop ? topCardPointerHandlers : undefined}
             />
           );
         })}
@@ -292,37 +262,43 @@ export function SwipeDeck({
         </button>
 
         {/* Pass */}
-        <button
-          type="button"
-          onClick={() => handleTrigger('left')}
-          aria-label="Pass on this name"
-          title="Pass (Left Arrow)"
-          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FDF3F2] active:scale-92 cursor-pointer dark:border-[#D96B5E]/35 dark:bg-[#241F1C] dark:text-[#EA7B6E] dark:shadow-black/30 dark:hover:border-[#EA7B6E]/55 dark:hover:bg-[#342220]"
-        >
-          <X className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2.5]" />
-        </button>
+        <div ref={setActionButtonRef('left')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('left')}
+            aria-label="Pass on this name"
+            title="Pass (Left Arrow)"
+            className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#EED9D6] bg-white text-[#C45549] shadow-md shadow-[#1F1C19]/6 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FDF3F2] active:scale-92 cursor-pointer dark:border-[#D96B5E]/35 dark:bg-[#241F1C] dark:text-[#EA7B6E] dark:shadow-black/30 dark:hover:border-[#EA7B6E]/55 dark:hover:bg-[#342220]"
+          >
+            <X className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2.5]" />
+          </button>
+        </div>
 
         {/* Super-Like / Top Pick */}
-        <button
-          type="button"
-          onClick={() => handleTrigger('up')}
-          aria-label="Mark as Top Pick"
-          title="Top Pick (Up Arrow)"
-          className="flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FEF9EE] active:scale-92 cursor-pointer dark:border-[#D4942A]/35 dark:bg-[#241F1C] dark:text-[#EBB34B] dark:shadow-black/25 dark:hover:border-[#EBB34B]/55 dark:hover:bg-[#332A1C]"
-        >
-          <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
-        </button>
+        <div ref={setActionButtonRef('up')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('up')}
+            aria-label="Mark as Top Pick"
+            title="Top Pick (Up Arrow)"
+            className="flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#F0E1C0] bg-white text-[#D4942A] shadow-sm transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FEF9EE] active:scale-92 cursor-pointer dark:border-[#D4942A]/35 dark:bg-[#241F1C] dark:text-[#EBB34B] dark:shadow-black/25 dark:hover:border-[#EBB34B]/55 dark:hover:bg-[#332A1C]"
+          >
+            <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
+          </button>
+        </div>
 
         {/* Shortlist / Like */}
-        <button
-          type="button"
-          onClick={() => handleTrigger('right')}
-          aria-label="Shortlist this name"
-          title="Shortlist (Right Arrow)"
-          className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/20 dark:hover:bg-[#E87263]"
-        >
-          <Heart className="h-6 w-6 sm:h-7 sm:w-7 fill-current" />
-        </button>
+        <div ref={setActionButtonRef('right')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('right')}
+            aria-label="Shortlist this name"
+            title="Shortlist (Right Arrow)"
+            className="flex h-12 w-12 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/20 dark:hover:bg-[#E87263]"
+          >
+            <Heart className="h-6 w-6 sm:h-7 sm:w-7 fill-current" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,66 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Globe2, Heart, Sparkles, Star, X } from 'lucide-react';
+import type { CardDomHandles } from '../hooks/useSwipeController';
 import { REGIONS, type BabyName } from '../types';
 import { PronounceButton } from './PronounceButton';
 
-export type SwipeDirection = 'left' | 'right' | 'up';
+export type { SwipeDirection } from '../hooks/useSwipeController';
+
+export interface TopCardPointerHandlers {
+  onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerCancel: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onLostPointerCapture: (e: ReactPointerEvent<HTMLDivElement>) => void;
+}
 
 interface SwipeCardProps {
   item: BabyName;
   surname: string;
   isTop: boolean;
-  stackIndex: number; // 0 = top, 1 = second, 2 = third
-  dragProgressOfTop: number; // 0..1 from top card
-  isTopDragging: boolean;
-  programmaticExit: SwipeDirection | null;
-  /** Undo: when this card mounts on top, fly it back in from where a swipe this way sent it. */
-  enterFrom?: SwipeDirection | null;
-  /** Undo pressed while this card is still flying out: pull it straight back. */
-  rewind?: boolean;
-  onExitStart?: () => void;
-  onDragProgressChange?: (progress: number) => void;
-  onDraggingChange?: (dragging: boolean) => void;
-  onSwipeComplete?: (direction: SwipeDirection) => void;
+  stackIndex: number; // 0 = top, 1 = second, 2 = third, 3 = fading back layer
+  registerCard: (id: string, handles: CardDomHandles | null) => void;
+  pointerHandlers?: TopCardPointerHandlers;
 }
-
-interface ExitMotion {
-  direction: SwipeDirection;
-  durationMs: number;
-  programmatic: boolean;
-}
-
-interface ReturnMotion {
-  direction: SwipeDirection;
-  phase: 'start' | 'settling';
-}
-
-// Where a button/keyboard swipe sends the card (see triggerExit); undo flies it back in from here
-const OFFSCREEN_OFFSET: Record<SwipeDirection, { x: number; y: number }> = {
-  right: { x: 460, y: 34 },
-  left: { x: -460, y: 34 },
-  up: { x: 0, y: -480 },
-};
-const RETURN_MS = 500;
-const RETURN_STAMP_TRANSITION = `opacity ${Math.round(RETURN_MS * 0.5)}ms ease ${Math.round(RETURN_MS * 0.3)}ms`;
-
-const TINT_CLASS: Record<SwipeDirection, string> = {
-  right: 'bg-[#2E7D5B]/8 dark:bg-[#4DB887]/14',
-  left: 'bg-[#B44B41]/8 dark:bg-[#EB7C70]/14',
-  up: 'bg-[#D4942A]/10 dark:bg-[#EBB34B]/16',
-};
-
-// Resting pose of each stack layer; the 4th is hidden behind the 3rd so cards fade in/out
-// smoothly as the stack advances on a swipe or shuffles back on undo
-const STACK_LAYERS = [
-  { scale: 1, y: 0, opacity: 1 },
-  { scale: 0.945, y: 11, opacity: 0.92 },
-  { scale: 0.89, y: 22, opacity: 0.65 },
-  { scale: 0.89, y: 22, opacity: 0 },
-];
 
 const REGION_META_MAP = new Map(REGIONS.map((r) => [r.id, r]));
 
-const GENDER_BADGE: Record<BabyName['gender'], { label: string; bg: string; text: string; dot: string }> = {
+const GENDER_BADGE: Record<
+  BabyName['gender'],
+  { label: string; bg: string; text: string; dot: string }
+> = {
   girl: {
     label: 'Girl',
     bg: 'bg-[#FDF0F0] dark:bg-[#C95D63]/18',
@@ -81,310 +50,43 @@ const GENDER_BADGE: Record<BabyName['gender'], { label: string; bg: string; text
   },
 };
 
-export function SwipeCard({
+export const SwipeCard = memo(function SwipeCard({
   item,
   surname,
   isTop,
   stackIndex,
-  dragProgressOfTop,
-  isTopDragging,
-  programmaticExit,
-  enterFrom,
-  rewind,
-  onExitStart,
-  onDragProgressChange,
-  onDraggingChange,
-  onSwipeComplete,
+  registerCard,
+  pointerHandlers,
 }: SwipeCardProps) {
-  const [offset, setOffset] = useState(() =>
-    isTop && enterFrom ? OFFSCREEN_OFFSET[enterFrom] : { x: 0, y: 0 },
-  );
-  const [isDragging, setIsDragging] = useState(false);
-  const [exitMotion, setExitMotion] = useState<ExitMotion | null>(null);
-  const [exitFading, setExitFading] = useState(false);
-  const [returnMotion, setReturnMotion] = useState<ReturnMotion | null>(() =>
-    isTop && enterFrom ? { direction: enterFrom, phase: 'start' } : null,
-  );
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rightTintRef = useRef<HTMLDivElement>(null);
+  const leftTintRef = useRef<HTMLDivElement>(null);
+  const upTintRef = useRef<HTMLDivElement>(null);
+  const rightStampRef = useRef<HTMLDivElement>(null);
+  const leftStampRef = useRef<HTMLDivElement>(null);
+  const upStampRef = useRef<HTMLDivElement>(null);
 
-  const dragStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
-  const samplesRef = useRef<Array<{ x: number; y: number; t: number }>>([]);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const hasCompletedRef = useRef(false);
-  const rafIdsRef = useRef<number[]>([]);
-  const timerRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    registerCard(item.id, {
+      root,
+      rightTint: rightTintRef.current,
+      leftTint: leftTintRef.current,
+      upTint: upTintRef.current,
+      rightStamp: rightStampRef.current,
+      leftStamp: leftStampRef.current,
+      upStamp: upStampRef.current,
+    });
+
+    return () => {
+      registerCard(item.id, null);
+    };
+  }, [item.id, isTop, registerCard]);
 
   const regionMeta = REGION_META_MAP.get(item.region);
   const genderStyle = GENDER_BADGE[item.gender];
-  const exiting = exitMotion?.direction ?? null;
-
-  // Clean up any pending animation frames or timers on unmount
-  useEffect(() => {
-    return () => {
-      for (const id of rafIdsRef.current) {
-        window.cancelAnimationFrame(id);
-      }
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const scheduleAfterPaint = (fn: () => void) => {
-    const id1 = window.requestAnimationFrame(() => {
-      const id2 = window.requestAnimationFrame(fn);
-      rafIdsRef.current.push(id2);
-    });
-    rafIdsRef.current.push(id1);
-  };
-
-  const triggerExit = (
-    direction: SwipeDirection,
-    opts?: { programmatic?: boolean; currentX?: number; currentY?: number; vx?: number; vy?: number },
-  ) => {
-    if (hasCompletedRef.current) return;
-    hasCompletedRef.current = true;
-
-    const programmatic = Boolean(opts?.programmatic);
-    const curX = opts?.currentX ?? 0;
-    const curY = opts?.currentY ?? 0;
-    const vx = opts?.vx ?? 0;
-    const vy = opts?.vy ?? 0;
-
-    // Natural glide duration: slightly faster for brisk flicks, unhurried for gentle drags & keyboard
-    const releaseSpeed = Math.hypot(vx, vy);
-    const durationMs = programmatic
-      ? 470
-      : Math.round(Math.max(360, Math.min(470, 460 - releaseSpeed * 85)));
-
-    let targetX = curX;
-    let targetY = curY;
-
-    if (direction === 'right') {
-      targetX = Math.max(460, curX + 340);
-      targetY = programmatic
-        ? 34
-        : curY + Math.max(-120, Math.min(160, vy * 180 + 26));
-    } else if (direction === 'left') {
-      targetX = Math.min(-460, curX - 340);
-      targetY = programmatic
-        ? 34
-        : curY + Math.max(-120, Math.min(160, vy * 180 + 26));
-    } else {
-      targetX = programmatic
-        ? 0
-        : curX + Math.max(-120, Math.min(120, vx * 160));
-      targetY = Math.min(-480, curY - 360);
-    }
-
-    setIsDragging(false);
-    onDraggingChange?.(false);
-    setReturnMotion(null);
-    setExitMotion({ direction, durationMs, programmatic });
-    onExitStart?.();
-
-    // Wait for browser to commit the non-'none' CSS transition before applying target transform
-    scheduleAfterPaint(() => {
-      setOffset({ x: targetX, y: targetY });
-      setExitFading(true);
-      onDragProgressChange?.(1);
-    });
-
-    timerRef.current = window.setTimeout(() => {
-      onSwipeComplete?.(direction);
-    }, durationMs + 20);
-  };
-
-  // Trigger exit when parent clicks Pass / Like / Super-Like or presses keyboard arrow
-  useEffect(() => {
-    if (!isTop || !programmaticExit || exitMotion) return;
-    triggerExit(programmaticExit, { programmatic: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [programmaticExit, isTop]);
-
-  // Undo: once the off-screen start pose has painted, glide back to centre
-  useEffect(() => {
-    if (returnMotion?.phase !== 'start') return;
-    let innerId = 0;
-    const outerId = window.requestAnimationFrame(() => {
-      innerId = window.requestAnimationFrame(() => {
-        setOffset({ x: 0, y: 0 });
-        setReturnMotion((m) => (m ? { ...m, phase: 'settling' } : m));
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(outerId);
-      window.cancelAnimationFrame(innerId);
-    };
-  }, [returnMotion?.phase]);
-
-  useEffect(() => {
-    if (returnMotion?.phase !== 'settling') return;
-    const id = window.setTimeout(() => setReturnMotion(null), RETURN_MS + 40);
-    return () => window.clearTimeout(id);
-  }, [returnMotion]);
-
-  // Undo pressed mid-exit: the swipe isn't recorded yet, so cancel it and reverse the flight
-  useEffect(() => {
-    if (!rewind || !exitMotion) return;
-    for (const id of rafIdsRef.current) {
-      window.cancelAnimationFrame(id);
-    }
-    rafIdsRef.current = [];
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    hasCompletedRef.current = false;
-    setExitMotion(null);
-    setExitFading(false);
-    setOffset({ x: 0, y: 0 });
-    setReturnMotion({ direction: exitMotion.direction, phase: 'settling' });
-    onDragProgressChange?.(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rewind]);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isTop || exitMotion) return;
-    if ((e.target as HTMLElement).closest('button')) return;
-    setReturnMotion(null);
-
-    const now = performance.now();
-    dragStartRef.current = { x: e.clientX, y: e.clientY, time: now };
-    samplesRef.current = [{ x: e.clientX, y: e.clientY, t: now }];
-    setIsDragging(true);
-    onDraggingChange?.(true);
-    cardRef.current?.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current || !isTop || exitMotion) return;
-    const now = performance.now();
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    setOffset({ x: dx, y: dy });
-
-    // Keep recent ~90ms of pointer samples for accurate release velocity
-    const samples = samplesRef.current;
-    samples.push({ x: e.clientX, y: e.clientY, t: now });
-    while (samples.length > 2 && now - samples[0].t > 90) {
-      samples.shift();
-    }
-
-    const progress = Math.min(1, Math.max(Math.abs(dx) / 140, Math.max(0, -dy) / 130));
-    onDragProgressChange?.(progress);
-  };
-
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
-    if (cardRef.current?.hasPointerCapture(e.pointerId)) {
-      cardRef.current.releasePointerCapture(e.pointerId);
-    }
-
-    const now = performance.now();
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-
-    // Measure recent release velocity rather than whole-gesture average
-    const samples = samplesRef.current;
-    const oldest = samples[0] ?? {
-      x: dragStartRef.current.x,
-      y: dragStartRef.current.y,
-      t: dragStartRef.current.time,
-    };
-    const recentDt = Math.max(16, now - oldest.t);
-    const vx = (e.clientX - oldest.x) / recentDt; // px/ms
-    const vy = (e.clientY - oldest.y) / recentDt;
-
-    dragStartRef.current = null;
-    samplesRef.current = [];
-
-    // Determine whether swipe crossed distance or velocity threshold
-    if (dx > 105 || (dx > 52 && vx > 0.48)) {
-      triggerExit('right', { currentX: dx, currentY: dy, vx, vy });
-    } else if (dx < -105 || (dx < -52 && vx < -0.48)) {
-      triggerExit('left', { currentX: dx, currentY: dy, vx, vy });
-    } else if ((dy < -105 || (dy < -65 && vy < -0.52)) && Math.abs(dx) < 95) {
-      triggerExit('up', { currentX: dx, currentY: dy, vx, vy });
-    } else {
-      // Smooth spring settle back to center
-      setIsDragging(false);
-      onDraggingChange?.(false);
-      scheduleAfterPaint(() => {
-        setOffset({ x: 0, y: 0 });
-        onDragProgressChange?.(0);
-      });
-    }
-  };
-
-  // Compute card transform & opacity
-  let transform = '';
-  let opacity = 1;
-  let transition = isDragging
-    ? 'none'
-    : 'transform 0.42s cubic-bezier(0.18, 1.14, 0.32, 1), opacity 0.3s ease';
-
-  if (isTop) {
-    const motionDirection = exiting ?? returnMotion?.direction;
-    const rawRotation = motionDirection === 'up' ? offset.x * 0.015 : offset.x * 0.04;
-    const rotation = Math.max(-18, Math.min(18, rawRotation));
-    transform = `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${rotation}deg)`;
-    if (exitMotion) {
-      opacity = exitFading ? 0 : 1;
-      const { durationMs, programmatic } = exitMotion;
-      const curve = programmatic
-        ? 'cubic-bezier(0.32, 0.08, 0.24, 1)'
-        : 'cubic-bezier(0.22, 0.61, 0.36, 1)';
-      const fadeDelay = Math.round(durationMs * 0.38);
-      const fadeDuration = Math.round(durationMs * 0.58);
-      transition = `transform ${durationMs}ms ${curve}, opacity ${fadeDuration}ms ease ${fadeDelay}ms`;
-    } else if (returnMotion) {
-      // Mirror of the exit: fade in early while flying back, decelerating into place
-      if (returnMotion.phase === 'start') {
-        opacity = 0;
-        transition = 'none';
-      } else {
-        transition = `transform ${RETURN_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(RETURN_MS * 0.45)}ms ease-out`;
-      }
-    }
-  } else {
-    const p = dragProgressOfTop;
-    const from = STACK_LAYERS[Math.min(stackIndex, STACK_LAYERS.length - 1)];
-    const to = STACK_LAYERS[Math.min(stackIndex, STACK_LAYERS.length - 1) - 1];
-    const scale = from.scale + (to.scale - from.scale) * p;
-    const ty = from.y + (to.y - from.y) * p;
-
-    transform = `translate3d(0, ${ty}px, 0) scale(${scale})`;
-    opacity = from.opacity + (to.opacity - from.opacity) * p;
-    transition = isTopDragging
-      ? 'none'
-      : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease';
-  }
-
-  // Stamp intensities (0..1). While an undone card flies back, its stamp starts on and lifts as it lands.
-  const returnStamp = returnMotion?.phase === 'start' ? 1 : 0;
-  const stampFor = (direction: SwipeDirection, dragValue: number) =>
-    exiting === direction ? 1 : returnMotion?.direction === direction ? returnStamp : dragValue;
-  const rightStamp = stampFor('right', Math.min(1, Math.max(0, (offset.x - 24) / 88)));
-  const leftStamp = stampFor('left', Math.min(1, Math.max(0, (-offset.x - 24) / 88)));
-  const upStamp = stampFor(
-    'up',
-    Math.abs(offset.x) < 90 ? Math.min(1, Math.max(0, (-offset.y - 30) / 80)) : 0,
-  );
-  const showStamp = (direction: SwipeDirection, value: number) =>
-    isTop && (value > 0.04 || returnMotion?.direction === direction);
-  const stampTransition = returnMotion ? RETURN_STAMP_TRANSITION : undefined;
-
-  const tintDirection: SwipeDirection | null = returnMotion
-    ? returnMotion.direction
-    : rightStamp > 0
-      ? 'right'
-      : leftStamp > 0
-        ? 'left'
-        : upStamp > 0
-          ? 'up'
-          : null;
-  const tintOpacity =
-    tintDirection === 'right' ? rightStamp : tintDirection === 'left' ? leftStamp : upStamp;
 
   // Dynamic font size so short and long names stay balanced on compact & desktop screens
   const nameLen = item.name.length;
@@ -399,70 +101,94 @@ export function SwipeCard({
 
   return (
     <div
-      ref={cardRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
+      ref={rootRef}
+      onPointerDown={isTop ? pointerHandlers?.onPointerDown : undefined}
+      onPointerMove={isTop ? pointerHandlers?.onPointerMove : undefined}
+      onPointerUp={isTop ? pointerHandlers?.onPointerUp : undefined}
+      onPointerCancel={isTop ? pointerHandlers?.onPointerCancel : undefined}
+      onLostPointerCapture={isTop ? pointerHandlers?.onLostPointerCapture : undefined}
       style={{
-        transform,
-        opacity,
-        transition,
         zIndex: 30 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
       aria-hidden={stackIndex >= 3 || undefined}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none dark:border-[#362F2A] dark:bg-[#211D1A] ${
+      className={`swipe-card-layer absolute inset-0 flex flex-col justify-between rounded-[24px] sm:rounded-[30px] border border-[#E9E0D2] bg-white select-none dark:border-[#362F2A] dark:bg-[#211D1A] ${
         isTop
-          ? 'card-shadow will-change-transform cursor-grab active:cursor-grabbing'
+          ? 'card-shadow cursor-grab active:cursor-grabbing'
           : 'card-shadow-back pointer-events-none'
       }`}
     >
-      {/* Swipe visual tint overlay */}
-      {isTop && tintDirection && (
-        <div
-          className={`pointer-events-none absolute inset-0 z-10 ${TINT_CLASS[tintDirection]}`}
-          style={{ opacity: tintOpacity, transition: stampTransition }}
-        />
-      )}
+      {/*
+        Pre-mounted, compositor-promoted tint & stamp overlays on the top card.
+        Keeping them mounted on isolated GPU layers avoids mid-drag DOM mounts
+        and prevents opacity changes from repainting the card body and shadow.
+      */}
+      {isTop && (
+        <>
+          <div
+            ref={rightTintRef}
+            aria-hidden="true"
+            className="swipe-overlay-layer pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[#2E7D5B]/8 dark:bg-[#4DB887]/14"
+          />
+          <div
+            ref={leftTintRef}
+            aria-hidden="true"
+            className="swipe-overlay-layer pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[#B44B41]/8 dark:bg-[#EB7C70]/14"
+          />
+          <div
+            ref={upTintRef}
+            aria-hidden="true"
+            className="swipe-overlay-layer pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[#D4942A]/10 dark:bg-[#EBB34B]/16"
+          />
 
-      {/* SHORTLIST Stamp */}
-      {showStamp('right', rightStamp) && (
-        <div
-          style={{ opacity: rightStamp, transition: stampTransition }}
-          className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12 rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#4DB887] dark:bg-[#1D1917]/92"
-        >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase dark:text-[#57C995]">
-            <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
-            Shortlist
-          </span>
-        </div>
-      )}
+          {/* SHORTLIST Stamp */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-6 left-4 sm:top-9 sm:left-6 z-20 -rotate-12"
+          >
+            <div
+              ref={rightStampRef}
+              className="swipe-overlay-layer rounded-xl border-[3px] border-[#2E7D5B] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#4DB887] dark:bg-[#1D1917]/92"
+            >
+              <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#2E7D5B] uppercase dark:text-[#57C995]">
+                <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+                Shortlist
+              </span>
+            </div>
+          </div>
 
-      {/* PASS Stamp */}
-      {showStamp('left', leftStamp) && (
-        <div
-          style={{ opacity: leftStamp, transition: stampTransition }}
-          className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12 rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#EB7C70] dark:bg-[#1D1917]/92"
-        >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase dark:text-[#F0877B]">
-            <X className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.8]" />
-            Pass
-          </span>
-        </div>
-      )}
+          {/* PASS Stamp */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-6 right-4 sm:top-9 sm:right-6 z-20 rotate-12"
+          >
+            <div
+              ref={leftStampRef}
+              className="swipe-overlay-layer rounded-xl border-[3px] border-[#C45549] bg-white/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-sm dark:border-[#EB7C70] dark:bg-[#1D1917]/92"
+            >
+              <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#C45549] uppercase dark:text-[#F0877B]">
+                <X className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.8]" />
+                Pass
+              </span>
+            </div>
+          </div>
 
-      {/* TOP PICK Stamp */}
-      {showStamp('up', upStamp) && (
-        <div
-          style={{ opacity: upStamp, transition: stampTransition }}
-          className="pointer-events-none absolute bottom-14 sm:bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm dark:border-[#EBB34B] dark:bg-[#1D1917]/94"
-        >
-          <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap dark:text-[#F2BE5C]">
-            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
-            Top Pick
-          </span>
-        </div>
+          {/* TOP PICK Stamp */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-14 sm:bottom-20 z-20 flex justify-center"
+          >
+            <div
+              ref={upStampRef}
+              className="swipe-overlay-layer rounded-xl border-[3px] border-[#D4942A] bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 shadow-sm dark:border-[#EBB34B] dark:bg-[#1D1917]/94"
+            >
+              <span className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wider text-[#B67A17] uppercase whitespace-nowrap dark:text-[#F2BE5C]">
+                <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+                Top Pick
+              </span>
+            </div>
+          </div>
+        </>
       )}
 
       {/* Card Body */}
@@ -545,4 +271,4 @@ export function SwipeCard({
       </div>
     </div>
   );
-}
+});
