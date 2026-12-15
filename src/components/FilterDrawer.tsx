@@ -1,16 +1,9 @@
 import { useEffect } from 'react';
-import { Globe2, Sparkles, X } from 'lucide-react';
+import { Globe2, X } from 'lucide-react';
 import { REGION_COUNTS } from '../data/names';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
-import {
-  ALL_VIBES,
-  REGIONS,
-  type CulturalRegion,
-  type FilterState,
-  type GenderFilter,
-  type NameVibe,
-} from '../types';
+import { REGIONS, type CulturalRegion, type FilterState, type GenderFilter } from '../types';
 
 interface FilterDrawerProps {
   isOpen: boolean;
@@ -39,13 +32,6 @@ const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   unisex: 'bg-[#4A7C59]',
 };
 
-const LENGTH_OPTIONS = [
-  { id: 'all', label: 'Any' },
-  { id: 'short', label: 'Short (≤4)' },
-  { id: 'medium', label: 'Mid (5–7)' },
-  { id: 'long', label: 'Long (8+)' },
-] as const;
-
 export function FilterDrawer({
   isOpen,
   filters,
@@ -58,7 +44,6 @@ export function FilterDrawer({
 }: FilterDrawerProps) {
   const { mounted, visible } = useAnimatedPresence(isOpen, 280);
   const genderSlider = useSlidingIndicator<HTMLDivElement>(filters.gender, [mounted]);
-  const lengthSlider = useSlidingIndicator<HTMLDivElement>(filters.length, [mounted]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -77,13 +62,6 @@ export function FilterDrawer({
       regions: exists
         ? filters.regions.filter((r) => r !== region)
         : [...filters.regions, region],
-    });
-  };
-
-  const toggleVibe = (vibe: NameVibe) => {
-    const exists = filters.vibes.includes(vibe);
-    onUpdateFilters({
-      vibes: exists ? filters.vibes.filter((v) => v !== vibe) : [...filters.vibes, vibe],
     });
   };
 
@@ -222,24 +200,7 @@ export function FilterDrawer({
                         : 'border-[#E6DDD0] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
                     }`}
                   >
-                    <div className="min-w-0 pr-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-200 ${active ? 'scale-110' : 'dark:brightness-125'}`}
-                          style={{ backgroundColor: region.accent }}
-                        />
-                        <span className="text-xs font-semibold">{region.label}</span>
-                      </div>
-                      <p
-                        className={`mt-0.5 truncate pl-4.5 text-[11px] transition-colors duration-200 ${
-                          active
-                            ? 'text-[#CFC6BC] dark:text-[#574E46]'
-                            : 'text-[#8C8177] dark:text-[#9D9185]'
-                        }`}
-                      >
-                        {region.examples}
-                      </p>
-                    </div>
+                    <span className="min-w-0 truncate pr-2 text-xs font-semibold">{region.label}</span>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors duration-200 ${
                         active
@@ -249,83 +210,6 @@ export function FilterDrawer({
                     >
                       {count}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Meaning & Vibe Themes */}
-          <section>
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Meaning & Vibe
-              </h3>
-              {filters.vibes.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onUpdateFilters({ vibes: [] })}
-                  className="animate-pop-in text-xs font-semibold text-[#D95D4E] hover:underline dark:text-[#F07C6E] cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {ALL_VIBES.map((vibe) => {
-                const active = filters.vibes.includes(vibe);
-                return (
-                  <button
-                    key={vibe}
-                    type="button"
-                    onClick={() => toggleVibe(vibe)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
-                      active
-                        ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs shadow-[#E06354]/20'
-                        : 'border-[#E4DACE] bg-white text-[#524941] hover:border-[#C9BBA8] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
-                    }`}
-                  >
-                    {vibe}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Name Length */}
-          <section>
-            <h3 className="mb-2 text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-              Name Length
-            </h3>
-            <div
-              ref={lengthSlider.containerRef}
-              role="group"
-              aria-label="Filter by name length"
-              className="relative grid grid-cols-4 overflow-hidden rounded-xl border border-[#E3D9CB] bg-white p-1 dark:border-[#362F2A] dark:bg-[#241F1C]"
-            >
-              <span
-                aria-hidden="true"
-                style={lengthSlider.indicatorStyle}
-                className={`pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-[#1F1C19] shadow-xs dark:bg-[#F2EAE0] ${
-                  lengthSlider.animated ? 'sliding-pill' : ''
-                }`}
-              />
-              {LENGTH_OPTIONS.map((opt) => {
-                const active = filters.length === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    ref={lengthSlider.setItemRef(opt.id)}
-                    type="button"
-                    onClick={() => onUpdateFilters({ length: opt.id })}
-                    className={`relative z-10 whitespace-nowrap rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors duration-300 active:scale-[0.96] sm:px-1.5 cursor-pointer ${
-                      active
-                        ? 'text-white dark:text-[#1A1614]'
-                        : 'text-[#4E463F] hover:text-[#1F1C19] dark:text-[#DDD4CA] dark:hover:text-[#F4EFE9]'
-                    }`}
-                  >
-                    {opt.label}
                   </button>
                 );
               })}

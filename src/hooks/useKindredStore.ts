@@ -56,10 +56,6 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
     return false;
   }
 
-  if (filters.vibes.length > 0 && !filters.vibes.some((v) => name.vibes.includes(v))) {
-    return false;
-  }
-
   if (filters.letter) {
     const first = name.name
       .normalize('NFD')
@@ -67,13 +63,6 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
       .charAt(0)
       .toUpperCase();
     if (first !== filters.letter.toUpperCase()) return false;
-  }
-
-  if (filters.length !== 'all') {
-    const len = name.name.replace(/[\s'-]/g, '').length;
-    if (filters.length === 'short' && len > 4) return false;
-    if (filters.length === 'medium' && (len < 5 || len > 7)) return false;
-    if (filters.length === 'long' && len < 8) return false;
   }
 
   return true;
@@ -612,9 +601,7 @@ export function useKindredStore(syncUserId: string | null = null) {
   const activeExtraFilterCount = useMemo(() => {
     let count = 0;
     if (state.filters.regions.length > 0) count++;
-    if (state.filters.vibes.length > 0) count++;
     if (state.filters.letter) count++;
-    if (state.filters.length !== 'all') count++;
     return count;
   }, [state.filters]);
 

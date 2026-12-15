@@ -1,29 +1,23 @@
 import { NAMES_BY_ID } from '../data/names';
 import {
-  ALL_VIBES,
   REGIONS,
   type CulturalRegion,
   type FilterState,
   type GenderFilter,
-  type NameVibe,
   type PersistedState,
   type ShortlistEntry,
   type SwipeAction,
 } from '../types';
 
 const VALID_GENDERS = new Set<GenderFilter>(['all', 'girl', 'boy', 'unisex']);
-const VALID_LENGTHS = new Set<FilterState['length']>(['all', 'short', 'medium', 'long']);
 const VALID_REGIONS = new Set<CulturalRegion>(REGIONS.map((r) => r.id));
-const VALID_VIBES = new Set<NameVibe>(ALL_VIBES);
 const VALID_DECISIONS = new Set<SwipeAction['decision']>(['like', 'pass', 'super']);
 const MAX_SURNAME_LENGTH = 32;
 
 export const DEFAULT_FILTERS: FilterState = {
   gender: 'all',
   regions: [],
-  vibes: [],
   letter: '',
-  length: 'all',
 };
 
 export const DEFAULT_STATE: PersistedState = {
@@ -41,7 +35,6 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
   const parsed = raw as Partial<PersistedState>;
 
   const rawGender = parsed.filters?.gender;
-  const rawLength = parsed.filters?.length;
   const rawLetter =
     typeof parsed.filters?.letter === 'string' ? parsed.filters.letter.trim().toUpperCase() : '';
 
@@ -54,13 +47,7 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
           ),
         )
       : [],
-    vibes: Array.isArray(parsed.filters?.vibes)
-      ? Array.from(
-          new Set(parsed.filters.vibes.filter((v): v is NameVibe => VALID_VIBES.has(v))),
-        )
-      : [],
     letter: /^[A-Z]$/.test(rawLetter) ? rawLetter : '',
-    length: rawLength && VALID_LENGTHS.has(rawLength) ? rawLength : 'all',
   };
 
   const validShortlist: Record<string, ShortlistEntry> = Object.create(null);
@@ -151,9 +138,7 @@ export function hasNonDefaultFilters(filters: FilterState): boolean {
   return (
     filters.gender !== 'all' ||
     filters.regions.length > 0 ||
-    filters.vibes.length > 0 ||
-    filters.letter !== '' ||
-    filters.length !== 'all'
+    filters.letter !== ''
   );
 }
 

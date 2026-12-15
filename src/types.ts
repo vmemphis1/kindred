@@ -67,9 +67,7 @@ export interface SwipeAction {
 export interface FilterState {
   gender: GenderFilter;
   regions: CulturalRegion[]; // empty means all regions
-  vibes: NameVibe[]; // empty means all vibes
   letter: string; // '' means all letters
-  length: 'all' | 'short' | 'medium' | 'long'; // short <=4, medium 5-7, long >=8
 }
 
 export interface PersistedState {
