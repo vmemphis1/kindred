@@ -12,17 +12,30 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { NAMES_BY_ID } from '../data/names';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import type { BabyName, ShortlistEntry } from '../types';
 import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
 import { PronounceButton } from './PronounceButton';
 
+export interface ShortlistRow {
+  entry: ShortlistEntry;
+  item: BabyName;
+}
+
+export type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex';
+
 interface ShortlistViewProps {
   shortlist: Record<string, ShortlistEntry>;
+  allItems: ShortlistRow[];
+  drawerFilteredItems: ShortlistRow[];
+  filteredItems: ShortlistRow[];
+  tab: ShortlistTab;
+  hasExtraFilters: boolean;
   surname: string;
   partnerList?: { label: string; ids: string[]; importedAt: number };
   mutualMatchIds: string[];
+  onTabChange: (tab: ShortlistTab) => void;
+  onResetFilters: () => void;
   onToggleSuperLike: (id: string) => void;
   onRemove: (id: string) => void;
   onImportPartner: (codeOrUrl: string) => number;
@@ -31,12 +44,10 @@ interface ShortlistViewProps {
   onNotify: (msg: string) => void;
 }
 
-type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex';
-
 const GENDER_STYLE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
 };
 
 const SHORTLIST_TAB_TONE: Record<ShortlistTab, string> = {
@@ -50,9 +61,16 @@ const SHORTLIST_TAB_TONE: Record<ShortlistTab, string> = {
 
 export function ShortlistView({
   shortlist,
+  allItems,
+  drawerFilteredItems,
+  filteredItems,
+  tab,
+  hasExtraFilters,
   surname,
   partnerList,
   mutualMatchIds,
+  onTabChange,
+  onResetFilters,
   onToggleSuperLike,
   onRemove,
   onImportPartner,
@@ -60,7 +78,6 @@ export function ShortlistView({
   onGoToDiscover,
   onNotify,
 }: ShortlistViewProps) {
-  const [tab, setTab] = useState<ShortlistTab>('all');
   const [showPartnerPanel, setShowPartnerPanel] = useState(false);
   const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -69,24 +86,20 @@ export function ShortlistView({
   const cleanSurname = surname.trim();
   const partnerIdSet = useMemo(() => new Set(partnerList?.ids ?? []), [partnerList]);
 
-  const allItems = useMemo(() => {
-    const rows: Array<{ entry: ShortlistEntry; item: BabyName }> = [];
-    for (const entry of Object.values(shortlist)) {
-      const item = NAMES_BY_ID.get(entry.id);
-      if (item) rows.push({ entry, item });
-    }
-    return rows;
-  }, [shortlist]);
-
   const topPicksCount = useMemo(
-    () => allItems.filter((r) => r.entry.superLiked).length,
-    [allItems],
+    () => drawerFilteredItems.filter((r) => r.entry.superLiked).length,
+    [drawerFilteredItems],
+  );
+
+  const filteredMatchesCount = useMemo(
+    () => drawerFilteredItems.filter((r) => partnerIdSet.has(r.item.id)).length,
+    [drawerFilteredItems, partnerIdSet],
   );
 
   const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [
-    allItems.length,
+    drawerFilteredItems.length,
     topPicksCount,
-    mutualMatchIds.length,
+    filteredMatchesCount,
     Boolean(partnerList),
   ]);
 
@@ -95,19 +108,6 @@ export function ShortlistView({
     setPoppedStarId(null);
     window.requestAnimationFrame(() => setPoppedStarId(id));
   };
-
-  const filteredItems = useMemo(() => {
-    const list = allItems.filter(({ entry, item }) => {
-      if (tab === 'top' && !entry.superLiked) return false;
-      if (tab === 'matches' && !partnerIdSet.has(item.id)) return false;
-      if (tab === 'girl' && item.gender !== 'girl') return false;
-      if (tab === 'boy' && item.gender !== 'boy') return false;
-      if (tab === 'unisex' && item.gender !== 'unisex') return false;
-      return true;
-    });
-
-    return list.sort((a, b) => b.entry.addedAt - a.entry.addedAt);
-  }, [allItems, tab, partnerIdSet]);
 
   const copyWithFeedback = async (key: string, text: string, message: string) => {
     try {
@@ -138,7 +138,7 @@ export function ShortlistView({
     if (count > 0) {
       setPartnerInput('');
       setShowPartnerPanel(false);
-      setTab('matches');
+      onTabChange('matches');
       onNotify(`Loaded ${count} names from your partner!`);
     } else {
       onNotify('That does not look like a valid Kindred share link or code');
@@ -158,7 +158,7 @@ export function ShortlistView({
           <button
             type="button"
             onClick={onGoToDiscover}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all duration-200 hover:bg-[#332E29] active:scale-[0.97] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all duration-200 hover:bg-[#332E29] active:scale-[0.97] dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
           >
             <Compass className="h-4 w-4" />
             Start Discovering
@@ -166,7 +166,7 @@ export function ShortlistView({
           <button
             type="button"
             onClick={() => setShowPartnerPanel((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.97] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.97] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
           >
             <Users className="h-4 w-4" />
             Load Partner Link
@@ -184,7 +184,7 @@ export function ShortlistView({
           <div className="overflow-hidden">
             <form
               onSubmit={handleImportPartnerSubmit}
-              className="rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A]"
+              className="rounded-2xl border border-[#E6DDD0] bg-white p-4 text-left shadow-sm dark:border-[#303030] dark:bg-[#1E1E1E]"
             >
               <label className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
                 Paste your partner’s Kindred share link
@@ -196,7 +196,7 @@ export function ShortlistView({
                   value={partnerInput}
                   onChange={(e) => setPartnerInput(e.target.value)}
                   placeholder="Paste link..."
-                  className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
+                  className="flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#353535] dark:bg-[#161616] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
                 />
                 <button
                   type="submit"
@@ -231,7 +231,7 @@ export function ShortlistView({
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
               showPartnerPanel || partnerList
                 ? 'border-[#2E7D5B] bg-[#EFF6F1] text-[#225C43] dark:border-[#4BA87F] dark:bg-[#2E7D5B]/20 dark:text-[#96DAB9]'
-                : 'border-[#E2D8C9] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
+                : 'border-[#E2D8C9] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929]'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -249,7 +249,7 @@ export function ShortlistView({
                     'Shortlist copied with meanings!',
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
               >
                 {copiedKey === 'text' ? (
                   <Check className="animate-badge-pop h-3.5 w-3.5 text-[#2E7D5B] dark:text-[#57C995]" />
@@ -262,7 +262,7 @@ export function ShortlistView({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D8C9] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C19] transition-all duration-200 hover:border-[#CBBDAE] active:scale-95 dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -303,7 +303,7 @@ export function ShortlistView({
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {/* Share your link */}
-              <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]">
+              <div className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#1E1E1E]">
                 <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">1. Share your shortlist</p>
                 <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
                   Send a private link encoding your shortlisted names.
@@ -333,7 +333,7 @@ export function ShortlistView({
               {/* Load partner link */}
               <form
                 onSubmit={handleImportPartnerSubmit}
-                className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#211D1A]"
+                className="rounded-xl border border-[#DCECE2] bg-white p-3.5 dark:border-[#2E7D5B]/28 dark:bg-[#1E1E1E]"
               >
                 <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">2. Compare with partner</p>
                 <p className="mt-0.5 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
@@ -346,12 +346,12 @@ export function ShortlistView({
                     value={partnerInput}
                     onChange={(e) => setPartnerInput(e.target.value)}
                     placeholder="Paste link or k1. code..."
-                    className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#2E7D5B] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#4DB887]"
+                    className="min-w-0 flex-1 rounded-xl border border-[#E2D8C9] bg-[#FAF7F2] px-2.5 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#2E7D5B] focus:outline-none dark:border-[#353535] dark:bg-[#161616] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#4DB887]"
                   />
                   <button
                     type="submit"
                     tabIndex={showPartnerPanel ? undefined : -1}
-                    className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#332E29] active:scale-95 dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+                    className="shrink-0 rounded-xl bg-[#1F1C19] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#332E29] active:scale-95 dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
                   >
                     Load
                   </button>
@@ -360,7 +360,7 @@ export function ShortlistView({
             </div>
 
             {partnerList && (
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46] dark:bg-[#211D1A]/85 dark:text-[#9CDAB9]">
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2 text-xs text-[#2D5E46] dark:bg-[#1E1E1E]/85 dark:text-[#9CDAB9]">
                 <span>
                   Partner shortlist active: <strong>{partnerList.ids.length}</strong> names (
                   <strong>{mutualMatchIds.length}</strong> mutual matches)
@@ -385,7 +385,7 @@ export function ShortlistView({
           ref={tabSlider.containerRef}
           role="tablist"
           aria-label="Filter shortlisted names"
-          className="relative inline-flex flex-wrap items-center gap-0.5 self-start overflow-hidden rounded-[22px] border border-[#E5DCD0] bg-white/90 p-1 shadow-2xs dark:border-[#362F2A] dark:bg-[#211D1A]"
+          className="relative inline-flex flex-wrap items-center gap-0.5 self-start overflow-hidden rounded-[22px] border border-[#E5DCD0] bg-white/90 p-1 shadow-2xs dark:border-[#303030] dark:bg-[#1E1E1E]"
         >
           <span
             aria-hidden="true"
@@ -396,10 +396,10 @@ export function ShortlistView({
           />
           {(
             [
-              { id: 'all', label: `All (${allItems.length})` },
+              { id: 'all', label: `All (${drawerFilteredItems.length})` },
               { id: 'top', label: `★ Top Picks (${topPicksCount})` },
               ...(partnerList
-                ? [{ id: 'matches' as const, label: `✨ Matches (${mutualMatchIds.length})` }]
+                ? [{ id: 'matches' as const, label: `✨ Matches (${filteredMatchesCount})` }]
                 : []),
               { id: 'girl', label: 'Girl' },
               { id: 'boy', label: 'Boy' },
@@ -408,7 +408,7 @@ export function ShortlistView({
           ).map((t) => {
             const active = tab === t.id;
             const activeTextClass =
-              t.id === 'matches' ? 'text-white' : 'text-white dark:text-[#1A1614]';
+              t.id === 'matches' ? 'text-white' : 'text-white dark:text-[#181818]';
             return (
               <button
                 key={t.id}
@@ -416,7 +416,7 @@ export function ShortlistView({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(t.id)}
+                onClick={() => onTabChange(t.id)}
                 className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.97] cursor-pointer ${
                   active
                     ? activeTextClass
@@ -432,13 +432,26 @@ export function ShortlistView({
 
       {/* Cards Grid */}
       {filteredItems.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-[#E9E0D2] bg-white/75 p-10 text-center dark:border-[#362F2A] dark:bg-[#211D1A]/85">
+        <div className="mt-10 rounded-3xl border border-[#E9E0D2] bg-white/75 p-10 text-center dark:border-[#303030] dark:bg-[#1E1E1E]/85">
           <p className="font-serif text-lg font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-            No shortlisted names match this view
+            {hasExtraFilters
+              ? 'No shortlisted names match your filters'
+              : 'No shortlisted names match this view'}
           </p>
           <p className="mt-1 text-xs text-[#7D7267] dark:text-[#A99E93]">
-            Try switching to another tab.
+            {hasExtraFilters
+              ? 'Try switching tabs or resetting your active filters.'
+              : 'Try switching to another tab.'}
           </p>
+          {hasExtraFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-4 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-95 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -448,12 +461,12 @@ export function ShortlistView({
             return (
               <article
                 key={item.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm dark:bg-[#211D1A] dark:hover:shadow-black/30 ${
+                className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm dark:bg-[#1E1E1E] dark:hover:shadow-black/30 ${
                   isMutual
                     ? 'border-[#A7D5BE] dark:border-[#3A8F6A]/65'
                     : entry.superLiked
                       ? 'border-[#EDD7A7] dark:border-[#C79033]/50'
-                      : 'border-[#EAE2D6] hover:border-[#D7C9B6] dark:border-[#362F2A] dark:hover:border-[#524840]'
+                      : 'border-[#EAE2D6] hover:border-[#D7C9B6] dark:border-[#303030] dark:hover:border-[#4A4A4A]'
                 }`}
               >
                 <div>
@@ -486,8 +499,8 @@ export function ShortlistView({
                         title={entry.superLiked ? 'Top Pick' : 'Mark as Top Pick'}
                         className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 active:scale-90 cursor-pointer ${
                           entry.superLiked
-                            ? 'border-[#D4942A] bg-[#D4942A] text-white shadow-xs dark:border-[#E0A640] dark:bg-[#E0A640] dark:text-[#1A1614]'
-                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#D4942A] hover:text-[#D4942A] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F0BC59] dark:hover:text-[#F0BC59]'
+                            ? 'border-[#D4942A] bg-[#D4942A] text-white shadow-xs dark:border-[#E0A640] dark:bg-[#E0A640] dark:text-[#181818]'
+                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#D4942A] hover:text-[#D4942A] dark:border-[#343434] dark:bg-[#262626] dark:text-[#8E8378] dark:hover:border-[#F0BC59] dark:hover:text-[#F0BC59]'
                         }`}
                       >
                         <Star
@@ -503,7 +516,7 @@ export function ShortlistView({
                         onClick={() => onRemove(item.id)}
                         aria-label={`Remove ${item.name} from shortlist`}
                         title="Remove from shortlist"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] transition-all duration-200 hover:border-[#E06354] hover:text-[#E06354] active:scale-90 dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E] cursor-pointer"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] transition-all duration-200 hover:border-[#E06354] hover:text-[#E06354] active:scale-90 dark:border-[#343434] dark:bg-[#262626] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E] cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -515,7 +528,7 @@ export function ShortlistView({
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2F2925]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2A2A2A]">
                   <span className="text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
                     {item.origin}
                   </span>

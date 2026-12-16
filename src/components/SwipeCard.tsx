@@ -84,7 +84,7 @@ export const SwipeCard = memo(function SwipeCard({
         zIndex: 20 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
-      className={`absolute inset-0 select-none bg-[#FAF7F2] dark:bg-[#161311] ${
+      className={`absolute inset-0 select-none bg-[#FAF7F2] dark:bg-[#141414] ${
         isTop
           ? 'swipe-card-layer border-x border-[#1F1C19]/[0.07] dark:border-white/[0.08] cursor-grab active:cursor-grabbing'
           : 'swipe-card-layer-back pointer-events-none'

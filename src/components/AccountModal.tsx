@@ -243,7 +243,7 @@ export function AccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-modal-title"
-        className={`relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl transition-all sm:p-7 dark:border-[#362F2A] dark:bg-[#1C1816] ${
+        className={`relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl transition-all sm:p-7 dark:border-[#303030] dark:bg-[#1A1A1A] ${
           visible
             ? 'translate-y-0 scale-100 opacity-100 duration-320 ease-[cubic-bezier(0.22,1.18,0.36,1)]'
             : 'translate-y-3 scale-95 opacity-0 duration-200 ease-in'
@@ -253,7 +253,7 @@ export function AccountModal({
           type="button"
           onClick={onClose}
           aria-label="Close account dialog"
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
@@ -272,7 +272,7 @@ export function AccountModal({
             </div>
 
             {!accountsEnabled ? (
-              <div className="mt-5 rounded-2xl border border-[#E6DDD0] bg-white p-4 text-center text-xs text-[#6E655D] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93]">
+              <div className="mt-5 rounded-2xl border border-[#E6DDD0] bg-white p-4 text-center text-xs text-[#6E655D] dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93]">
                 Cloud accounts require the Kindred Worker with Cloudflare D1 enabled. Your names are
                 still saved locally in this browser.
               </div>
@@ -283,7 +283,7 @@ export function AccountModal({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={onSignInWithGoogle}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] shadow-2xs transition-all hover:border-[#CBBDAE] hover:bg-[#FCFBF9] disabled:opacity-50 dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2D2723] cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] shadow-2xs transition-all hover:border-[#CBBDAE] hover:bg-[#FCFBF9] disabled:opacity-50 dark:border-[#303030] dark:bg-[#232323] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#2B2B2B] cursor-pointer"
                   >
                     <GoogleIcon />
                     Continue with Google
@@ -295,7 +295,7 @@ export function AccountModal({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={handlePasskeySignIn}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-4 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-4 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
                   >
                     {busyAction === 'passkey-login' ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -315,7 +315,7 @@ export function AccountModal({
                           setError(null);
                           setShowCreatePasskey(true);
                         }}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D8CCBC] bg-white/60 px-3 py-2.5 text-xs font-semibold text-[#5E544B] transition-colors hover:border-[#C2B29E] hover:text-[#1F1C19] dark:border-[#3A322C] dark:bg-[#241F1C]/60 dark:text-[#CFC5BA] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D8CCBC] bg-white/60 px-3 py-2.5 text-xs font-semibold text-[#5E544B] transition-colors hover:border-[#C2B29E] hover:text-[#1F1C19] dark:border-[#353535] dark:bg-[#222222]/60 dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Create an account
@@ -323,7 +323,7 @@ export function AccountModal({
                     ) : (
                       <form
                         onSubmit={handlePasskeyCreateAccount}
-                        className="animate-pop-in rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#362F2A] dark:bg-[#241F1C]"
+                        className="animate-pop-in rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#303030] dark:bg-[#222222]"
                       >
                         <label
                           htmlFor="passkey-display-name"
@@ -340,7 +340,7 @@ export function AccountModal({
                             onChange={(e) => setNewDisplayName(e.target.value)}
                             placeholder="Your name (optional)"
                             maxLength={40}
-                            className="min-w-0 flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#191513] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
+                            className="min-w-0 flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#353535] dark:bg-[#161616] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
                           />
                           <button
                             type="submit"
@@ -392,12 +392,12 @@ export function AccountModal({
                       value={nameDraft}
                       onChange={(e) => setNameDraft(e.target.value)}
                       maxLength={40}
-                      className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-white px-2.5 py-1 text-sm font-semibold text-[#1F1C19] focus:border-[#E06354] focus:outline-none dark:border-[#3A322C] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:focus:border-[#F07C6E]"
+                      className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-white px-2.5 py-1 text-sm font-semibold text-[#1F1C19] focus:border-[#E06354] focus:outline-none dark:border-[#353535] dark:bg-[#222222] dark:text-[#F4EFE9] dark:focus:border-[#F07C6E]"
                     />
                     <button
                       type="submit"
                       disabled={busyAction !== null}
-                      className="rounded-lg bg-[#1F1C19] px-2.5 py-1 text-xs font-semibold text-white dark:bg-[#F2EAE0] dark:text-[#1A1614] cursor-pointer"
+                      className="rounded-lg bg-[#1F1C19] px-2.5 py-1 text-xs font-semibold text-white dark:bg-[#F2EAE0] dark:text-[#181818] cursor-pointer"
                     >
                       Save
                     </button>
@@ -430,7 +430,7 @@ export function AccountModal({
             </div>
 
             {/* Cloud Sync Status */}
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-white px-4 py-3 dark:border-[#362F2A] dark:bg-[#241F1C]">
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-white px-4 py-3 dark:border-[#303030] dark:bg-[#222222]">
               <div className="flex items-center gap-2.5">
                 {syncStatus === 'syncing' ? (
                   <LoaderCircle className="h-4 w-4 animate-spin text-[#D4942A] dark:text-[#EBB34B]" />
@@ -458,7 +458,7 @@ export function AccountModal({
                 type="button"
                 disabled={syncStatus === 'syncing'}
                 onClick={() => void onSyncNow()}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E4DACE] bg-[#FAF7F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#4E463F] hover:border-[#CBBDAE] hover:text-[#1F1C19] disabled:opacity-45 dark:border-[#3A322C] dark:bg-[#1C1816] dark:text-[#CFC5BA] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E4DACE] bg-[#FAF7F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#4E463F] hover:border-[#CBBDAE] hover:text-[#1F1C19] disabled:opacity-45 dark:border-[#353535] dark:bg-[#1A1A1A] dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
               >
                 <RefreshCw className={`h-3 w-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
                 Sync
@@ -474,7 +474,7 @@ export function AccountModal({
 
               {/* Google row */}
               {(user.hasGoogle || googleEnabled) && (
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6DDD0] bg-white px-3.5 py-2.5 dark:border-[#362F2A] dark:bg-[#241F1C]">
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6DDD0] bg-white px-3.5 py-2.5 dark:border-[#303030] dark:bg-[#222222]">
                   <div className="flex items-center gap-2.5">
                     <GoogleIcon />
                     <div>
@@ -495,7 +495,7 @@ export function AccountModal({
                     <button
                       type="button"
                       onClick={onLinkGoogle}
-                      className="rounded-xl border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#3A322C] dark:bg-[#1C1816] dark:text-[#F4EFE9] dark:hover:border-[#524840] cursor-pointer"
+                      className="rounded-xl border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#353535] dark:bg-[#1A1A1A] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] cursor-pointer"
                     >
                       Connect
                     </button>
@@ -504,7 +504,7 @@ export function AccountModal({
               )}
 
               {/* Passkeys card */}
-              <div className="rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#362F2A] dark:bg-[#241F1C]">
+              <div className="rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#303030] dark:bg-[#222222]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <KeyRound className="h-4 w-4 text-[#E06354] dark:text-[#F07C6E]" />
@@ -517,7 +517,7 @@ export function AccountModal({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={handleAddPasskey}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#1F1C19] px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#1F1C19] px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
                     >
                       {busyAction === 'add-passkey' ? (
                         <LoaderCircle className="h-3 w-3 animate-spin" />
@@ -534,7 +534,7 @@ export function AccountModal({
                     Add a passkey for one-tap sign-in with Face ID, Touch ID, or iCloud Keychain.
                   </p>
                 ) : (
-                  <ul className="mt-2.5 divide-y divide-[#F3ECE2] dark:divide-[#2F2925]">
+                  <ul className="mt-2.5 divide-y divide-[#F3ECE2] dark:divide-[#2A2A2A]">
                     {user.passkeys.map((pk) => (
                       <li
                         key={pk.id}
@@ -546,7 +546,7 @@ export function AccountModal({
                               {pk.label}
                             </span>
                             {pk.backedUp && (
-                              <span className="rounded-full bg-[#F4EEE6] px-1.5 py-0.2 text-[9px] font-semibold text-[#6A6056] dark:bg-[#312A25] dark:text-[#CFC5BA]">
+                              <span className="rounded-full bg-[#F4EEE6] px-1.5 py-0.2 text-[9px] font-semibold text-[#6A6056] dark:bg-[#2E2E2E] dark:text-[#CFC5BA]">
                                 Synced
                               </span>
                             )}
@@ -586,12 +586,12 @@ export function AccountModal({
             )}
 
             {/* Footer actions */}
-            <div className="mt-5 space-y-2 border-t border-[#EAE2D6] pt-4 dark:border-[#2E2823]">
+            <div className="mt-5 space-y-2 border-t border-[#EAE2D6] pt-4 dark:border-[#292929]">
               <button
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => void handleSignOut()}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#1F1C19] transition-colors hover:bg-[#F5EFE6] disabled:opacity-50 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2D2723] cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#1F1C19] transition-colors hover:bg-[#F5EFE6] disabled:opacity-50 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#2B2B2B] cursor-pointer"
               >
                 {busyAction === 'signout' ? (
                   <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
@@ -618,7 +618,7 @@ export function AccountModal({
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="rounded-lg border border-[#DFD5C7] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E463F] dark:border-[#3A322C] dark:bg-[#241F1C] dark:text-[#DDD4CA] cursor-pointer"
+                      className="rounded-lg border border-[#DFD5C7] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E463F] dark:border-[#353535] dark:bg-[#222222] dark:text-[#DDD4CA] cursor-pointer"
                     >
                       Cancel
                     </button>

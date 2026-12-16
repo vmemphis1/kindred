@@ -34,11 +34,8 @@ export function OnboardingModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="animate-modal-in relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#362F2A] dark:bg-[#1C1816]"
+        className="animate-modal-in relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#303030] dark:bg-[#1A1A1A]"
       >
-        {/* Top warm glow */}
-        <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-[#E06354]/14 blur-3xl dark:bg-[#E06354]/18" />
-
         <div className="relative text-center">
           <BrandMark className="mx-auto mb-3 sm:mb-4 h-11 w-11 sm:h-13 sm:w-13 rounded-2xl shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15" />
 
@@ -81,7 +78,7 @@ export function OnboardingModal({
                   className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all duration-200 active:scale-[0.96] cursor-pointer ${
                     active
                       ? `${ACTIVE_OPTION} -translate-y-0.5 shadow-sm`
-                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:-translate-y-0.5 hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
+                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:-translate-y-0.5 hover:border-[#D4C7B7] dark:border-[#303030] dark:bg-[#232323] dark:text-[#DDD4CA] dark:hover:border-[#4A4A4A]'
                   }`}
                 >
                   <span className="text-xs sm:text-sm font-semibold">{opt.label}</span>
@@ -97,7 +94,7 @@ export function OnboardingModal({
             className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
               selectedGender === 'unisex'
                 ? ACTIVE_OPTION
-                : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#362F2A] dark:bg-[#25201D]/85 dark:text-[#A99E93] dark:hover:border-[#524840]'
+                : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#303030] dark:bg-[#232323]/85 dark:text-[#A99E93] dark:hover:border-[#4A4A4A]'
             }`}
           >
             Unisex ({unisexCount})
@@ -119,7 +116,7 @@ export function OnboardingModal({
             onChange={(e) => setSurname(e.target.value)}
             placeholder="Last name..."
             maxLength={32}
-            className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2 sm:py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#362F2A] dark:bg-[#25201D] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
+            className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2 sm:py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#303030] dark:bg-[#232323] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
           />
         </div>
 
@@ -127,7 +124,7 @@ export function OnboardingModal({
         <button
           type="button"
           onClick={() => onComplete(selectedGender, surname)}
-          className="mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 sm:py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:shadow-black/30 dark:hover:bg-[#E4DACD] cursor-pointer"
+          className="mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 sm:py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#181818] dark:shadow-black/30 dark:hover:bg-[#E4DACD] cursor-pointer"
         >
           Enter
         </button>

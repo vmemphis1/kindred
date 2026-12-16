@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Undo2, X } from 'lucide-react';
-import { ALL_NAMES } from './data/names';
+import { ALL_NAMES, NAMES_BY_ID } from './data/names';
 import { useAuth } from './hooks/useAuth';
 import { useAnimatedPresence } from './hooks/useAnimatedPresence';
 import { matchesFilters, useKindredStore } from './hooks/useKindredStore';
@@ -9,10 +9,10 @@ import { Header, type ActiveTab } from './components/Header';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SwipeDeck } from './components/SwipeDeck';
 import { FilterDrawer } from './components/FilterDrawer';
-import { ShortlistView } from './components/ShortlistView';
+import { ShortlistView, type ShortlistRow, type ShortlistTab } from './components/ShortlistView';
 import { ExploreView } from './components/ExploreView';
 import { MobileNav } from './components/MobileNav';
-import type { BabyName, GenderFilter, ShortlistEntry } from './types';
+import type { BabyName, CulturalRegion, GenderFilter, ShortlistEntry } from './types';
 
 interface ToastState {
   id: number;
@@ -30,10 +30,12 @@ const TAB_ORDER: Record<ActiveTab, number> = {
 export default function App() {
   const auth = useAuth();
   const store = useKindredStore(auth.user?.id ?? null);
+  const { resetFilters } = store;
   const [activeTab, setActiveTab] = useState<ActiveTab>('discover');
   const [tabDirection, setTabDirection] = useState<'left' | 'right' | null>(null);
   const activeTabRef = useRef<ActiveTab>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [shortlistTab, setShortlistTab] = useState<ShortlistTab>('all');
   const [exploreQuery, setExploreQuery] = useState('');
   const [exploreGender, setExploreGender] = useState<GenderFilter>('all');
   const [accountOpen, setAccountOpen] = useState(false);
@@ -43,18 +45,61 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastPresence = useAnimatedPresence(toast !== null, 200);
 
-  const selectTab = useCallback((next: ActiveTab) => {
-    const prev = activeTabRef.current;
-    if (prev === next) return;
-    activeTabRef.current = next;
-    if (next === 'shortlist') {
+  const selectTab = useCallback(
+    (next: ActiveTab) => {
+      const prev = activeTabRef.current;
+      if (prev === next) return;
+      activeTabRef.current = next;
       setFiltersOpen(false);
-    }
-    setTabDirection(TAB_ORDER[next] > TAB_ORDER[prev] ? 'right' : 'left');
-    setActiveTab(next);
-  }, []);
+      resetFilters();
+      setExploreQuery('');
+      setExploreGender('all');
+      setShortlistTab('all');
+      setTabDirection(TAB_ORDER[next] > TAB_ORDER[prev] ? 'right' : 'left');
+      setActiveTab(next);
+    },
+    [resetFilters],
+  );
 
   const { regions: filterRegions, letter: filterLetter } = store.state.filters;
+
+  const shortlistAllItems = useMemo(() => {
+    const rows: ShortlistRow[] = [];
+    for (const entry of Object.values(store.state.shortlist)) {
+      const item = NAMES_BY_ID.get(entry.id);
+      if (item) rows.push({ entry, item });
+    }
+    return rows;
+  }, [store.state.shortlist]);
+
+  const shortlistRegionCounts = useMemo(() => {
+    const counts: Partial<Record<CulturalRegion, number>> = {};
+    for (const { item } of shortlistAllItems) {
+      counts[item.region] = (counts[item.region] ?? 0) + 1;
+    }
+    return counts;
+  }, [shortlistAllItems]);
+
+  const shortlistDrawerFilteredItems = useMemo(() => {
+    const shortlistFilters = {
+      gender: 'all' as const,
+      regions: filterRegions,
+      letter: filterLetter,
+    };
+    return shortlistAllItems.filter(({ item }) => matchesFilters(item, shortlistFilters));
+  }, [shortlistAllItems, filterRegions, filterLetter]);
+
+  const shortlistVisibleItems = useMemo(() => {
+    const list = shortlistDrawerFilteredItems.filter(({ entry, item }) => {
+      if (shortlistTab === 'top' && !entry.superLiked) return false;
+      if (shortlistTab === 'matches' && !store.partnerIdSet.has(item.id)) return false;
+      if (shortlistTab === 'girl' && item.gender !== 'girl') return false;
+      if (shortlistTab === 'boy' && item.gender !== 'boy') return false;
+      if (shortlistTab === 'unisex' && item.gender !== 'unisex') return false;
+      return true;
+    });
+    return list.sort((a, b) => b.entry.addedAt - a.entry.addedAt);
+  }, [shortlistDrawerFilteredItems, shortlistTab, store.partnerIdSet]);
 
   const exploreMatches = useMemo(() => {
     const q = exploreQuery.trim().toLowerCase();
@@ -251,14 +296,22 @@ export default function App() {
           {activeTab === 'shortlist' && (
             <ShortlistView
               shortlist={store.state.shortlist}
+              allItems={shortlistAllItems}
+              drawerFilteredItems={shortlistDrawerFilteredItems}
+              filteredItems={shortlistVisibleItems}
+              tab={shortlistTab}
+              hasExtraFilters={store.activeExtraFilterCount > 0}
               surname={store.state.surname}
               partnerList={store.state.partnerList}
               mutualMatchIds={store.mutualMatchIds}
+              onTabChange={setShortlistTab}
+              onResetFilters={store.resetFilters}
               onToggleSuperLike={store.toggleSuperLike}
               onRemove={handleRemoveFromShortlist}
               onImportPartner={store.importPartnerCode}
               onClearPartner={() => {
                 store.clearPartnerList();
+                setShortlistTab((cur) => (cur === 'matches' ? 'all' : cur));
                 showToast('Removed partner comparison list');
               }}
               onGoToDiscover={() => selectTab('discover')}
@@ -295,7 +348,14 @@ export default function App() {
         isOpen={filtersOpen}
         filters={store.state.filters}
         surname={store.state.surname}
-        matchingCount={activeTab === 'explore' ? exploreMatches.length : store.deck.length}
+        matchingCount={
+          activeTab === 'explore'
+            ? exploreMatches.length
+            : activeTab === 'shortlist'
+              ? shortlistVisibleItems.length
+              : store.deck.length
+        }
+        regionCounts={activeTab === 'shortlist' ? shortlistRegionCounts : undefined}
         onClose={() => setFiltersOpen(false)}
         onUpdateFilters={store.updateFilters}
         onResetFilters={store.resetFilters}
@@ -359,7 +419,7 @@ export default function App() {
             className={`animate-toast-in pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg ${
               renderedToast.tone === 'match'
                 ? 'bg-[#2E7D5B] text-white'
-                : 'bg-[#1F1C19] text-[#FAF7F2] dark:bg-[#F2EAE0] dark:text-[#1A1614]'
+                : 'bg-[#1F1C19] text-[#FAF7F2] dark:bg-[#F2EAE0] dark:text-[#181818]'
             }`}
           >
             {renderedToast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
@@ -376,7 +436,7 @@ export default function App() {
                 className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-transform active:scale-95 cursor-pointer ${
                   renderedToast.tone === 'match'
                     ? 'bg-white/18 text-white hover:bg-white/28'
-                    : 'bg-white/18 text-white hover:bg-white/28 dark:bg-[#1A1614]/14 dark:text-[#1A1614] dark:hover:bg-[#1A1614]/22'
+                    : 'bg-white/18 text-white hover:bg-white/28 dark:bg-[#181818]/14 dark:text-[#181818] dark:hover:bg-[#181818]/22'
                 }`}
               >
                 <Undo2 className="h-3 w-3" />

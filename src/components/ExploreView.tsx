@@ -32,9 +32,9 @@ const GENDER_PILL_TONE: Record<GenderFilter, string> = {
 };
 
 const GENDER_BADGE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
 };
 
 export function ExploreView({
@@ -93,7 +93,7 @@ export function ExploreView({
               spellCheck={false}
               aria-label="Search names"
               placeholder='Search by name, culture, or meaning'
-              className={`w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/20 ${
+              className={`w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15 dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/20 ${
                 query ? 'pr-10' : 'pr-4'
               }`}
             />
@@ -113,7 +113,7 @@ export function ExploreView({
             ref={genderSlider.containerRef}
             role="group"
             aria-label="Filter by gender"
-            className="relative grid w-full grid-cols-4 overflow-hidden rounded-2xl border border-[#E3D9CB] bg-white p-1 sm:flex sm:w-auto sm:flex-none dark:border-[#362F2A] dark:bg-[#211D1A]"
+            className="relative grid w-full grid-cols-4 overflow-hidden rounded-2xl border border-[#E3D9CB] bg-white p-1 sm:flex sm:w-auto sm:flex-none dark:border-[#303030] dark:bg-[#1E1E1E]"
           >
             <span
               aria-hidden="true"
@@ -132,7 +132,7 @@ export function ExploreView({
                   onClick={() => onGenderChange(opt.id)}
                   className={`relative z-10 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] sm:px-3 cursor-pointer ${
                     active
-                      ? 'text-white dark:text-[#1A1614]'
+                      ? 'text-white dark:text-[#181818]'
                       : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
                   }`}
                 >
@@ -146,7 +146,7 @@ export function ExploreView({
 
       {/* Results Grid */}
       {displayed.length === 0 ? (
-        <div className="animate-pop-in mt-10 rounded-3xl border border-[#EAE2D6] bg-white/80 p-10 text-center dark:border-[#362F2A] dark:bg-[#211D1A]/85">
+        <div className="animate-pop-in mt-10 rounded-3xl border border-[#EAE2D6] bg-white/80 p-10 text-center dark:border-[#303030] dark:bg-[#1E1E1E]/85">
           <p className="font-serif text-lg font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
             {query.trim() ? `No names found for “${query.trim()}”` : 'No names match your filters'}
           </p>
@@ -161,7 +161,7 @@ export function ExploreView({
                 onGenderChange('all');
                 if (hasExtraFilters) onResetFilters();
               }}
-              className="mt-4 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-95 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:hover:border-[#524840] cursor-pointer"
+              className="mt-4 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-95 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] cursor-pointer"
             >
               Reset Filters
             </button>
@@ -176,7 +176,7 @@ export function ExploreView({
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#EAE2D6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D7C9B6] hover:shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A] dark:hover:border-[#524840] dark:hover:shadow-black/30"
+                  className="flex flex-col justify-between rounded-2xl border border-[#EAE2D6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D7C9B6] hover:shadow-sm dark:border-[#303030] dark:bg-[#1E1E1E] dark:hover:border-[#4A4A4A] dark:hover:shadow-black/30"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -201,7 +201,7 @@ export function ExploreView({
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 active:scale-90 cursor-pointer ${
                           saved
                             ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs'
-                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#E06354] hover:text-[#E06354] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E]'
+                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#E06354] hover:text-[#E06354] dark:border-[#343434] dark:bg-[#262626] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E]'
                         }`}
                       >
                         <Heart
@@ -218,7 +218,7 @@ export function ExploreView({
                     </p>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2F2925]">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2A2A2A]">
                     <span className="text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
                       {item.origin}
                     </span>
@@ -238,7 +238,7 @@ export function ExploreView({
               <button
                 type="button"
                 onClick={() => setVisibleCount((n) => n + 60)}
-                className="rounded-2xl border border-[#DFD5C7] bg-white px-6 py-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.98] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="rounded-2xl border border-[#DFD5C7] bg-white px-6 py-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.98] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
               >
                 Load More ({(matches.length - visibleCount).toLocaleString()} remaining)
               </button>

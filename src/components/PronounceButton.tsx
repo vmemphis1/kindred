@@ -14,7 +14,7 @@ interface PronounceButtonProps {
 const VARIANT_CLASSES: Record<PronounceButtonProps['variant'], string> = {
   pill: 'gap-2 rounded-full border border-[#1F1C19]/10 bg-white/82 px-4 py-2 text-xs sm:text-sm font-semibold tracking-wide text-[#4D453D] shadow-2xs hover:border-[#1F1C19]/18 hover:bg-white after:-inset-1.5 dark:border-white/10 dark:bg-white/[0.07] dark:text-[#DDD4CA] dark:hover:border-white/18 dark:hover:bg-white/[0.12]',
   inline:
-    '-mx-1.5 -my-1 gap-1 rounded-full px-1.5 py-1 hover:bg-[#F5EEE4] hover:text-[#1F1C19] after:-inset-x-0.5 after:-inset-y-2 dark:hover:bg-[#2D2722] dark:hover:text-[#F4EFE9]',
+    '-mx-1.5 -my-1 gap-1 rounded-full px-1.5 py-1 hover:bg-[#F5EEE4] hover:text-[#1F1C19] after:-inset-x-0.5 after:-inset-y-2 dark:hover:bg-[#2B2B2B] dark:hover:text-[#F4EFE9]',
 };
 
 export function PronounceButton({ item, variant, className = '', shortcutHint, tabIndex }: PronounceButtonProps) {

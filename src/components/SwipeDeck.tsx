@@ -173,7 +173,7 @@ export function SwipeDeck({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Clear Filters
@@ -184,7 +184,7 @@ export function SwipeDeck({
             <button
               type="button"
               onClick={onResetPassed}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               Re-swipe Passed ({passedCount})
@@ -195,7 +195,7 @@ export function SwipeDeck({
             <button
               type="button"
               onClick={onOpenFilters}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
             >
               Open Filters
             </button>
@@ -258,7 +258,7 @@ export function SwipeDeck({
                 disabled={!undoAvailable}
                 aria-label="Undo last swipe"
                 title="Undo (Z)"
-                className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#1F1C19]/10 bg-white/92 text-[#756A5F] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:bg-white hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#26211D]/95 dark:text-[#B5AA9F] dark:shadow-black/45 dark:hover:bg-[#312A25] dark:hover:text-[#F4EFE9]"
+                className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#1F1C19]/10 bg-white/92 text-[#756A5F] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:bg-white hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#242424]/95 dark:text-[#B5AA9F] dark:shadow-black/45 dark:hover:bg-[#2E2E2E] dark:hover:text-[#F4EFE9]"
               >
                 <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
               </button>
@@ -271,7 +271,7 @@ export function SwipeDeck({
                 onClick={() => handleTrigger('left')}
                 aria-label="Pass on this name"
                 title="Pass (Left Arrow)"
-                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#C45549]/18 bg-white text-[#C45549] shadow-lg shadow-[#1F1C19]/10 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFF6F5] active:scale-92 cursor-pointer dark:border-[#EA7B6E]/28 dark:bg-[#26211D] dark:text-[#EA7B6E] dark:shadow-black/50 dark:hover:bg-[#352220]"
+                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#C45549]/18 bg-white text-[#C45549] shadow-lg shadow-[#1F1C19]/10 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFF6F5] active:scale-92 cursor-pointer dark:border-[#EA7B6E]/28 dark:bg-[#242424] dark:text-[#EA7B6E] dark:shadow-black/50 dark:hover:bg-[#352220]"
               >
                 <X className="h-6.5 w-6.5 sm:h-7 sm:w-7 stroke-[2.6]" />
               </button>
@@ -284,7 +284,7 @@ export function SwipeDeck({
                 onClick={() => handleTrigger('up')}
                 aria-label="Mark as Top Pick"
                 title="Top Pick (Up Arrow)"
-                className="pointer-events-auto flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#D4942A]/24 bg-white text-[#D4942A] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFFBF2] active:scale-92 cursor-pointer dark:border-[#EBB34B]/30 dark:bg-[#26211D] dark:text-[#EBB34B] dark:shadow-black/45 dark:hover:bg-[#342B1D]"
+                className="pointer-events-auto flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#D4942A]/24 bg-white text-[#D4942A] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFFBF2] active:scale-92 cursor-pointer dark:border-[#EBB34B]/30 dark:bg-[#242424] dark:text-[#EBB34B] dark:shadow-black/45 dark:hover:bg-[#342B1D]"
               >
                 <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
               </button>
