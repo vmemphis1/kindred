@@ -24,6 +24,12 @@ interface SwipeCardProps {
   pointerHandlers?: TopCardPointerHandlers;
 }
 
+const GENDER_MARK: Record<BabyName['gender'], string> = {
+  girl: 'G',
+  boy: 'B',
+  unisex: 'U',
+};
+
 const GENDER_LABEL: Record<BabyName['gender'], string> = {
   girl: 'Girl',
   boy: 'Boy',
@@ -59,8 +65,6 @@ export const SwipeCard = memo(function SwipeCard({
     };
   }, [item.id, isTop, registerCard]);
 
-  const initial = Array.from(item.name)[0] ?? '';
-
   // Expressive editorial scale tailored to name length across mobile & desktop screens
   const nameLen = item.name.length;
   const nameSizeClass =
@@ -90,12 +94,12 @@ export const SwipeCard = memo(function SwipeCard({
           : 'swipe-card-layer-back pointer-events-none'
       }`}
     >
-      {/* Static sculptural initial watermark — baked directly into the sheet with zero extra GPU layer */}
+      {/* Static sculptural gender watermark — baked directly into the sheet with zero extra GPU layer */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-12 right-5 sm:top-12 sm:right-[7%] md:right-[10%] z-0 select-none font-serif text-[230px] sm:text-[340px] md:text-[430px] leading-none font-bold tracking-tighter text-[#1F1C19]/[0.045] dark:text-[#F4EFE9]/[0.036]"
       >
-        {initial}
+        {GENDER_MARK[item.gender]}
       </div>
 
       {/* Compact, compositor-promoted floating decision badges on the active sheet */}
@@ -146,15 +150,12 @@ export const SwipeCard = memo(function SwipeCard({
 
       {/* Full-Bleed Editorial Content — clean lower-third composition */}
       <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col justify-between px-6 pt-5 pb-28 sm:px-8 sm:pt-7 sm:pb-34 md:px-10 md:pt-8 md:pb-38">
-        {/* Quiet Editorial Masthead — Origin & Gender only */}
-        <div className="flex items-center justify-between gap-4">
+        {/* Quiet Editorial Masthead — Origin only (gender is shown via background watermark) */}
+        <div className="flex items-center">
           <span className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] text-[#5C534A] uppercase dark:text-[#C5BBB0]">
             {item.origin}
           </span>
-
-          <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[#84786C] dark:text-[#9D9185]">
-            {GENDER_LABEL[item.gender]}
-          </span>
+          <span className="sr-only">{GENDER_LABEL[item.gender]}</span>
         </div>
 
         {/* Lower-Third Hero Portrait — Left-aligned typography directly on the canvas */}
