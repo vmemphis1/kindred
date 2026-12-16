@@ -26,9 +26,9 @@ export interface ActionButtonHandles {
 // smoothly as the stack advances on a swipe or shuffles back on undo.
 export const STACK_LAYERS = [
   { scale: 1, y: 0, opacity: 1 },
-  { scale: 0.945, y: 11, opacity: 0.92 },
-  { scale: 0.89, y: 22, opacity: 0.65 },
-  { scale: 0.89, y: 22, opacity: 0 },
+  { scale: 0.96, y: 10, opacity: 0.92 },
+  { scale: 0.92, y: 20, opacity: 0.6 },
+  { scale: 0.92, y: 20, opacity: 0 },
 ] as const;
 
 const LOCK_DEADZONE_PX = 7;
@@ -37,7 +37,8 @@ const UP_DRAG_RATIO = 0.68;
 const UP_SOFT_CAP_START = 0.22;
 const UP_SOFT_CAP_MAX = 0.38;
 const DEFAULT_TRAVEL_X = 430;
-const DEFAULT_TRAVEL_Y = 450;
+const DEFAULT_TRAVEL_Y = 520;
+const DEFAULT_MAX_ROTATE = 14;
 
 // Critically-near damped spring for snapping back to center on incomplete drags
 const SPRING_STIFFNESS = 380;
@@ -142,6 +143,7 @@ function evaluatePose(
   p: number,
   travelX: number,
   travelY: number,
+  maxRotate: number,
 ): { x: number; y: number; rotate: number; scale: number } {
   if (!rail || Math.abs(p) < 0.0002) {
     return { x: 0, y: 0, rotate: 0, scale: 1 };
@@ -151,9 +153,9 @@ function evaluatePose(
     const a = Math.abs(p);
     return {
       x: p * travelX,
-      y: 44 * a * a,
-      rotate: p * 15,
-      scale: 1 - 0.035 * a * a,
+      y: 40 * a * a,
+      rotate: p * maxRotate,
+      scale: 1 - 0.03 * a * a,
     };
   }
 
@@ -163,7 +165,7 @@ function evaluatePose(
       x: 0,
       y: -a * travelY,
       rotate: 0,
-      scale: 1 + 0.028 * Math.sin(Math.min(1, a) * Math.PI) - 0.05 * a * a,
+      scale: 1 + 0.022 * Math.sin(Math.min(1, a) * Math.PI) - 0.045 * a * a,
     };
   }
 
@@ -173,13 +175,13 @@ function evaluatePose(
     x: 0,
     y: 14 * r,
     rotate: 0,
-    scale: 1 - 0.012 * r,
+    scale: 1 - 0.01 * r,
   };
 }
 
 function computeDeckProgress(rail: SwipeRail | null, p: number): number {
   if (!rail || rail === 'down-resist') return 0;
-  const t = Math.min(1, Math.abs(p) / 0.72);
+  const t = Math.min(1, Math.abs(p) / 0.65);
   return 1 - (1 - t) * (1 - t);
 }
 
@@ -246,10 +248,15 @@ export function useSwipeController({
 
   // Cached card dimensions (read once at gesture/animation start, never during pointermove/rAF)
   const metricsRef = useRef({
-    width: 360,
-    height: 440,
+    width: 370,
+    height: 560,
     travelX: DEFAULT_TRAVEL_X,
     travelY: DEFAULT_TRAVEL_Y,
+    maxRotate: DEFAULT_MAX_ROTATE,
+    horizSoftCapStart: SOFT_CAP_START,
+    horizSoftCapMax: 1,
+    upSoftCapStart: UP_SOFT_CAP_START,
+    upSoftCapMax: UP_SOFT_CAP_MAX,
   });
 
   // Active pointer drag bookkeeping
@@ -287,13 +294,24 @@ export function useSwipeController({
     if (!top) return;
     const handles = handlesMapRef.current.get(top.id);
     if (!handles) return;
-    const w = handles.root.offsetWidth || 360;
-    const h = handles.root.offsetHeight || 440;
+    const w = handles.root.offsetWidth || 370;
+    const h = handles.root.offsetHeight || 560;
+    const travelX = Math.max(380, Math.round(w * 1.08));
+    const travelY = Math.max(420, Math.round(h * 0.92));
+    const horizSoftCapStart = Math.min(SOFT_CAP_START, 340 / travelX);
+    const horizSoftCapMax = Math.min(1, horizSoftCapStart + 0.34);
+    const upSoftCapStart = Math.min(UP_SOFT_CAP_START, 95 / travelY);
+    const upSoftCapMax = Math.min(UP_SOFT_CAP_MAX, 165 / travelY);
     metricsRef.current = {
       width: w,
       height: h,
-      travelX: Math.max(370, Math.round(w * 1.18)),
-      travelY: Math.max(380, Math.round(h * 1.02)),
+      travelX,
+      travelY,
+      maxRotate: clamp(5400 / w, 7, DEFAULT_MAX_ROTATE),
+      horizSoftCapStart,
+      horizSoftCapMax,
+      upSoftCapStart,
+      upSoftCapMax,
     };
   }, []);
 
@@ -329,12 +347,12 @@ export function useSwipeController({
 
       const cards = visibleCardsRef.current;
       const topCard = cards[0];
-      const { travelX, travelY } = metricsRef.current;
+      const { travelX, travelY, maxRotate } = metricsRef.current;
 
       if (topCard) {
         const handles = handlesMapRef.current.get(topCard.id);
         if (handles) {
-          const pose = evaluatePose(rail, p, travelX, travelY);
+          const pose = evaluatePose(rail, p, travelX, travelY, maxRotate);
           const isRest =
             Math.abs(pose.x) < 0.01 &&
             Math.abs(pose.y) < 0.01 &&
@@ -681,7 +699,14 @@ export function useSwipeController({
     const start = dragStartRef.current;
     const rawDx = x - start.x;
     const rawDy = y - start.y;
-    const { travelX, travelY } = metricsRef.current;
+    const {
+      travelX,
+      travelY,
+      horizSoftCapStart,
+      horizSoftCapMax,
+      upSoftCapStart,
+      upSoftCapMax,
+    } = metricsRef.current;
 
     let rail = railRef.current;
 
@@ -731,10 +756,10 @@ export function useSwipeController({
     let p = 0;
     if (rail === 'horizontal') {
       const dx = x - start.anchorX;
-      p = softCapRail(dx / travelX);
+      p = softCapRail(dx / travelX, horizSoftCapStart, horizSoftCapMax);
     } else if (rail === 'up') {
       const upDist = Math.max(0, start.anchorY - y);
-      p = softCapRail((upDist * UP_DRAG_RATIO) / travelY, UP_SOFT_CAP_START, UP_SOFT_CAP_MAX);
+      p = softCapRail((upDist * UP_DRAG_RATIO) / travelY, upSoftCapStart, upSoftCapMax);
     } else if (rail === 'down-resist') {
       const downDist = Math.max(0, y - start.anchorY);
       p = downDist / (downDist + 65);
@@ -759,7 +784,7 @@ export function useSwipeController({
 
       measureTopCard();
 
-      const { travelX, travelY } = metricsRef.current;
+      const { travelX, travelY, horizSoftCapStart, upSoftCapStart } = metricsRef.current;
       const curRail = railRef.current;
       const curP = pRef.current;
 
@@ -768,10 +793,10 @@ export function useSwipeController({
       let anchorX = e.clientX;
       let anchorY = e.clientY;
       if ((modeRef.current === 'spring' || modeRef.current === 'returning') && curRail) {
-        if (curRail === 'horizontal' && Math.abs(curP) > 0.01 && Math.abs(curP) <= SOFT_CAP_START) {
+        if (curRail === 'horizontal' && Math.abs(curP) > 0.01 && Math.abs(curP) <= horizSoftCapStart) {
           initialRail = 'horizontal';
           anchorX = e.clientX - curP * travelX;
-        } else if (curRail === 'up' && curP > 0.01 && curP <= UP_SOFT_CAP_START) {
+        } else if (curRail === 'up' && curP > 0.01 && curP <= upSoftCapStart) {
           initialRail = 'up';
           anchorY = e.clientY + (curP * travelY) / UP_DRAG_RATIO;
         }
