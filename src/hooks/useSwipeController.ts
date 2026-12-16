@@ -8,6 +8,7 @@ type SwipeRail = 'horizontal' | 'up' | 'down-resist';
 
 export interface CardDomHandles {
   root: HTMLDivElement;
+  monogram: HTMLDivElement | null;
   rightTint: HTMLDivElement | null;
   leftTint: HTMLDivElement | null;
   upTint: HTMLDivElement | null;
@@ -16,29 +17,30 @@ export interface CardDomHandles {
   upStamp: HTMLDivElement | null;
 }
 
+export type ActionDockKey = SwipeDirection | 'undo';
+
 export interface ActionButtonHandles {
+  undo: HTMLDivElement | null;
   left: HTMLDivElement | null;
   up: HTMLDivElement | null;
   right: HTMLDivElement | null;
 }
 
-// Resting pose of each stack layer; the 4th is hidden behind the 3rd so cards fade in/out
-// smoothly as the stack advances on a swipe or shuffles back on undo.
+// Emerging full-bleed sheet layers: active foreground sheet, next emerging sheet, hidden pre-warmed sheet
 export const STACK_LAYERS = [
   { scale: 1, y: 0, opacity: 1 },
-  { scale: 0.96, y: 10, opacity: 0.92 },
-  { scale: 0.92, y: 20, opacity: 0.6 },
-  { scale: 0.92, y: 20, opacity: 0 },
+  { scale: 0.945, y: 16, opacity: 0.52 },
+  { scale: 0.945, y: 16, opacity: 0 },
 ] as const;
 
 const LOCK_DEADZONE_PX = 7;
 const SOFT_CAP_START = 0.62;
-const UP_DRAG_RATIO = 0.68;
-const UP_SOFT_CAP_START = 0.22;
-const UP_SOFT_CAP_MAX = 0.38;
+const UP_DRAG_RATIO = 0.72;
+const UP_SOFT_CAP_START = 0.24;
+const UP_SOFT_CAP_MAX = 0.42;
 const DEFAULT_TRAVEL_X = 430;
-const DEFAULT_TRAVEL_Y = 520;
-const DEFAULT_MAX_ROTATE = 14;
+const DEFAULT_TRAVEL_Y = 580;
+const DEFAULT_MAX_ROTATE = 5.5;
 
 // Critically-near damped spring for snapping back to center on incomplete drags
 const SPRING_STIFFNESS = 380;
@@ -153,9 +155,9 @@ function evaluatePose(
     const a = Math.abs(p);
     return {
       x: p * travelX,
-      y: 40 * a * a,
+      y: 22 * a * a,
       rotate: p * maxRotate,
-      scale: 1 - 0.03 * a * a,
+      scale: 1 - 0.02 * a * a,
     };
   }
 
@@ -165,7 +167,7 @@ function evaluatePose(
       x: 0,
       y: -a * travelY,
       rotate: 0,
-      scale: 1 + 0.022 * Math.sin(Math.min(1, a) * Math.PI) - 0.045 * a * a,
+      scale: 1 - 0.025 * a * a,
     };
   }
 
@@ -233,7 +235,12 @@ export function useSwipeController({
   onSwipeCompleteRef.current = onSwipeComplete;
 
   const handlesMapRef = useRef<Map<string, CardDomHandles>>(new Map());
-  const buttonHandlesRef = useRef<ActionButtonHandles>({ left: null, up: null, right: null });
+  const buttonHandlesRef = useRef<ActionButtonHandles>({
+    undo: null,
+    left: null,
+    up: null,
+    right: null,
+  });
 
   // Live animation state kept strictly in refs so pointermove & rAF never re-render React
   const modeRef = useRef<ControllerMode>('idle');
@@ -246,10 +253,10 @@ export function useSwipeController({
     value: 0,
   });
 
-  // Cached card dimensions (read once at gesture/animation start, never during pointermove/rAF)
+  // Cached stage dimensions (read once at gesture/animation start, never during pointermove/rAF)
   const metricsRef = useRef({
-    width: 370,
-    height: 560,
+    width: 390,
+    height: 680,
     travelX: DEFAULT_TRAVEL_X,
     travelY: DEFAULT_TRAVEL_Y,
     maxRotate: DEFAULT_MAX_ROTATE,
@@ -294,20 +301,20 @@ export function useSwipeController({
     if (!top) return;
     const handles = handlesMapRef.current.get(top.id);
     if (!handles) return;
-    const w = handles.root.offsetWidth || 370;
-    const h = handles.root.offsetHeight || 560;
-    const travelX = Math.max(380, Math.round(w * 1.08));
-    const travelY = Math.max(420, Math.round(h * 0.92));
+    const w = handles.root.offsetWidth || 390;
+    const h = handles.root.offsetHeight || 680;
+    const travelX = Math.max(400, Math.round(w * 1.04));
+    const travelY = Math.max(460, Math.round(h * 1.02));
     const horizSoftCapStart = Math.min(SOFT_CAP_START, 340 / travelX);
     const horizSoftCapMax = Math.min(1, horizSoftCapStart + 0.34);
-    const upSoftCapStart = Math.min(UP_SOFT_CAP_START, 95 / travelY);
-    const upSoftCapMax = Math.min(UP_SOFT_CAP_MAX, 165 / travelY);
+    const upSoftCapStart = Math.min(UP_SOFT_CAP_START, 120 / travelY);
+    const upSoftCapMax = Math.min(UP_SOFT_CAP_MAX, 210 / travelY);
     metricsRef.current = {
       width: w,
       height: h,
       travelX,
       travelY,
-      maxRotate: clamp(5400 / w, 7, DEFAULT_MAX_ROTATE),
+      maxRotate: clamp(2400 / w, 2.5, DEFAULT_MAX_ROTATE),
       horizSoftCapStart,
       horizSoftCapMax,
       upSoftCapStart,
@@ -318,15 +325,23 @@ export function useSwipeController({
   const applyButtonResonance = useCallback((dir: SwipeDirection | null, value: number) => {
     resonanceRef.current = { dir, value };
     const buttons = buttonHandlesRef.current;
-    const keys: SwipeDirection[] = ['left', 'up', 'right'];
+    const keys: ActionDockKey[] = ['undo', 'left', 'up', 'right'];
+    const active = dir !== null && value > 0.01;
     for (const key of keys) {
       const el = buttons[key];
       if (!el) continue;
-      if (dir === key && value > 0.01) {
-        const scale = 1 + 0.11 * value;
+      if (!active) {
+        if (el.style.transform) el.style.transform = '';
+        if (el.style.opacity) el.style.opacity = '';
+      } else if (dir === key) {
+        const scale = 1 + 0.15 * value;
         el.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
-      } else if (el.style.transform) {
-        el.style.transform = '';
+        el.style.opacity = '1';
+      } else {
+        const scale = 1 - 0.08 * value;
+        const opacity = 1 - 0.55 * value;
+        el.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
       }
     }
   }, []);
@@ -363,6 +378,13 @@ export function useSwipeController({
             ? 'translate3d(0px, 0px, 0)'
             : `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, 0) rotate(${pose.rotate.toFixed(3)}deg) scale(${pose.scale.toFixed(4)})`;
           handles.root.style.opacity = topOpacity >= 0.999 ? '1' : topOpacity <= 0.001 ? '0' : topOpacity.toFixed(3);
+
+          // Subtle background monogram parallax adds physical depth while gliding
+          if (handles.monogram) {
+            handles.monogram.style.transform = isRest
+              ? 'translate3d(0px, 0px, 0)'
+              : `translate3d(${(-pose.x * 0.16).toFixed(2)}px, ${(-pose.y * 0.1).toFixed(2)}px, 0)`;
+          }
 
           const applyOverlay = (
             tintEl: HTMLDivElement | null,
@@ -499,9 +521,9 @@ export function useSwipeController({
           ? st.startP + (st.targetP * 0.16 - st.startP) * eased
           : st.startP + (st.targetP - st.startP) * eased;
 
-        // Hold solid through the arc peak so the stamp reads clearly, then fade seamlessly
-        const fadeStart = st.reduced ? 0 : st.programmatic ? 0.42 : 0.32;
-        const curOpacity = st.startOpacity * (1 - smoothstep(fadeStart, 0.96, t));
+        // Hold solid as the full-bleed sheet peels across the viewport, then fade cleanly at the edge
+        const fadeStart = st.reduced ? 0 : st.programmatic ? 0.54 : 0.46;
+        const curOpacity = st.startOpacity * (1 - smoothstep(fadeStart, 0.98, t));
 
         const stampRampEnd = st.programmatic ? 0.26 : 0.3;
         const activeStamp = st.startStamp + (1 - st.startStamp) * smoothstep(0, stampRampEnd, t);
@@ -987,8 +1009,8 @@ export function useSwipeController({
   }, []);
 
   const setActionButtonRef = useCallback(
-    (direction: SwipeDirection) => (el: HTMLDivElement | null) => {
-      buttonHandlesRef.current[direction] = el;
+    (key: ActionDockKey) => (el: HTMLDivElement | null) => {
+      buttonHandlesRef.current[key] = el;
     },
     [],
   );

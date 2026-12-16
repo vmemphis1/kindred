@@ -55,8 +55,8 @@ export function SwipeDeck({
   const [sparkleKey, setSparkleKey] = useState(0);
 
   const topCard = deck[0];
-  // A 4th, invisible layer lets the back of the stack fade rather than pop as cards come and go
-  const visibleCards = useMemo(() => deck.slice(0, 4), [deck]);
+  // 3 full-bleed sheets: active foreground, emerging next profile, and a hidden pre-warmed layer
+  const visibleCards = useMemo(() => deck.slice(0, 3), [deck]);
 
   const handleCardComplete = useCallback(
     (item: BabyName, direction: SwipeDirection) => {
@@ -205,9 +205,9 @@ export function SwipeDeck({
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col px-2.5 pt-2 pb-[calc(3.75rem+var(--mobile-nav-pb))] sm:px-4 sm:pt-3 md:mx-auto md:max-w-5xl md:px-6 md:pt-3.5 md:pb-5">
-      {/* Full-Screen Card Stack Container — fills viewport between header and nav */}
-      <div className="relative isolate flex-1 w-full min-h-[380px] sm:min-h-[430px]">
+    <div className="flex w-full flex-1 flex-col pb-[calc(3.2rem+var(--mobile-nav-pb))] md:pb-0">
+      {/* Full-Bleed Edge-to-Edge Profile Stage — no card box, flush between header and nav */}
+      <div className="relative isolate flex-1 w-full overflow-hidden min-h-[400px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}
         {sparkleKey > 0 && (
           <div
@@ -229,7 +229,7 @@ export function SwipeDeck({
           </div>
         )}
 
-        {/* Render back-to-front so top card sits on top */}
+        {/* Render back-to-front so active full-bleed profile sits on top */}
         {[...visibleCards].reverse().map((card, reversedIdx) => {
           const stackIndex = visibleCards.length - 1 - reversedIdx;
           const isTop = stackIndex === 0;
@@ -246,20 +246,22 @@ export function SwipeDeck({
           );
         })}
 
-        {/* Tactile Action Controls — sit directly on the lower edge of the card; empty space passes drags through */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex items-center justify-center px-4 sm:bottom-7 md:bottom-8">
+        {/* Floating Action Dock — Tinder/Bumble-style controls floating over the full-bleed canvas */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex flex-col items-center gap-3 px-6 sm:bottom-7 md:bottom-7">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             {/* Undo */}
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={!undoAvailable}
-              aria-label="Undo last swipe"
-              title="Undo (Z)"
-              className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#E3D9CA] bg-[#FAF7F2] text-[#7A6F64] shadow-sm shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:border-[#CFC2B2] hover:bg-white hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-[#3B342E] dark:bg-[#2A2420] dark:text-[#B5AA9F] dark:shadow-black/35 dark:hover:border-[#524840] dark:hover:bg-[#332C27] dark:hover:text-[#F4EFE9]"
-            >
-              <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-            </button>
+            <div ref={setActionButtonRef('undo')} className="will-change-transform">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={!undoAvailable}
+                aria-label="Undo last swipe"
+                title="Undo (Z)"
+                className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#1F1C19]/10 bg-white/92 text-[#756A5F] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:bg-white hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#26211D]/95 dark:text-[#B5AA9F] dark:shadow-black/45 dark:hover:bg-[#312A25] dark:hover:text-[#F4EFE9]"
+              >
+                <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+              </button>
+            </div>
 
             {/* Pass */}
             <div ref={setActionButtonRef('left')} className="will-change-transform">
@@ -268,9 +270,9 @@ export function SwipeDeck({
                 onClick={() => handleTrigger('left')}
                 aria-label="Pass on this name"
                 title="Pass (Left Arrow)"
-                className="pointer-events-auto flex h-14 w-14 sm:h-15 sm:w-15 items-center justify-center rounded-full border border-[#ECCBC7] bg-[#FFFDFC] text-[#C45549] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FDF3F2] active:scale-92 cursor-pointer dark:border-[#D96B5E]/40 dark:bg-[#2A2420] dark:text-[#EA7B6E] dark:shadow-black/40 dark:hover:border-[#EA7B6E]/60 dark:hover:bg-[#382422]"
+                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#C45549]/18 bg-white text-[#C45549] shadow-lg shadow-[#1F1C19]/10 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFF6F5] active:scale-92 cursor-pointer dark:border-[#EA7B6E]/28 dark:bg-[#26211D] dark:text-[#EA7B6E] dark:shadow-black/50 dark:hover:bg-[#352220]"
               >
-                <X className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2.5]" />
+                <X className="h-6.5 w-6.5 sm:h-7 sm:w-7 stroke-[2.6]" />
               </button>
             </div>
 
@@ -281,7 +283,7 @@ export function SwipeDeck({
                 onClick={() => handleTrigger('up')}
                 aria-label="Mark as Top Pick"
                 title="Top Pick (Up Arrow)"
-                className="pointer-events-auto flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#EEDBAE] bg-[#FFFDFC] text-[#D4942A] shadow-md shadow-[#1F1C19]/6 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FEF9EE] active:scale-92 cursor-pointer dark:border-[#D4942A]/40 dark:bg-[#2A2420] dark:text-[#EBB34B] dark:shadow-black/35 dark:hover:border-[#EBB34B]/60 dark:hover:bg-[#362C1E]"
+                className="pointer-events-auto flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#D4942A]/24 bg-white text-[#D4942A] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFFBF2] active:scale-92 cursor-pointer dark:border-[#EBB34B]/30 dark:bg-[#26211D] dark:text-[#EBB34B] dark:shadow-black/45 dark:hover:bg-[#342B1D]"
               >
                 <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
               </button>
@@ -294,12 +296,33 @@ export function SwipeDeck({
                 onClick={() => handleTrigger('right')}
                 aria-label="Shortlist this name"
                 title="Shortlist (Right Arrow)"
-                className="pointer-events-auto flex h-14 w-14 sm:h-15 sm:w-15 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/30 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/25 dark:hover:bg-[#E87263]"
+                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/35 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/28 dark:hover:bg-[#E87263]"
               >
-                <Heart className="h-6 w-6 sm:h-7 sm:w-7 fill-current" />
+                <Heart className="h-6.5 w-6.5 sm:h-7 sm:w-7 fill-current" />
               </button>
             </div>
           </div>
+
+          {/* Quiet desktop shortcut legend */}
+          <p className="hidden items-center gap-2 text-[11px] font-medium tracking-wide text-[#85796D]/75 md:flex dark:text-[#9A8E82]/65">
+            <span>← Pass</span>
+            <span aria-hidden="true" className="opacity-45">
+              ·
+            </span>
+            <span>↑ Top Pick</span>
+            <span aria-hidden="true" className="opacity-45">
+              ·
+            </span>
+            <span>→ Shortlist</span>
+            <span aria-hidden="true" className="opacity-45">
+              ·
+            </span>
+            <span>P Hear</span>
+            <span aria-hidden="true" className="opacity-45">
+              ·
+            </span>
+            <span>Z Undo</span>
+          </p>
         </div>
       </div>
     </div>

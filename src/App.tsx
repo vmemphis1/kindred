@@ -314,7 +314,7 @@ export default function App() {
         <div
           className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 transition-all duration-200 ease-out ${
             activeTab === 'discover'
-              ? 'bottom-[calc(8.75rem+var(--mobile-nav-pb))] md:bottom-28'
+              ? 'bottom-[calc(8.75rem+var(--mobile-nav-pb))] md:bottom-34'
               : 'bottom-[calc(3.625rem+var(--mobile-nav-pb))] md:bottom-6'
           } ${
             toast !== null
