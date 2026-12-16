@@ -92,18 +92,23 @@
     0 4px 10px -6px rgba(45, 34, 24, 0.05);
 }
 
-/* Pre-promote swipe sheets, parallax monograms, and overlays onto dedicated GPU layers */
+/* Lightweight GPU layer promotion for the active swipe sheet and small floating badges */
+.swipe-stage {
+  contain: layout style paint;
+}
+
 .swipe-card-layer {
-  will-change: transform, opacity;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   contain: layout style;
 }
 
-.swipe-monogram-layer {
-  will-change: transform;
+.swipe-card-layer-back {
+  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  contain: layout style;
 }
 
 .swipe-overlay-layer {
@@ -112,57 +117,6 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
-}
-
-/* Soft trailing edge separation visible only when a full-bleed profile glides over the next */
-.story-sheet-shadow {
-  box-shadow:
-    -24px 0 56px -18px rgba(31, 28, 25, 0.14),
-    24px 0 56px -18px rgba(31, 28, 25, 0.14),
-    0 24px 56px -18px rgba(31, 28, 25, 0.12);
-}
-
-/* Curated full-bleed atmospheric moods — warm editorial paper washes in light mode */
-.mood-dawn {
-  background-color: #faf5ef;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 86% 12%, rgba(232, 162, 134, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 14% 88%, rgba(224, 184, 128, 0.18) 0%, transparent 60%);
-}
-
-.mood-botanical {
-  background-color: #f4f7f2;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 84% 14%, rgba(142, 184, 154, 0.22) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 12% 86%, rgba(218, 198, 152, 0.16) 0%, transparent 60%);
-}
-
-.mood-coastal {
-  background-color: #f2f6f8;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 86% 12%, rgba(138, 178, 198, 0.23) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 15% 88%, rgba(182, 204, 196, 0.17) 0%, transparent 60%);
-}
-
-.mood-terracotta {
-  background-color: #faf3ec;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 86% 14%, rgba(224, 144, 114, 0.22) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 16% 86%, rgba(214, 174, 132, 0.17) 0%, transparent 60%);
-}
-
-.mood-sand {
-  background-color: #f9f5ec;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 84% 12%, rgba(222, 186, 124, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 14% 86%, rgba(216, 168, 140, 0.15) 0%, transparent 60%);
-}
-
-.mood-modern {
-  background-color: #f7f4f1;
-  background-image:
-    radial-gradient(ellipse 85% 65% at 85% 14%, rgba(206, 168, 156, 0.21) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 60% at 15% 86%, rgba(168, 184, 194, 0.16) 0%, transparent 60%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -182,55 +136,6 @@
     box-shadow:
       0 14px 28px -14px rgba(0, 0, 0, 0.44),
       0 4px 10px -6px rgba(0, 0, 0, 0.3);
-  }
-
-  .story-sheet-shadow {
-    box-shadow:
-      -24px 0 64px -16px rgba(0, 0, 0, 0.72),
-      24px 0 64px -16px rgba(0, 0, 0, 0.72),
-      0 24px 64px -16px rgba(0, 0, 0, 0.65);
-  }
-
-  .mood-dawn {
-    background-color: #171311;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 86% 12%, rgba(224, 128, 96, 0.11) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 14% 88%, rgba(212, 162, 92, 0.07) 0%, transparent 58%);
-  }
-
-  .mood-botanical {
-    background-color: #141714;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 84% 14%, rgba(92, 168, 124, 0.11) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 12% 86%, rgba(196, 174, 118, 0.06) 0%, transparent 58%);
-  }
-
-  .mood-coastal {
-    background-color: #131618;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 86% 12%, rgba(96, 152, 182, 0.12) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 15% 88%, rgba(114, 166, 156, 0.07) 0%, transparent 58%);
-  }
-
-  .mood-terracotta {
-    background-color: #181311;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 86% 14%, rgba(216, 112, 82, 0.11) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 16% 86%, rgba(198, 146, 98, 0.06) 0%, transparent 58%);
-  }
-
-  .mood-sand {
-    background-color: #171511;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 84% 12%, rgba(214, 172, 98, 0.11) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 14% 86%, rgba(198, 138, 108, 0.06) 0%, transparent 58%);
-  }
-
-  .mood-modern {
-    background-color: #161413;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 85% 14%, rgba(196, 144, 134, 0.1) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 55% at 15% 86%, rgba(126, 154, 168, 0.07) 0%, transparent 58%);
   }
 }
 
@@ -284,36 +189,6 @@
   100% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes pill-bounce-in {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 9px, 0) scale(0.74);
-  }
-  52% {
-    opacity: 1;
-    transform: translate3d(0, -3px, 0) scale(1.065);
-  }
-  76% {
-    opacity: 1;
-    transform: translate3d(0, 1px, 0) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes pill-bounce-out {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 5px, 0) scale(0.84);
   }
 }
 
@@ -403,21 +278,21 @@
   }
 }
 
-/* Smooth swoopy sliding indicator for segmented pills & tab bars */
+/* Smooth non-bouncing sliding indicator for segmented pills & tab bars */
 .sliding-pill {
   transition:
-    transform 430ms cubic-bezier(0.28, 1.24, 0.36, 1),
-    width 390ms cubic-bezier(0.26, 1.12, 0.36, 1),
-    height 390ms cubic-bezier(0.26, 1.12, 0.36, 1),
-    background-color 280ms ease,
-    box-shadow 280ms ease;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease;
   will-change: transform, width;
 }
 
 .collapsible-grid {
   transition:
-    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 240ms ease;
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
 .animate-float-up {
@@ -436,36 +311,28 @@
   animation: badge-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-pill-bounce-in {
-  animation: pill-bounce-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
-}
-
-.animate-pill-bounce-out {
-  animation: pill-bounce-out 190ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
 .animate-tab-enter-right {
-  animation: tab-enter-from-right 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tab-enter-from-right 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-tab-enter-left {
-  animation: tab-enter-from-left 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tab-enter-from-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-pop-in {
-  animation: pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-in {
-  animation: modal-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modal-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-toast-in {
-  animation: toast-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-backdrop-in {
-  animation: backdrop-in 240ms ease-out both;
+  animation: backdrop-in 220ms ease-out both;
 }
 
 .sparkle-particle {
@@ -482,8 +349,6 @@
   .animate-pulse-pop,
   .animate-heart-pop,
   .animate-badge-pop,
-  .animate-pill-bounce-in,
-  .animate-pill-bounce-out,
   .animate-tab-enter-right,
   .animate-tab-enter-left,
   .animate-pop-in,

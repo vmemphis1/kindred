@@ -11,8 +11,8 @@ interface IndicatorRect {
  * Tracks the active item inside a segmented pill container and returns
  * GPU-friendly transform + size styles for a smoothly sliding pill indicator.
  *
- * Uses scale-normalized bounding rects so measurements stay sub-pixel accurate
- * even while an ancestor container is animating with CSS `scale(...)`.
+ * Only enables sliding transitions when `activeKey` actually changes so tabs
+ * and collapsible pills never bounce or stretch when appearing on screen.
  */
 export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(
   activeKey: string,
@@ -20,7 +20,9 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(
 ) {
   const containerRef = useRef<T | null>(null);
   const itemMapRef = useRef<Map<string, HTMLElement>>(new Map());
-  const readyRef = useRef(false);
+  const activeKeyRef = useRef<string>(activeKey);
+  activeKeyRef.current = activeKey;
+  const prevKeyRef = useRef<string>(activeKey);
   const [rect, setRect] = useState<IndicatorRect | null>(null);
   const [animated, setAnimated] = useState(false);
 
@@ -35,19 +37,16 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(
     [],
   );
 
-  const measure = useCallback(() => {
+  const measure = useCallback((shouldAnimate: boolean) => {
     const container = containerRef.current;
-    const activeEl = itemMapRef.current.get(activeKey);
+    const activeEl = itemMapRef.current.get(activeKeyRef.current);
     if (!container || !activeEl) return;
 
     const layoutW = container.offsetWidth;
     const layoutH = container.offsetHeight;
     if (layoutW === 0 || layoutH === 0 || activeEl.offsetWidth === 0) {
-      if (readyRef.current) {
-        readyRef.current = false;
-        setRect(null);
-        setAnimated(false);
-      }
+      setRect(null);
+      setAnimated(false);
       return;
     }
 
@@ -66,45 +65,37 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(
     };
 
     setRect((prev) => {
-      if (
-        prev &&
+      const unchanged =
+        prev !== null &&
         Math.abs(prev.left - next.left) < 0.25 &&
         Math.abs(prev.top - next.top) < 0.25 &&
         Math.abs(prev.width - next.width) < 0.25 &&
-        Math.abs(prev.height - next.height) < 0.25
-      ) {
-        return prev;
-      }
-      return next;
-    });
+        Math.abs(prev.height - next.height) < 0.25;
 
-    if (!readyRef.current) {
-      readyRef.current = true;
-    }
-  }, [activeKey]);
+      if (shouldAnimate) {
+        setAnimated(true);
+      } else if (!unchanged) {
+        setAnimated(false);
+      }
+
+      return unchanged ? prev : next;
+    });
+  }, []);
 
   useLayoutEffect(() => {
-    measure();
+    const keyChanged = prevKeyRef.current !== activeKey;
+    prevKeyRef.current = activeKey;
+    measure(keyChanged);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [measure, ...deps]);
+  }, [measure, activeKey, ...deps]);
 
-  // Enable transitions one frame after the first valid measurement so initial mount snaps into place
-  useEffect(() => {
-    if (!rect || animated) return;
-    const id = window.requestAnimationFrame(() => {
-      setAnimated(true);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [rect, animated]);
-
-  // Keep aligned across responsive resizes, dynamic badge count changes, and font loading
+  // Re-align silently without transition on responsive resizes or font loads
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const observer = new ResizeObserver(() => {
-      measure();
-    });
+    const snap = () => measure(false);
+    const observer = new ResizeObserver(snap);
     observer.observe(container);
     for (const el of itemMapRef.current.values()) {
       observer.observe(el);
@@ -112,14 +103,14 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(
 
     let cancelled = false;
     document.fonts?.ready.then(() => {
-      if (!cancelled) measure();
+      if (!cancelled) snap();
     });
 
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', snap);
     return () => {
       cancelled = true;
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', snap);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measure, ...deps]);

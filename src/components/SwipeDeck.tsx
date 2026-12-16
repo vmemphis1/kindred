@@ -55,8 +55,8 @@ export function SwipeDeck({
   const [sparkleKey, setSparkleKey] = useState(0);
 
   const topCard = deck[0];
-  // 3 full-bleed sheets: active foreground, emerging next profile, and a hidden pre-warmed layer
-  const visibleCards = useMemo(() => deck.slice(0, 3), [deck]);
+  // Only 2 full-bleed sheets (active + emerging next) to halve full-screen GPU texture memory
+  const visibleCards = useMemo(() => deck.slice(0, 2), [deck]);
 
   const handleCardComplete = useCallback(
     (item: BabyName, direction: SwipeDirection) => {
@@ -79,6 +79,7 @@ export function SwipeDeck({
     topCardPointerHandlers,
   } = useSwipeController({
     visibleCards,
+    canUndo,
     onSwipeComplete: handleCardComplete,
   });
 
@@ -206,8 +207,8 @@ export function SwipeDeck({
 
   return (
     <div className="flex w-full flex-1 flex-col pb-[calc(3.2rem+var(--mobile-nav-pb))] md:pb-0">
-      {/* Full-Bleed Edge-to-Edge Profile Stage — no card box, flush between header and nav */}
-      <div className="relative isolate flex-1 w-full overflow-hidden min-h-[400px]">
+      {/* Full-Bleed Edge-to-Edge Profile Stage — paint-contained for high FPS */}
+      <div className="swipe-stage relative isolate flex-1 w-full overflow-hidden min-h-[400px]">
         {/* Sparkle celebration on Super-Like / Top Pick */}
         {sparkleKey > 0 && (
           <div

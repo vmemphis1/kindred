@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Compass, Heart, Search, SlidersHorizontal, Sparkles, User } from 'lucide-react';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import type { AccountUser, GenderFilter, SyncStatus } from '../types';
@@ -43,8 +42,6 @@ const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
-type PillPhase = 'idle-visible' | 'entering' | 'exiting' | 'hidden';
-
 export function Header({
   activeTab,
   onSelectTab,
@@ -61,15 +58,6 @@ export function Header({
   onOpenAccount,
 }: HeaderProps) {
   const isDiscover = activeTab === 'discover';
-  const [prevIsDiscover, setPrevIsDiscover] = useState(isDiscover);
-  const [genderPillPhase, setGenderPillPhase] = useState<PillPhase>(
-    isDiscover ? 'idle-visible' : 'hidden',
-  );
-
-  if (prevIsDiscover !== isDiscover) {
-    setPrevIsDiscover(isDiscover);
-    setGenderPillPhase(isDiscover ? 'entering' : 'exiting');
-  }
 
   const navSlider = useSlidingIndicator<HTMLElement>(activeTab, [
     shortlistCount,
@@ -78,23 +66,9 @@ export function Header({
   const desktopGenderSlider = useSlidingIndicator<HTMLDivElement>(gender, [isDiscover]);
   const mobileGenderSlider = useSlidingIndicator<HTMLDivElement>(gender, [isDiscover]);
 
-  const genderPillAnimClass =
-    genderPillPhase === 'entering'
-      ? 'animate-pill-bounce-in'
-      : genderPillPhase === 'exiting'
-        ? 'animate-pill-bounce-out pointer-events-none'
-        : genderPillPhase === 'hidden'
-          ? 'opacity-0 pointer-events-none scale-[0.84]'
-          : '';
-
-  const handleGenderAnimEnd = (e: React.AnimationEvent<HTMLDivElement>) => {
-    if (e.currentTarget !== e.target) return;
-    if (genderPillPhase === 'entering') {
-      setGenderPillPhase('idle-visible');
-    } else if (genderPillPhase === 'exiting') {
-      setGenderPillPhase('hidden');
-    }
-  };
+  const genderPillVisibilityClass = isDiscover
+    ? 'opacity-100'
+    : 'opacity-0 pointer-events-none';
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md dark:border-[#2E2823]/90 dark:bg-[#161311]/88">
@@ -208,14 +182,13 @@ export function Header({
 
         {/* Right Controls: Gender quick toggle + Filters */}
         <div className="flex items-center gap-2 md:justify-self-end">
-          {/* Desktop Gender Pill: stays in layout so the center nav never shifts horizontally, and bounces in on Discover */}
+          {/* Desktop Gender Pill: stays in layout so the center nav never shifts horizontally */}
           <div
             ref={desktopGenderSlider.containerRef}
             role="group"
             aria-label="Filter by baby gender"
             aria-hidden={!isDiscover}
-            onAnimationEnd={handleGenderAnimEnd}
-            className={`relative hidden items-center overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 lg:flex dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillAnimClass}`}
+            className={`relative hidden items-center overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 transition-opacity duration-200 ease-out lg:flex dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillVisibilityClass}`}
           >
             <span
               aria-hidden="true"
@@ -324,7 +297,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Compact gender bar when on Discover (below lg): smoothly expands and bounces pill in */}
+      {/* Compact gender bar when on Discover (below lg): smoothly expands without bounce */}
       <div
         aria-hidden={!isDiscover}
         className={`collapsible-grid grid border-[#EFE8DC] bg-[#FAF7F2]/95 lg:hidden dark:border-[#2C2621] dark:bg-[#161311]/95 ${
@@ -339,8 +312,7 @@ export function Header({
               ref={mobileGenderSlider.containerRef}
               role="group"
               aria-label="Filter by baby gender"
-              onAnimationEnd={handleGenderAnimEnd}
-              className={`relative grid w-full max-w-xs grid-cols-4 overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillAnimClass}`}
+              className={`relative grid w-full max-w-xs grid-cols-4 overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 transition-opacity duration-200 ease-out dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillVisibilityClass}`}
             >
               <span
                 aria-hidden="true"
