@@ -6,7 +6,6 @@ import {
   Download,
   Heart,
   Link2,
-  Search,
   Sparkles,
   Star,
   Trash2,
@@ -33,8 +32,6 @@ interface ShortlistViewProps {
 }
 
 type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex';
-type SortMode = 'newest' | 'top' | 'alpha' | 'shortest';
-
 
 const GENDER_STYLE: Record<BabyName['gender'], string> = {
   girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
@@ -64,8 +61,6 @@ export function ShortlistView({
   onNotify,
 }: ShortlistViewProps) {
   const [tab, setTab] = useState<ShortlistTab>('all');
-  const [sort, setSort] = useState<SortMode>('newest');
-  const [query, setQuery] = useState('');
   const [showPartnerPanel, setShowPartnerPanel] = useState(false);
   const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -102,31 +97,17 @@ export function ShortlistView({
   };
 
   const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
     const list = allItems.filter(({ entry, item }) => {
       if (tab === 'top' && !entry.superLiked) return false;
       if (tab === 'matches' && !partnerIdSet.has(item.id)) return false;
       if (tab === 'girl' && item.gender !== 'girl') return false;
       if (tab === 'boy' && item.gender !== 'boy') return false;
       if (tab === 'unisex' && item.gender !== 'unisex') return false;
-
-      if (q) {
-        const hay = `${item.name} ${item.origin} ${item.meaning} ${item.vibes.join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
       return true;
     });
 
-    return list.sort((a, b) => {
-      if (sort === 'newest') return b.entry.addedAt - a.entry.addedAt;
-      if (sort === 'top') {
-        if (a.entry.superLiked !== b.entry.superLiked) return a.entry.superLiked ? -1 : 1;
-        return b.entry.addedAt - a.entry.addedAt;
-      }
-      if (sort === 'alpha') return a.item.name.localeCompare(b.item.name);
-      return a.item.name.length - b.item.name.length || a.item.name.localeCompare(b.item.name);
-    });
-  }, [allItems, tab, query, sort, partnerIdSet]);
+    return list.sort((a, b) => b.entry.addedAt - a.entry.addedAt);
+  }, [allItems, tab, partnerIdSet]);
 
   const copyWithFeedback = async (key: string, text: string, message: string) => {
     try {
@@ -398,8 +379,8 @@ export function ShortlistView({
         </div>
       </div>
 
-      {/* Filter tabs + Search + Sort */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Filter tabs */}
+      <div className="mt-6 flex items-center">
         <div
           ref={tabSlider.containerRef}
           role="tablist"
@@ -447,41 +428,6 @@ export function ShortlistView({
             );
           })}
         </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:w-52">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9B8F83] dark:text-[#8E8378]" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                  e.currentTarget.blur();
-                }
-              }}
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-label="Search saved names"
-              placeholder="Search saved names..."
-              className="w-full rounded-xl border border-[#E4DACE] bg-white py-2 pr-3 pl-8.5 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
-            />
-          </div>
-
-          <select
-            aria-label="Sort shortlisted names"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortMode)}
-            className="rounded-xl border border-[#E4DACE] bg-white px-3 py-2 text-xs font-semibold text-[#4E463F] focus:border-[#E06354] focus:outline-none dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#DDD4CA] dark:focus:border-[#F07C6E] cursor-pointer"
-          >
-            <option value="newest">Newest</option>
-            <option value="top">Top Picks first</option>
-            <option value="alpha">A → Z</option>
-            <option value="shortest">Shortest</option>
-          </select>
-        </div>
       </div>
 
       {/* Cards Grid */}
@@ -491,7 +437,7 @@ export function ShortlistView({
             No shortlisted names match this view
           </p>
           <p className="mt-1 text-xs text-[#7D7267] dark:text-[#A99E93]">
-            Try switching tabs or clearing your search box.
+            Try switching to another tab.
           </p>
         </div>
       ) : (

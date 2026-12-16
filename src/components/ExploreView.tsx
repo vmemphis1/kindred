@@ -66,7 +66,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
       <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
-        Explore Global Names
+        Explore
       </h1>
 
       {/* Search + Controls */}

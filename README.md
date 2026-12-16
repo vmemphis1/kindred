@@ -1,14 +1,26 @@
 # Kindred
 
-A Tinder-style baby name discovery web app featuring curated baby names with meanings across 144+ cultural origins worldwide, built with React, TypeScript, Vite, and Tailwind CSS, and hosted on Cloudflare Workers Static Assets.
+A full-screen, swipe-first baby name discovery web app featuring curated baby names with meanings across 144+ cultural origins worldwide, built with React, TypeScript, Vite, and Tailwind CSS, and hosted on Cloudflare Workers Static Assets.
+
+## Screenshots
+
+### Desktop
+
+![Kindred Discover view on desktop](docs/screenshots/discover-desktop.png)
+
+### Mobile
+
+| Discover | Shortlist | Explore |
+| :---: | :---: | :---: |
+| ![Kindred Discover on mobile](docs/screenshots/discover-mobile.png) | ![Kindred Shortlist on mobile](docs/screenshots/shortlist-mobile.png) | ![Kindred Explore on mobile](docs/screenshots/explore-mobile.png) |
 
 ## Features
 
-- **Swipe Deck:** Drag right (`→`) to shortlist, left (`←`) to pass, up (`↑`) for Top Picks, plus multi-step Undo (`Z`).
-- **Gender & Cultural Filters:** Filter by Girl, Boy, Unisex, or All; world cultural regions, meaning genres, name length, and starting letter.
-- **Rich Name Details:** Meaning, specific cultural origin, phonetic pronunciation, syllable count, and optional family surname preview.
-- **Persistent Shortlist & Optional Cloud Sync:** Automatically saved in browser `localStorage` with Top Pick stars, search/sort, copy-with-meanings, CSV export, and zero-login Partner Match links. Optional **Google** and **Passkey (WebAuthn)** accounts sync your data across devices on Cloudflare D1 ($0/mo).
-- **Explore All:** Search the entire 2,480+ name catalog by name, culture, or meaning keyword.
+- **Full-Screen Swipe Discovery:** Drag right (`→`) to shortlist, left (`←`) to pass, up (`↑`) for Top Picks, plus multi-step Undo (`Z`).
+- **Gender & Cultural Filters:** Filter by Girl, Boy, Unisex, or All; cultural regions and starting letter.
+- **Name Details & Audio:** Origin, meaning, tap-to-hear phonetic pronunciation (`P`), and optional family surname preview.
+- **Persistent Shortlist & Optional Cloud Sync:** Automatically saved in browser `localStorage` with Top Pick stars, copy-with-meanings, CSV export, and zero-login Partner Match links. Optional **Google** and **Passkey (WebAuthn)** accounts sync your data across devices on Cloudflare D1 ($0/mo).
+- **Explore:** Search and browse the entire 2,480+ name catalog by name, culture, or meaning keyword.
 
 ## Development & Deployment
 

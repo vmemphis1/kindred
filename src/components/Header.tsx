@@ -218,26 +218,6 @@ export function Header({
             })}
           </div>
 
-          {/* Mobile Shortlist pill (quick jump) */}
-          <button
-            type="button"
-            onClick={() => onSelectTab(activeTab === 'shortlist' ? 'discover' : 'shortlist')}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 md:hidden cursor-pointer ${
-              activeTab === 'shortlist'
-                ? 'border-[#E06354] bg-[#E06354] text-white'
-                : 'border-[#E7DFD3] bg-white text-[#1F1C19] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9]'
-            }`}
-          >
-            <Heart
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                activeTab === 'shortlist'
-                  ? 'fill-current scale-105'
-                  : 'fill-[#E06354] text-[#E06354] dark:fill-[#ED7365] dark:text-[#ED7365]'
-              } ${shortlistPulse ? 'animate-pulse-pop' : ''}`}
-            />
-            <span>{shortlistCount}</span>
-          </button>
-
           {/* Filters button */}
           <button
             type="button"
