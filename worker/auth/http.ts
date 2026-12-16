@@ -193,3 +193,18 @@ export function inferDeviceLabel(userAgent: string | null): string {
   if (/Linux/i.test(ua)) return 'Linux';
   return 'Passkey';
 }
+
+/**
+ * The part of an address that identifies one network. A home or mobile connection is usually given a whole
+ * /64 block of IPv6 addresses, so IPv6 is counted by that block. IPv4 addresses are counted as they are.
+ */
+export function networkGroup(address: string): string {
+  const value = address.trim().toLowerCase();
+  if (!value.includes(':') || value.includes('.')) return value;
+  const [head, tail = ''] = value.split('::');
+  const headParts = head ? head.split(':') : [];
+  const tailParts = tail ? tail.split(':') : [];
+  const missing = Math.max(0, 8 - headParts.length - tailParts.length);
+  const parts = [...headParts, ...Array<string>(missing).fill('0'), ...tailParts];
+  return `${parts.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}

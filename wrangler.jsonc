@@ -37,6 +37,15 @@
 			"migrations_dir": "migrations"
 		}
 	],
+	// Limits the passkey endpoints, which anyone can call without signing in, to 20 requests a minute for
+	// each network. namespace_id is any number that is unique within the account.
+	"ratelimits": [
+		{
+			"name": "AUTH_LIMITER",
+			"namespace_id": "4101",
+			"simple": { "limit": 20, "period": 60 }
+		}
+	],
 	"observability": {
 		"enabled": true,
 		"logs": {

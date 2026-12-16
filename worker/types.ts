@@ -7,6 +7,8 @@ export interface WorkerEnv {
   GOOGLE_CLIENT_SECRET?: string;
   RP_ID?: string;
   RP_ORIGIN?: string;
+  /** Workers rate limiter for the passkey endpoints, which anyone can call without signing in. */
+  AUTH_LIMITER?: RateLimit;
 }
 
 export interface UserRow {
