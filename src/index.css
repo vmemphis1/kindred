@@ -22,7 +22,7 @@
   @media (prefers-color-scheme: dark) {
     html,
     body {
-      background-color: #161311;
+      background-color: #141414;
       color: #f4efe9;
     }
   }
@@ -73,10 +73,7 @@
 
 .paper-bg {
   background-color: #faf7f2;
-  background-image:
-    radial-gradient(at 12% 8%, rgba(232, 165, 145, 0.14) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgba(145, 184, 198, 0.14) 0px, transparent 46%),
-    radial-gradient(at 50% 95%, rgba(212, 179, 126, 0.12) 0px, transparent 52%);
+  background-image: none;
 }
 
 .card-shadow {
@@ -92,8 +89,19 @@
     0 4px 10px -6px rgba(45, 34, 24, 0.05);
 }
 
-/* Pre-promote swipe cards and their stamp/tint overlays onto dedicated GPU layers */
+/* Lightweight GPU layer promotion for the active swipe sheet and small floating badges */
+.swipe-stage {
+  contain: layout style paint;
+}
+
 .swipe-card-layer {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style;
+}
+
+.swipe-card-layer-back {
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -110,7 +118,7 @@
 
 @media (prefers-color-scheme: dark) {
   .paper-bg {
-    background-color: #161311;
+    background-color: #141414;
     background-image: none;
   }
 
@@ -118,7 +126,7 @@
     box-shadow:
       0 22px 42px -14px rgba(0, 0, 0, 0.54),
       0 8px 20px -8px rgba(0, 0, 0, 0.38),
-      0 1px 0 0 rgba(255, 245, 235, 0.06) inset;
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
   }
 
   .card-shadow-back {
@@ -178,36 +186,6 @@
   100% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes pill-bounce-in {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 9px, 0) scale(0.74);
-  }
-  52% {
-    opacity: 1;
-    transform: translate3d(0, -3px, 0) scale(1.065);
-  }
-  76% {
-    opacity: 1;
-    transform: translate3d(0, 1px, 0) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes pill-bounce-out {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 5px, 0) scale(0.84);
   }
 }
 
@@ -297,21 +275,21 @@
   }
 }
 
-/* Smooth swoopy sliding indicator for segmented pills & tab bars */
+/* Smooth non-bouncing sliding indicator for segmented pills & tab bars */
 .sliding-pill {
   transition:
-    transform 430ms cubic-bezier(0.28, 1.24, 0.36, 1),
-    width 390ms cubic-bezier(0.26, 1.12, 0.36, 1),
-    height 390ms cubic-bezier(0.26, 1.12, 0.36, 1),
-    background-color 280ms ease,
-    box-shadow 280ms ease;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease;
   will-change: transform, width;
 }
 
 .collapsible-grid {
   transition:
-    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 240ms ease;
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
 .animate-float-up {
@@ -330,36 +308,28 @@
   animation: badge-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-pill-bounce-in {
-  animation: pill-bounce-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
-}
-
-.animate-pill-bounce-out {
-  animation: pill-bounce-out 190ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
 .animate-tab-enter-right {
-  animation: tab-enter-from-right 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tab-enter-from-right 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-tab-enter-left {
-  animation: tab-enter-from-left 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tab-enter-from-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-pop-in {
-  animation: pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-in {
-  animation: modal-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modal-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-toast-in {
-  animation: toast-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-backdrop-in {
-  animation: backdrop-in 240ms ease-out both;
+  animation: backdrop-in 220ms ease-out both;
 }
 
 .sparkle-particle {
@@ -376,8 +346,6 @@
   .animate-pulse-pop,
   .animate-heart-pop,
   .animate-badge-pop,
-  .animate-pill-bounce-in,
-  .animate-pill-bounce-out,
   .animate-tab-enter-right,
   .animate-tab-enter-left,
   .animate-pop-in,

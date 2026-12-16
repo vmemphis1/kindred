@@ -14,7 +14,7 @@ export function MobileNav({ activeTab, shortlistCount, onSelectTab }: MobileNavP
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-(--mobile-nav-pb) backdrop-blur-md md:hidden dark:border-[#2E2823] dark:bg-[#161311]/95"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD2] bg-[#FAF7F2]/95 px-3 pt-1.5 pb-(--mobile-nav-pb) backdrop-blur-md md:hidden dark:border-[#292929] dark:bg-[#141414]/95"
     >
       <div
         ref={slider.containerRef}

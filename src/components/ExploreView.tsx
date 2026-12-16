@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react';
-import { Globe2, Heart, Search, X } from 'lucide-react';
-import { ALL_NAMES } from '../data/names';
+import { useEffect, useState } from 'react';
+import { Heart, Search, X } from 'lucide-react';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
-import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
+import type { BabyName, GenderFilter, ShortlistEntry } from '../types';
 import { PronounceButton } from './PronounceButton';
 
 interface ExploreViewProps {
+  matches: BabyName[];
+  query: string;
+  gender: GenderFilter;
+  hasExtraFilters: boolean;
   shortlist: Record<string, ShortlistEntry>;
   surname: string;
+  onQueryChange: (query: string) => void;
+  onGenderChange: (gender: GenderFilter) => void;
+  onResetFilters: () => void;
   onToggleShortlist: (id: string) => void;
 }
-
 
 const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -27,34 +32,32 @@ const GENDER_PILL_TONE: Record<GenderFilter, string> = {
 };
 
 const GENDER_BADGE: Record<BabyName['gender'], string> = {
-  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
-  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2C2622] dark:text-[#CFC5BA]',
+  girl: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  boy: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
+  unisex: 'bg-[#F4EEE6] text-[#6A6056] dark:bg-[#2A2A2A] dark:text-[#CFC5BA]',
 };
 
-export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreViewProps) {
-  const [query, setQuery] = useState('');
-  const [gender, setGender] = useState<GenderFilter>('all');
-  const [region, setRegion] = useState<CulturalRegion | 'all'>('all');
+export function ExploreView({
+  matches,
+  query,
+  gender,
+  hasExtraFilters,
+  shortlist,
+  surname,
+  onQueryChange,
+  onGenderChange,
+  onResetFilters,
+  onToggleShortlist,
+}: ExploreViewProps) {
   const [visibleCount, setVisibleCount] = useState(60);
   const [poppedHeartId, setPoppedHeartId] = useState<string | null>(null);
   const genderSlider = useSlidingIndicator<HTMLDivElement>(gender);
 
+  useEffect(() => {
+    setVisibleCount(60);
+  }, [matches]);
+
   const cleanSurname = surname.trim();
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ALL_NAMES.filter((item) => {
-      if (gender !== 'all' && item.gender !== gender) return false;
-      if (region !== 'all' && item.region !== region) return false;
-      if (q) {
-        const hay = `${item.name} ${item.origin} ${item.meaning} ${item.vibes.join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [query, gender, region]);
-
   const displayed = matches.slice(0, visibleCount);
 
   const handleToggleHeart = (id: string) => {
@@ -65,30 +68,19 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
-            Explore Global Names
-          </h1>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065] dark:text-[#A99E93]">
-          <Globe2 className="h-3.5 w-3.5" />
-          {matches.length.toLocaleString()} {matches.length === 1 ? 'result' : 'results'}
-        </span>
-      </div>
+      <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
+        Explore
+      </h1>
 
       {/* Search + Controls */}
       <div className="mt-5 space-y-3">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9B8F83] dark:text-[#8E8378]" />
             <input
               type="text"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisibleCount(60);
-              }}
+              onChange={(e) => onQueryChange(e.target.value)}
               onKeyDown={(e) => {
                 // Results update as you type, so Enter just closes the keyboard
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -101,14 +93,14 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
               spellCheck={false}
               aria-label="Search names"
               placeholder='Search by name, culture, or meaning'
-              className={`w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15 dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/20 ${
+              className={`w-full rounded-2xl border border-[#E3D9CB] bg-white py-3 pl-10 text-sm text-[#1F1C19] placeholder:text-[#A4988C] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/15 dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/20 ${
                 query ? 'pr-10' : 'pr-4'
               }`}
             />
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => onQueryChange('')}
                 aria-label="Clear search"
                 className="animate-pop-in absolute top-1/2 right-3 -translate-y-1/2 text-[#9B8F83] transition-colors hover:text-[#1F1C19] dark:text-[#8E8378] dark:hover:text-[#F4EFE9] cursor-pointer"
               >
@@ -117,72 +109,63 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
             )}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div
-              ref={genderSlider.containerRef}
-              role="group"
-              aria-label="Filter by gender"
-              className="relative grid w-full grid-cols-4 overflow-hidden rounded-2xl border border-[#E3D9CB] bg-white p-1 sm:flex sm:w-auto sm:flex-none dark:border-[#362F2A] dark:bg-[#211D1A]"
-            >
-              <span
-                aria-hidden="true"
-                style={genderSlider.indicatorStyle}
-                className={`pointer-events-none absolute top-0 left-0 z-0 rounded-xl shadow-xs ${
-                  genderSlider.animated ? 'sliding-pill' : ''
-                } ${GENDER_PILL_TONE[gender]}`}
-              />
-              {GENDER_OPTIONS.map((opt) => {
-                const active = gender === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    ref={genderSlider.setItemRef(opt.id)}
-                    type="button"
-                    onClick={() => {
-                      setGender(opt.id);
-                      setVisibleCount(60);
-                    }}
-                    className={`relative z-10 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] sm:px-3 cursor-pointer ${
-                      active
-                        ? 'text-white dark:text-[#1A1614]'
-                        : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <select
-              aria-label="Filter by cultural region"
-              value={region}
-              onChange={(e) => {
-                setRegion(e.target.value as CulturalRegion | 'all');
-                setVisibleCount(60);
-              }}
-              className="w-full min-w-0 rounded-2xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4E463F] transition-colors focus:border-[#E06354] focus:outline-none sm:flex-1 lg:w-48 lg:flex-none dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#DDD4CA] dark:focus:border-[#F07C6E] cursor-pointer"
-            >
-              <option value="all">All Cultures</option>
-              {REGIONS.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
+          <div
+            ref={genderSlider.containerRef}
+            role="group"
+            aria-label="Filter by gender"
+            className="relative grid w-full grid-cols-4 overflow-hidden rounded-2xl border border-[#E3D9CB] bg-white p-1 sm:flex sm:w-auto sm:flex-none dark:border-[#303030] dark:bg-[#1E1E1E]"
+          >
+            <span
+              aria-hidden="true"
+              style={genderSlider.indicatorStyle}
+              className={`pointer-events-none absolute top-0 left-0 z-0 rounded-xl shadow-xs ${
+                genderSlider.animated ? 'sliding-pill' : ''
+              } ${GENDER_PILL_TONE[gender]}`}
+            />
+            {GENDER_OPTIONS.map((opt) => {
+              const active = gender === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  ref={genderSlider.setItemRef(opt.id)}
+                  type="button"
+                  onClick={() => onGenderChange(opt.id)}
+                  className={`relative z-10 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] sm:px-3 cursor-pointer ${
+                    active
+                      ? 'text-white dark:text-[#181818]'
+                      : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Results Grid */}
       {displayed.length === 0 ? (
-        <div className="animate-pop-in mt-10 rounded-3xl border border-[#EAE2D6] bg-white/80 p-10 text-center dark:border-[#362F2A] dark:bg-[#211D1A]/85">
+        <div className="animate-pop-in mt-10 rounded-3xl border border-[#EAE2D6] bg-white/80 p-10 text-center dark:border-[#303030] dark:bg-[#1E1E1E]/85">
           <p className="font-serif text-lg font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-            No names found for “{query}”
+            {query.trim() ? `No names found for “${query.trim()}”` : 'No names match your filters'}
           </p>
           <p className="mt-1 text-xs text-[#7A7065] dark:text-[#A99E93]">
-            Try a different meaning keyword, culture, or gender filter.
+            Try a different search keyword, gender, or filter selection.
           </p>
+          {(hasExtraFilters || query.trim() || gender !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                onQueryChange('');
+                onGenderChange('all');
+                if (hasExtraFilters) onResetFilters();
+              }}
+              className="mt-4 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-95 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -193,7 +176,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#EAE2D6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D7C9B6] hover:shadow-sm dark:border-[#362F2A] dark:bg-[#211D1A] dark:hover:border-[#524840] dark:hover:shadow-black/30"
+                  className="flex flex-col justify-between rounded-2xl border border-[#EAE2D6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D7C9B6] hover:shadow-sm dark:border-[#303030] dark:bg-[#1E1E1E] dark:hover:border-[#4A4A4A] dark:hover:shadow-black/30"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -218,7 +201,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 active:scale-90 cursor-pointer ${
                           saved
                             ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs'
-                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#E06354] hover:text-[#E06354] dark:border-[#39322C] dark:bg-[#29231F] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E]'
+                            : 'border-[#E8DFD3] bg-[#FAF7F2] text-[#A2968A] hover:border-[#E06354] hover:text-[#E06354] dark:border-[#343434] dark:bg-[#262626] dark:text-[#8E8378] dark:hover:border-[#F07C6E] dark:hover:text-[#F07C6E]'
                         }`}
                       >
                         <Heart
@@ -235,7 +218,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
                     </p>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2F2925]">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#F4EDE3] pt-2.5 dark:border-[#2A2A2A]">
                     <span className="text-[11px] font-medium text-[#5E544B] dark:text-[#CFC5BA]">
                       {item.origin}
                     </span>
@@ -255,7 +238,7 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
               <button
                 type="button"
                 onClick={() => setVisibleCount((n) => n + 60)}
-                className="rounded-2xl border border-[#DFD5C7] bg-white px-6 py-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.98] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] cursor-pointer"
+                className="rounded-2xl border border-[#DFD5C7] bg-white px-6 py-2.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:bg-[#FAF7F2] active:scale-[0.98] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
               >
                 Load More ({(matches.length - visibleCount).toLocaleString()} remaining)
               </button>

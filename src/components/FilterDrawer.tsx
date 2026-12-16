@@ -2,14 +2,14 @@ import { useEffect } from 'react';
 import { Globe2, X } from 'lucide-react';
 import { REGION_COUNTS } from '../data/names';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
-import { REGIONS, type CulturalRegion, type FilterState, type GenderFilter } from '../types';
+import { REGIONS, type CulturalRegion, type FilterState } from '../types';
 
 interface FilterDrawerProps {
   isOpen: boolean;
   filters: FilterState;
   surname: string;
-  deckRemainingCount: number;
+  matchingCount: number;
+  regionCounts?: Partial<Record<CulturalRegion, number>>;
   onClose: () => void;
   onUpdateFilters: (updater: Partial<FilterState>) => void;
   onResetFilters: () => void;
@@ -18,32 +18,18 @@ interface FilterDrawerProps {
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'girl', label: 'Girl' },
-  { id: 'boy', label: 'Boy' },
-  { id: 'unisex', label: 'Unisex' },
-];
-
-const GENDER_PILL_TONE: Record<GenderFilter, string> = {
-  all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-};
-
 export function FilterDrawer({
   isOpen,
   filters,
   surname,
-  deckRemainingCount,
+  matchingCount,
+  regionCounts,
   onClose,
   onUpdateFilters,
   onResetFilters,
   onSetSurname,
 }: FilterDrawerProps) {
   const { mounted, visible } = useAnimatedPresence(isOpen, 280);
-  const genderSlider = useSlidingIndicator<HTMLDivElement>(filters.gender, [mounted]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -83,14 +69,14 @@ export function FilterDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Filter baby names"
-        className={`relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E6DDD0] bg-[#FAF7F2] shadow-2xl transition-transform dark:border-[#352E29] dark:bg-[#1A1614] ${
+        className={`relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E6DDD0] bg-[#FAF7F2] shadow-2xl transition-transform dark:border-[#2E2E2E] dark:bg-[#181818] ${
           visible
             ? 'translate-x-0 duration-380 ease-[cubic-bezier(0.22,1,0.36,1)]'
             : 'translate-x-full duration-250 ease-in'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EAE2D6] px-5 py-4 dark:border-[#2E2823]">
+        <div className="flex items-center justify-between border-b border-[#EAE2D6] px-5 py-4 dark:border-[#292929]">
           <div>
             <h2 className="font-serif text-xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
               Filters & Preferences
@@ -100,7 +86,7 @@ export function FilterDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close filter drawer"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#A99E93] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
           >
             <X className="h-4.5 w-4.5" />
           </button>
@@ -123,47 +109,8 @@ export function FilterDrawer({
               onChange={(e) => onSetSurname(e.target.value)}
               placeholder="Add your family surname (optional)"
               maxLength={32}
-              className="w-full rounded-xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-sm text-[#1F1C19] placeholder:text-[#A99E93] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
+              className="w-full rounded-xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-sm text-[#1F1C19] placeholder:text-[#A99E93] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
             />
-          </section>
-
-          {/* Gender */}
-          <section>
-            <h3 className="mb-2 text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-              Gender
-            </h3>
-            <div
-              ref={genderSlider.containerRef}
-              role="group"
-              aria-label="Filter by gender"
-              className="relative grid grid-cols-4 overflow-hidden rounded-xl border border-[#E3D9CB] bg-white p-1 dark:border-[#362F2A] dark:bg-[#241F1C]"
-            >
-              <span
-                aria-hidden="true"
-                style={genderSlider.indicatorStyle}
-                className={`pointer-events-none absolute top-0 left-0 z-0 rounded-lg shadow-xs ${
-                  genderSlider.animated ? 'sliding-pill' : ''
-                } ${GENDER_PILL_TONE[filters.gender]}`}
-              />
-              {GENDER_OPTIONS.map((g) => {
-                const active = filters.gender === g.id;
-                return (
-                  <button
-                    key={g.id}
-                    ref={genderSlider.setItemRef(g.id)}
-                    type="button"
-                    onClick={() => onUpdateFilters({ gender: g.id })}
-                    className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
-                      active
-                        ? 'text-white dark:text-[#1A1614]'
-                        : 'text-[#4E463F] hover:text-[#1F1C19] dark:text-[#DDD4CA] dark:hover:text-[#F4EFE9]'
-                    }`}
-                  >
-                    {g.label}
-                  </button>
-                );
-              })}
-            </div>
           </section>
 
           {/* Cultural Regions */}
@@ -186,7 +133,7 @@ export function FilterDrawer({
             <div className="grid grid-cols-1 gap-2">
               {REGIONS.map((region) => {
                 const active = filters.regions.includes(region.id);
-                const count = REGION_COUNTS[region.id] ?? 0;
+                const count = (regionCounts ?? REGION_COUNTS)[region.id] ?? 0;
                 return (
                   <button
                     key={region.id}
@@ -194,16 +141,16 @@ export function FilterDrawer({
                     onClick={() => toggleRegion(region.id)}
                     className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 active:scale-[0.985] cursor-pointer ${
                       active
-                        ? 'border-[#1F1C19] bg-[#1F1C19] text-[#FAF7F2] shadow-xs dark:border-[#F2EAE0] dark:bg-[#F2EAE0] dark:text-[#1A1614]'
-                        : 'border-[#E6DDD0] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
+                        ? 'border-[#1F1C19] bg-[#1F1C19] text-[#FAF7F2] shadow-xs dark:border-[#F2EAE0] dark:bg-[#F2EAE0] dark:text-[#181818]'
+                        : 'border-[#E6DDD0] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A]'
                     }`}
                   >
                     <span className="min-w-0 truncate pr-2 text-xs font-semibold">{region.label}</span>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors duration-200 ${
                         active
-                          ? 'bg-white/15 text-white dark:bg-[#1A1614]/12 dark:text-[#1A1614]'
-                          : 'bg-[#F4EEE5] text-[#6A6056] dark:bg-[#312A25] dark:text-[#CFC5BA]'
+                          ? 'bg-white/15 text-white dark:bg-[#181818]/12 dark:text-[#181818]'
+                          : 'bg-[#F4EEE5] text-[#6A6056] dark:bg-[#2E2E2E] dark:text-[#CFC5BA]'
                       }`}
                     >
                       {count}
@@ -241,7 +188,7 @@ export function FilterDrawer({
                     className={`rounded-lg border py-1.5 text-xs font-semibold transition-all duration-200 active:scale-90 cursor-pointer ${
                       active
                         ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs shadow-[#E06354]/20'
-                        : 'border-[#E5DCD0] bg-white text-[#4E463F] hover:border-[#C9BBA8] dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#DDD4CA] dark:hover:border-[#524840]'
+                        : 'border-[#E5DCD0] bg-white text-[#4E463F] hover:border-[#C9BBA8] dark:border-[#303030] dark:bg-[#222222] dark:text-[#DDD4CA] dark:hover:border-[#4A4A4A]'
                     }`}
                   >
                     {letter}
@@ -253,20 +200,20 @@ export function FilterDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-3 border-t border-[#EAE2D6] bg-[#FAF7F2] px-5 py-4 dark:border-[#2E2823] dark:bg-[#1A1614]">
+        <div className="flex items-center gap-3 border-t border-[#EAE2D6] bg-[#FAF7F2] px-5 py-4 dark:border-[#292929] dark:bg-[#181818]">
           <button
             type="button"
             onClick={onResetFilters}
-            className="rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#5C534B] transition-all duration-200 hover:text-[#1F1C19] active:scale-95 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#CFC5BA] dark:hover:border-[#524840] dark:hover:text-[#F4EFE9] cursor-pointer"
+            className="rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#5C534B] transition-all duration-200 hover:text-[#1F1C19] active:scale-95 dark:border-[#303030] dark:bg-[#222222] dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
           >
             Reset Filters
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl bg-[#1F1C19] py-2.5 text-sm font-semibold text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#322D28] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
+            className="flex-1 rounded-xl bg-[#1F1C19] py-2.5 text-sm font-semibold text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#322D28] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
           >
-            Show {deckRemainingCount.toLocaleString()} Names
+            Show {matchingCount.toLocaleString()} {matchingCount === 1 ? 'Name' : 'Names'}
           </button>
         </div>
       </aside>

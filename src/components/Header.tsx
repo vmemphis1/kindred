@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Compass, Heart, Search, SlidersHorizontal, Sparkles, User } from 'lucide-react';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import type { AccountUser, GenderFilter, SyncStatus } from '../types';
@@ -43,8 +42,6 @@ const GENDER_PILL_TONE: Record<GenderFilter, string> = {
   unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
 };
 
-type PillPhase = 'idle-visible' | 'entering' | 'exiting' | 'hidden';
-
 export function Header({
   activeTab,
   onSelectTab,
@@ -61,15 +58,6 @@ export function Header({
   onOpenAccount,
 }: HeaderProps) {
   const isDiscover = activeTab === 'discover';
-  const [prevIsDiscover, setPrevIsDiscover] = useState(isDiscover);
-  const [genderPillPhase, setGenderPillPhase] = useState<PillPhase>(
-    isDiscover ? 'idle-visible' : 'hidden',
-  );
-
-  if (prevIsDiscover !== isDiscover) {
-    setPrevIsDiscover(isDiscover);
-    setGenderPillPhase(isDiscover ? 'entering' : 'exiting');
-  }
 
   const navSlider = useSlidingIndicator<HTMLElement>(activeTab, [
     shortlistCount,
@@ -78,26 +66,12 @@ export function Header({
   const desktopGenderSlider = useSlidingIndicator<HTMLDivElement>(gender, [isDiscover]);
   const mobileGenderSlider = useSlidingIndicator<HTMLDivElement>(gender, [isDiscover]);
 
-  const genderPillAnimClass =
-    genderPillPhase === 'entering'
-      ? 'animate-pill-bounce-in'
-      : genderPillPhase === 'exiting'
-        ? 'animate-pill-bounce-out pointer-events-none'
-        : genderPillPhase === 'hidden'
-          ? 'opacity-0 pointer-events-none scale-[0.84]'
-          : '';
-
-  const handleGenderAnimEnd = (e: React.AnimationEvent<HTMLDivElement>) => {
-    if (e.currentTarget !== e.target) return;
-    if (genderPillPhase === 'entering') {
-      setGenderPillPhase('idle-visible');
-    } else if (genderPillPhase === 'exiting') {
-      setGenderPillPhase('hidden');
-    }
-  };
+  const genderPillVisibilityClass = isDiscover
+    ? 'opacity-100'
+    : 'opacity-0 pointer-events-none';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md dark:border-[#2E2823]/90 dark:bg-[#161311]/88">
+    <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/80 bg-[#FAF7F2]/88 backdrop-blur-md dark:border-[#292929]/90 dark:bg-[#141414]/88">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-3 md:grid md:gap-x-6 md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]">
         {/* Brand */}
         <button
@@ -117,7 +91,7 @@ export function Header({
         <nav
           ref={navSlider.containerRef}
           aria-label="Main navigation"
-          className="relative hidden items-center gap-1 overflow-hidden rounded-full border border-[#E7DFD3] bg-white/85 p-1 shadow-xs md:flex md:justify-self-center dark:border-[#352E29] dark:bg-[#211D1A]/90"
+          className="relative hidden items-center gap-1 overflow-hidden rounded-full border border-[#E7DFD3] bg-white/85 p-1 shadow-xs md:flex md:justify-self-center dark:border-[#2E2E2E] dark:bg-[#1E1E1E]/90"
         >
           <span
             aria-hidden="true"
@@ -137,7 +111,7 @@ export function Header({
             onClick={() => onSelectTab('discover')}
             className={`relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.97] cursor-pointer ${
               activeTab === 'discover'
-                ? 'text-[#FAF7F2] dark:text-[#1A1614]'
+                ? 'text-[#FAF7F2] dark:text-[#181818]'
                 : 'text-[#6A6158] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
             }`}
           >
@@ -193,7 +167,7 @@ export function Header({
             onClick={() => onSelectTab('explore')}
             className={`relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.97] cursor-pointer ${
               activeTab === 'explore'
-                ? 'text-[#FAF7F2] dark:text-[#1A1614]'
+                ? 'text-[#FAF7F2] dark:text-[#181818]'
                 : 'text-[#6A6158] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
             }`}
           >
@@ -208,14 +182,13 @@ export function Header({
 
         {/* Right Controls: Gender quick toggle + Filters */}
         <div className="flex items-center gap-2 md:justify-self-end">
-          {/* Desktop Gender Pill: stays in layout so the center nav never shifts horizontally, and bounces in on Discover */}
+          {/* Desktop Gender Pill: stays in layout so the center nav never shifts horizontally */}
           <div
             ref={desktopGenderSlider.containerRef}
             role="group"
             aria-label="Filter by baby gender"
             aria-hidden={!isDiscover}
-            onAnimationEnd={handleGenderAnimEnd}
-            className={`relative hidden items-center overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 lg:flex dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillAnimClass}`}
+            className={`relative hidden items-center overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 transition-opacity duration-200 ease-out lg:flex dark:border-[#2E2E2E] dark:bg-[#1E1E1E] ${genderPillVisibilityClass}`}
           >
             <span
               aria-hidden="true"
@@ -235,7 +208,7 @@ export function Header({
                   onClick={() => onSelectGender(opt.id)}
                   className={`relative z-10 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                     active
-                      ? 'text-white dark:text-[#1A1614]'
+                      ? 'text-white dark:text-[#181818]'
                       : 'text-[#6E655D] hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9]'
                   }`}
                 >
@@ -245,32 +218,12 @@ export function Header({
             })}
           </div>
 
-          {/* Mobile Shortlist pill (quick jump) */}
-          <button
-            type="button"
-            onClick={() => onSelectTab(activeTab === 'shortlist' ? 'discover' : 'shortlist')}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 md:hidden cursor-pointer ${
-              activeTab === 'shortlist'
-                ? 'border-[#E06354] bg-[#E06354] text-white'
-                : 'border-[#E7DFD3] bg-white text-[#1F1C19] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9]'
-            }`}
-          >
-            <Heart
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                activeTab === 'shortlist'
-                  ? 'fill-current scale-105'
-                  : 'fill-[#E06354] text-[#E06354] dark:fill-[#ED7365] dark:text-[#ED7365]'
-              } ${shortlistPulse ? 'animate-pulse-pop' : ''}`}
-            />
-            <span>{shortlistCount}</span>
-          </button>
-
           {/* Filters button */}
           <button
             type="button"
             onClick={onOpenFilters}
             aria-label="Open culture and name filters"
-            className="relative flex items-center gap-1.5 rounded-full border border-[#E4DACE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:border-[#CBBDAE] hover:bg-[#FCFBF9] active:scale-95 cursor-pointer dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]"
+            className="relative flex items-center gap-1.5 rounded-full border border-[#E4DACE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:border-[#CBBDAE] hover:bg-[#FCFBF9] active:scale-95 cursor-pointer dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#6E655D] dark:text-[#A99E93]" />
             <span className="hidden sm:inline">Filters</span>
@@ -293,8 +246,8 @@ export function Header({
               title={user ? `${user.displayName} — Account & Sync` : 'Sign in to sync'}
               className={`relative flex items-center gap-1.5 rounded-full border transition-all duration-200 active:scale-95 cursor-pointer ${
                 user
-                  ? 'border-[#E4DACE] bg-white p-0.5 pr-0.5 sm:pr-2.5 md:pr-0.5 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840]'
-                  : 'border-[#E4DACE] bg-white px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] hover:bg-[#FCFBF9] dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]'
+                  ? 'border-[#E4DACE] bg-white p-0.5 pr-0.5 sm:pr-2.5 md:pr-0.5 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A]'
+                  : 'border-[#E4DACE] bg-white px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[#1F1C19] shadow-2xs hover:border-[#CBBDAE] hover:bg-[#FCFBF9] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929]'
               }`}
             >
               {user ? (
@@ -302,7 +255,7 @@ export function Header({
                   <span className="relative flex h-6.5 w-6.5 items-center justify-center rounded-full bg-[#E06354] text-[10px] font-bold text-[#FAF7F2]">
                     {getInitials(user.displayName)}
                     <span
-                      className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-[#211D1A] ${
+                      className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-[#1E1E1E] ${
                         syncStatus === 'syncing'
                           ? 'bg-[#D4942A] animate-pulse'
                           : syncStatus === 'error' || syncStatus === 'offline'
@@ -324,10 +277,10 @@ export function Header({
         </div>
       </div>
 
-      {/* Compact gender bar when on Discover (below lg): smoothly expands and bounces pill in */}
+      {/* Compact gender bar when on Discover (below lg): smoothly expands without bounce */}
       <div
         aria-hidden={!isDiscover}
-        className={`collapsible-grid grid border-[#EFE8DC] bg-[#FAF7F2]/95 lg:hidden dark:border-[#2C2621] dark:bg-[#161311]/95 ${
+        className={`collapsible-grid grid border-[#EFE8DC] bg-[#FAF7F2]/95 lg:hidden dark:border-[#282828] dark:bg-[#141414]/95 ${
           isDiscover
             ? 'grid-rows-[1fr] border-t opacity-100'
             : 'grid-rows-[0fr] border-t-0 opacity-0 pointer-events-none'
@@ -339,8 +292,7 @@ export function Header({
               ref={mobileGenderSlider.containerRef}
               role="group"
               aria-label="Filter by baby gender"
-              onAnimationEnd={handleGenderAnimEnd}
-              className={`relative grid w-full max-w-xs grid-cols-4 overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 dark:border-[#352E29] dark:bg-[#211D1A] ${genderPillAnimClass}`}
+              className={`relative grid w-full max-w-xs grid-cols-4 overflow-hidden rounded-full border border-[#E7DFD3] bg-white p-0.5 transition-opacity duration-200 ease-out dark:border-[#2E2E2E] dark:bg-[#1E1E1E] ${genderPillVisibilityClass}`}
             >
               <span
                 aria-hidden="true"
@@ -360,7 +312,7 @@ export function Header({
                     onClick={() => onSelectGender(opt.id)}
                     className={`relative z-10 rounded-full py-2 text-xs sm:text-sm font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
                       active
-                        ? 'text-white dark:text-[#1A1614]'
+                        ? 'text-white dark:text-[#181818]'
                         : 'text-[#6E655D] dark:text-[#A99E93]'
                     }`}
                   >

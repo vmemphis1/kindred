@@ -437,10 +437,15 @@ export function useKindredStore(syncUserId: string | null = null) {
   }, []);
 
   const resetFilters = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      filters: { ...DEFAULT_FILTERS, gender: prev.filters.gender },
-    }));
+    setState((prev) => {
+      if (prev.filters.regions.length === 0 && prev.filters.letter === '') {
+        return prev;
+      }
+      return {
+        ...prev,
+        filters: { ...DEFAULT_FILTERS, gender: prev.filters.gender },
+      };
+    });
   }, []);
 
   const setSurname = useCallback((surname: string) => {
