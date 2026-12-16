@@ -1,6 +1,6 @@
 import type { WorkerEnv } from '../types';
 import { handleGoogleCallback, handleGoogleStart, isGoogleConfigured } from './google';
-import { errorResponse, jsonResponse, readJsonBody, verifySameOrigin } from './http';
+import { errorResponse, jsonResponse, networkGroup, readJsonBody, verifySameOrigin } from './http';
 import {
   handlePasskeyDelete,
   handlePasskeyLoginOptions,
@@ -63,6 +63,18 @@ export async function handleAuthRequest(
   }
   if (!verifySameOrigin(request)) {
     return errorResponse(403, 'Invalid request origin');
+  }
+
+  // Every passkey step writes to the database, and the first steps need no sign-in, so a script could
+  // otherwise use up the database's daily write allowance. Each network gets a fixed number per minute.
+  if (path.startsWith('/api/auth/passkey/') && env.AUTH_LIMITER) {
+    const address = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const { success } = await env.AUTH_LIMITER.limit({ key: networkGroup(address) });
+    if (!success) {
+      return jsonResponse({ error: 'Too many attempts. Please wait a minute and try again.' }, 429, {
+        'Retry-After': '60',
+      });
+    }
   }
 
   if (path === '/api/auth/logout' && method === 'POST') {
