@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Globe2, Heart, Search, X } from 'lucide-react';
+import { Heart, Search, X } from 'lucide-react';
 import { ALL_NAMES } from '../data/names';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { REGIONS, type BabyName, type CulturalRegion, type GenderFilter, type ShortlistEntry } from '../types';
@@ -65,17 +65,9 @@ export function ExploreView({ shortlist, surname, onToggleShortlist }: ExploreVi
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-14">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
-            Explore Global Names
-          </h1>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A7065] dark:text-[#A99E93]">
-          <Globe2 className="h-3.5 w-3.5" />
-          {matches.length.toLocaleString()} {matches.length === 1 ? 'result' : 'results'}
-        </span>
-      </div>
+      <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]">
+        Explore Global Names
+      </h1>
 
       {/* Search + Controls */}
       <div className="mt-5 space-y-3">

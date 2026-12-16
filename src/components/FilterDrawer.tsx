@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { Globe2, X } from 'lucide-react';
 import { REGION_COUNTS } from '../data/names';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
-import { REGIONS, type CulturalRegion, type FilterState, type GenderFilter } from '../types';
+import { REGIONS, type CulturalRegion, type FilterState } from '../types';
 
 interface FilterDrawerProps {
   isOpen: boolean;
@@ -18,20 +17,6 @@ interface FilterDrawerProps {
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'girl', label: 'Girl' },
-  { id: 'boy', label: 'Boy' },
-  { id: 'unisex', label: 'Unisex' },
-];
-
-const GENDER_PILL_TONE: Record<GenderFilter, string> = {
-  all: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  girl: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  boy: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-  unisex: 'bg-[#1F1C19] dark:bg-[#F2EAE0]',
-};
-
 export function FilterDrawer({
   isOpen,
   filters,
@@ -43,7 +28,6 @@ export function FilterDrawer({
   onSetSurname,
 }: FilterDrawerProps) {
   const { mounted, visible } = useAnimatedPresence(isOpen, 280);
-  const genderSlider = useSlidingIndicator<HTMLDivElement>(filters.gender, [mounted]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -125,45 +109,6 @@ export function FilterDrawer({
               maxLength={32}
               className="w-full rounded-xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-sm text-[#1F1C19] placeholder:text-[#A99E93] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#362F2A] dark:bg-[#241F1C] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
             />
-          </section>
-
-          {/* Gender */}
-          <section>
-            <h3 className="mb-2 text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-              Gender
-            </h3>
-            <div
-              ref={genderSlider.containerRef}
-              role="group"
-              aria-label="Filter by gender"
-              className="relative grid grid-cols-4 overflow-hidden rounded-xl border border-[#E3D9CB] bg-white p-1 dark:border-[#362F2A] dark:bg-[#241F1C]"
-            >
-              <span
-                aria-hidden="true"
-                style={genderSlider.indicatorStyle}
-                className={`pointer-events-none absolute top-0 left-0 z-0 rounded-lg shadow-xs ${
-                  genderSlider.animated ? 'sliding-pill' : ''
-                } ${GENDER_PILL_TONE[filters.gender]}`}
-              />
-              {GENDER_OPTIONS.map((g) => {
-                const active = filters.gender === g.id;
-                return (
-                  <button
-                    key={g.id}
-                    ref={genderSlider.setItemRef(g.id)}
-                    type="button"
-                    onClick={() => onUpdateFilters({ gender: g.id })}
-                    className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.96] cursor-pointer ${
-                      active
-                        ? 'text-white dark:text-[#1A1614]'
-                        : 'text-[#4E463F] hover:text-[#1F1C19] dark:text-[#DDD4CA] dark:hover:text-[#F4EFE9]'
-                    }`}
-                  >
-                    {g.label}
-                  </button>
-                );
-              })}
-            </div>
           </section>
 
           {/* Cultural Regions */}
