@@ -58,6 +58,7 @@ export function Header({
   onOpenAccount,
 }: HeaderProps) {
   const isDiscover = activeTab === 'discover';
+  const showFilters = activeTab === 'discover' || activeTab === 'explore';
 
   const navSlider = useSlidingIndicator<HTMLElement>(activeTab, [
     shortlistCount,
@@ -218,12 +219,16 @@ export function Header({
             })}
           </div>
 
-          {/* Filters button */}
+          {/* Filters button (Discover & Explore only; stays in layout so center nav never shifts) */}
           <button
             type="button"
             onClick={onOpenFilters}
             aria-label="Open culture and name filters"
-            className="relative flex items-center gap-1.5 rounded-full border border-[#E4DACE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:border-[#CBBDAE] hover:bg-[#FCFBF9] active:scale-95 cursor-pointer dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521]"
+            aria-hidden={!showFilters}
+            tabIndex={showFilters ? undefined : -1}
+            className={`relative flex items-center gap-1.5 rounded-full border border-[#E4DACE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1C19] shadow-2xs transition-all duration-200 hover:border-[#CBBDAE] hover:bg-[#FCFBF9] active:scale-95 cursor-pointer dark:border-[#362F2A] dark:bg-[#211D1A] dark:text-[#F4EFE9] dark:hover:border-[#524840] dark:hover:bg-[#2B2521] ${
+              showFilters ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#6E655D] dark:text-[#A99E93]" />
             <span className="hidden sm:inline">Filters</span>

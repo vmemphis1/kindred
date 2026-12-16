@@ -3,7 +3,7 @@ import { Sparkles, Undo2, X } from 'lucide-react';
 import { ALL_NAMES } from './data/names';
 import { useAuth } from './hooks/useAuth';
 import { useAnimatedPresence } from './hooks/useAnimatedPresence';
-import { useKindredStore } from './hooks/useKindredStore';
+import { matchesFilters, useKindredStore } from './hooks/useKindredStore';
 import { AccountModal } from './components/AccountModal';
 import { Header, type ActiveTab } from './components/Header';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -12,7 +12,7 @@ import { FilterDrawer } from './components/FilterDrawer';
 import { ShortlistView } from './components/ShortlistView';
 import { ExploreView } from './components/ExploreView';
 import { MobileNav } from './components/MobileNav';
-import type { BabyName, ShortlistEntry } from './types';
+import type { BabyName, GenderFilter, ShortlistEntry } from './types';
 
 interface ToastState {
   id: number;
@@ -34,6 +34,8 @@ export default function App() {
   const [tabDirection, setTabDirection] = useState<'left' | 'right' | null>(null);
   const activeTabRef = useRef<ActiveTab>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [exploreQuery, setExploreQuery] = useState('');
+  const [exploreGender, setExploreGender] = useState<GenderFilter>('all');
   const [accountOpen, setAccountOpen] = useState(false);
   const [shortlistPulse, setShortlistPulse] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -45,9 +47,31 @@ export default function App() {
     const prev = activeTabRef.current;
     if (prev === next) return;
     activeTabRef.current = next;
+    if (next === 'shortlist') {
+      setFiltersOpen(false);
+    }
     setTabDirection(TAB_ORDER[next] > TAB_ORDER[prev] ? 'right' : 'left');
     setActiveTab(next);
   }, []);
+
+  const { regions: filterRegions, letter: filterLetter } = store.state.filters;
+
+  const exploreMatches = useMemo(() => {
+    const q = exploreQuery.trim().toLowerCase();
+    const exploreFilters = {
+      gender: exploreGender,
+      regions: filterRegions,
+      letter: filterLetter,
+    };
+    return ALL_NAMES.filter((item) => {
+      if (!matchesFilters(item, exploreFilters)) return false;
+      if (q) {
+        const hay = `${item.name} ${item.origin} ${item.meaning} ${item.vibes.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }, [exploreQuery, exploreGender, filterRegions, filterLetter]);
 
   const genderCounts = useMemo(() => {
     let girl = 0;
@@ -244,8 +268,15 @@ export default function App() {
 
           {activeTab === 'explore' && (
             <ExploreView
+              matches={exploreMatches}
+              query={exploreQuery}
+              gender={exploreGender}
+              hasExtraFilters={store.activeExtraFilterCount > 0}
               shortlist={store.state.shortlist}
               surname={store.state.surname}
+              onQueryChange={setExploreQuery}
+              onGenderChange={setExploreGender}
+              onResetFilters={store.resetFilters}
               onToggleShortlist={store.toggleShortlistFromBrowse}
             />
           )}
@@ -264,7 +295,7 @@ export default function App() {
         isOpen={filtersOpen}
         filters={store.state.filters}
         surname={store.state.surname}
-        deckRemainingCount={store.deck.length}
+        matchingCount={activeTab === 'explore' ? exploreMatches.length : store.deck.length}
         onClose={() => setFiltersOpen(false)}
         onUpdateFilters={store.updateFilters}
         onResetFilters={store.resetFilters}
@@ -314,7 +345,7 @@ export default function App() {
         <div
           className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 transition-all duration-200 ease-out ${
             activeTab === 'discover'
-              ? 'bottom-[calc(8.75rem+var(--mobile-nav-pb))] md:bottom-34'
+              ? 'bottom-[calc(8.75rem+var(--mobile-nav-pb))] md:bottom-28'
               : 'bottom-[calc(3.625rem+var(--mobile-nav-pb))] md:bottom-6'
           } ${
             toast !== null

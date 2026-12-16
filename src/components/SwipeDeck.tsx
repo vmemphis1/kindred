@@ -248,7 +248,7 @@ export function SwipeDeck({
         })}
 
         {/* Floating Action Dock — Tinder/Bumble-style controls floating over the full-bleed canvas */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex flex-col items-center gap-3 px-6 sm:bottom-7 md:bottom-7">
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex items-center justify-center px-6 sm:bottom-7 md:bottom-8">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             {/* Undo */}
             <div ref={setActionButtonRef('undo')} className="will-change-transform">
@@ -303,27 +303,6 @@ export function SwipeDeck({
               </button>
             </div>
           </div>
-
-          {/* Quiet desktop shortcut legend */}
-          <p className="hidden items-center gap-2 text-[11px] font-medium tracking-wide text-[#85796D]/75 md:flex dark:text-[#9A8E82]/65">
-            <span>← Pass</span>
-            <span aria-hidden="true" className="opacity-45">
-              ·
-            </span>
-            <span>↑ Top Pick</span>
-            <span aria-hidden="true" className="opacity-45">
-              ·
-            </span>
-            <span>→ Shortlist</span>
-            <span aria-hidden="true" className="opacity-45">
-              ·
-            </span>
-            <span>P Hear</span>
-            <span aria-hidden="true" className="opacity-45">
-              ·
-            </span>
-            <span>Z Undo</span>
-          </p>
         </div>
       </div>
     </div>

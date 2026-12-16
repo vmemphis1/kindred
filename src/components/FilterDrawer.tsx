@@ -8,7 +8,7 @@ interface FilterDrawerProps {
   isOpen: boolean;
   filters: FilterState;
   surname: string;
-  deckRemainingCount: number;
+  matchingCount: number;
   onClose: () => void;
   onUpdateFilters: (updater: Partial<FilterState>) => void;
   onResetFilters: () => void;
@@ -21,7 +21,7 @@ export function FilterDrawer({
   isOpen,
   filters,
   surname,
-  deckRemainingCount,
+  matchingCount,
   onClose,
   onUpdateFilters,
   onResetFilters,
@@ -211,7 +211,7 @@ export function FilterDrawer({
             onClick={onClose}
             className="flex-1 rounded-xl bg-[#1F1C19] py-2.5 text-sm font-semibold text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#322D28] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#1A1614] dark:hover:bg-[#E4DACD] cursor-pointer"
           >
-            Show {deckRemainingCount.toLocaleString()} Names
+            Show {matchingCount.toLocaleString()} {matchingCount === 1 ? 'Name' : 'Names'}
           </button>
         </div>
       </aside>
