@@ -51,6 +51,15 @@ export function FilterDrawer({
     });
   };
 
+  const toggleLetter = (letter: string) => {
+    const exists = filters.letters.includes(letter);
+    onUpdateFilters({
+      letters: exists
+        ? filters.letters.filter((l) => l !== letter)
+        : [...filters.letters, letter].sort(),
+    });
+  };
+
   return (
     <div
       className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-280 ease-out ${
@@ -130,7 +139,7 @@ export function FilterDrawer({
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-2">
+            <div role="group" aria-label="Filter by cultures and regions" className="grid grid-cols-1 gap-2">
               {REGIONS.map((region) => {
                 const active = filters.regions.includes(region.id);
                 const count = (regionCounts ?? REGION_COUNTS)[region.id] ?? 0;
@@ -138,6 +147,7 @@ export function FilterDrawer({
                   <button
                     key={region.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleRegion(region.id)}
                     className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 active:scale-[0.985] cursor-pointer ${
                       active
@@ -161,30 +171,35 @@ export function FilterDrawer({
             </div>
           </section>
 
-          {/* Starting Letter */}
+          {/* Starting Letters */}
           <section>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
                 Starts With
               </h3>
-              {filters.letter && (
+              {filters.letters.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => onUpdateFilters({ letter: '' })}
+                  onClick={() => onUpdateFilters({ letters: [] })}
                   className="animate-pop-in text-xs font-semibold text-[#D95D4E] hover:underline dark:text-[#F07C6E] cursor-pointer"
                 >
                   Any letter
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
+            <div
+              role="group"
+              aria-label="Filter by starting letters"
+              className="grid grid-cols-7 gap-1.5"
+            >
               {ALPHABET.map((letter) => {
-                const active = filters.letter === letter;
+                const active = filters.letters.includes(letter);
                 return (
                   <button
                     key={letter}
                     type="button"
-                    onClick={() => onUpdateFilters({ letter: active ? '' : letter })}
+                    aria-pressed={active}
+                    onClick={() => toggleLetter(letter)}
                     className={`rounded-lg border py-1.5 text-xs font-semibold transition-all duration-200 active:scale-90 cursor-pointer ${
                       active
                         ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs shadow-[#E06354]/20'

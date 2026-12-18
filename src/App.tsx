@@ -61,7 +61,7 @@ export default function App() {
     [resetFilters],
   );
 
-  const { regions: filterRegions, letter: filterLetter } = store.state.filters;
+  const { regions: filterRegions, letters: filterLetters } = store.state.filters;
 
   const shortlistAllItems = useMemo(() => {
     const rows: ShortlistRow[] = [];
@@ -84,10 +84,10 @@ export default function App() {
     const shortlistFilters = {
       gender: 'all' as const,
       regions: filterRegions,
-      letter: filterLetter,
+      letters: filterLetters,
     };
     return shortlistAllItems.filter(({ item }) => matchesFilters(item, shortlistFilters));
-  }, [shortlistAllItems, filterRegions, filterLetter]);
+  }, [shortlistAllItems, filterRegions, filterLetters]);
 
   const shortlistVisibleItems = useMemo(() => {
     const list = shortlistDrawerFilteredItems.filter(({ entry, item }) => {
@@ -106,7 +106,7 @@ export default function App() {
     const exploreFilters = {
       gender: exploreGender,
       regions: filterRegions,
-      letter: filterLetter,
+      letters: filterLetters,
     };
     return ALL_NAMES.filter((item) => {
       if (!matchesFilters(item, exploreFilters)) return false;
@@ -116,7 +116,7 @@ export default function App() {
       }
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [exploreQuery, exploreGender, filterRegions, filterLetter]);
+  }, [exploreQuery, exploreGender, filterRegions, filterLetters]);
 
   const genderCounts = useMemo(() => {
     let girl = 0;

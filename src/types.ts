@@ -67,7 +67,7 @@ export interface SwipeAction {
 export interface FilterState {
   gender: GenderFilter;
   regions: CulturalRegion[]; // empty means all regions
-  letter: string; // '' means all letters
+  letters: string[]; // empty means all letters
 }
 
 export interface PersistedState {

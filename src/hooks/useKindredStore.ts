@@ -56,13 +56,13 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
     return false;
   }
 
-  if (filters.letter) {
+  if (filters.letters.length > 0) {
     const first = name.name
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .charAt(0)
       .toUpperCase();
-    if (first !== filters.letter.toUpperCase()) return false;
+    if (!filters.letters.some((l) => l.toUpperCase() === first)) return false;
   }
 
   return true;
@@ -438,7 +438,7 @@ export function useKindredStore(syncUserId: string | null = null) {
 
   const resetFilters = useCallback(() => {
     setState((prev) => {
-      if (prev.filters.regions.length === 0 && prev.filters.letter === '') {
+      if (prev.filters.regions.length === 0 && prev.filters.letters.length === 0) {
         return prev;
       }
       return {
@@ -606,7 +606,7 @@ export function useKindredStore(syncUserId: string | null = null) {
   const activeExtraFilterCount = useMemo(() => {
     let count = 0;
     if (state.filters.regions.length > 0) count++;
-    if (state.filters.letter) count++;
+    if (state.filters.letters.length > 0) count++;
     return count;
   }, [state.filters]);
 

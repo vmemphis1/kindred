@@ -155,7 +155,7 @@ export function SwipeDeck({
         </h2>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#6E655D] dark:text-[#A99E93]">
           {matchingPoolCount === 0
-            ? 'Try broadening your selected cultural regions or starting letter to discover more names.'
+            ? 'Try broadening your selected cultural regions or starting letters to discover more names.'
             : 'Take a look at your saved shortlist, adjust filters to explore more cultures, or bring back passed names for a second look.'}
         </p>
 

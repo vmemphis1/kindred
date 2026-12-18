@@ -17,7 +17,7 @@ const MAX_SURNAME_LENGTH = 32;
 export const DEFAULT_FILTERS: FilterState = {
   gender: 'all',
   regions: [],
-  letter: '',
+  letters: [],
 };
 
 export const DEFAULT_STATE: PersistedState = {
@@ -34,20 +34,38 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
   if (!raw || typeof raw !== 'object') return DEFAULT_STATE;
   const parsed = raw as Partial<PersistedState>;
 
-  const rawGender = parsed.filters?.gender;
-  const rawLetter =
-    typeof parsed.filters?.letter === 'string' ? parsed.filters.letter.trim().toUpperCase() : '';
+  const rawFilters = parsed.filters as
+    | (Partial<FilterState> & { letter?: unknown })
+    | undefined;
+  const rawGender = rawFilters?.gender;
+
+  let normalizedLetters: string[] = [];
+  if (Array.isArray(rawFilters?.letters)) {
+    normalizedLetters = Array.from(
+      new Set(
+        rawFilters.letters
+          .filter((l): l is string => typeof l === 'string')
+          .map((l) => l.trim().toUpperCase())
+          .filter((l) => /^[A-Z]$/.test(l)),
+      ),
+    ).sort();
+  } else if (typeof rawFilters?.letter === 'string') {
+    const legacyLetter = rawFilters.letter.trim().toUpperCase();
+    if (/^[A-Z]$/.test(legacyLetter)) {
+      normalizedLetters = [legacyLetter];
+    }
+  }
 
   const mergedFilters: FilterState = {
     gender: rawGender && VALID_GENDERS.has(rawGender) ? rawGender : 'all',
-    regions: Array.isArray(parsed.filters?.regions)
+    regions: Array.isArray(rawFilters?.regions)
       ? Array.from(
           new Set(
-            parsed.filters.regions.filter((r): r is CulturalRegion => VALID_REGIONS.has(r)),
+            rawFilters.regions.filter((r): r is CulturalRegion => VALID_REGIONS.has(r)),
           ),
         )
       : [],
-    letter: /^[A-Z]$/.test(rawLetter) ? rawLetter : '',
+    letters: normalizedLetters,
   };
 
   const validShortlist: Record<string, ShortlistEntry> = Object.create(null);
@@ -138,7 +156,7 @@ export function hasNonDefaultFilters(filters: FilterState): boolean {
   return (
     filters.gender !== 'all' ||
     filters.regions.length > 0 ||
-    filters.letter !== ''
+    filters.letters.length > 0
   );
 }
 
