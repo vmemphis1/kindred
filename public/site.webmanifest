@@ -4,8 +4,8 @@
   "description": "Discover baby names with meanings across 144+ cultural origins worldwide.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#E06354",
+  "background_color": "#F7F4EF",
+  "theme_color": "#4E6454",
   "icons": [
     {
       "src": "/icon-192.png",

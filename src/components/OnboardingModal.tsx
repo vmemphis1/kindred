@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import type { GenderFilter } from '../types';
 import { BrandMark } from './BrandMark';
 
@@ -12,130 +13,111 @@ interface OnboardingModalProps {
   onComplete: (gender: GenderFilter, surname: string) => void;
 }
 
-// Every gender option uses the same highlight, so no gender gets its own colour.
-const ACTIVE_OPTION =
-  'border-[#E06354] bg-[#FEF3F1] text-[#A83E31] ring-2 ring-[#E06354]/20 dark:border-[#E87263] dark:bg-[#E06354]/18 dark:text-[#F7A499] dark:ring-[#E06354]/25';
+const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'girl', label: 'Girl' },
+  { id: 'boy', label: 'Boy' },
+  { id: 'unisex', label: 'Unisex' },
+];
 
 export function OnboardingModal({
-  totalNames,
-  girlCount,
-  boyCount,
-  unisexCount,
   canSignIn,
   onOpenSignIn,
   onComplete,
 }: OnboardingModalProps) {
   const [selectedGender, setSelectedGender] = useState<GenderFilter>('all');
   const [surname, setSurname] = useState('');
+  const genderSlider = useSlidingIndicator<HTMLDivElement>(selectedGender);
 
   return (
-    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm dark:bg-black/70">
+    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 dark:bg-black/65">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="animate-modal-in relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl sm:p-8 dark:border-[#303030] dark:bg-[#1A1A1A]"
+        className="animate-modal-in relative max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[28px] border border-line bg-canvas px-6 py-8 paper-card sm:px-8 sm:py-9"
       >
-        <div className="relative text-center">
-          <BrandMark className="mx-auto mb-3 sm:mb-4 h-11 w-11 sm:h-13 sm:w-13 rounded-2xl shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15" />
+        <div className="text-center">
+          <BrandMark className="mx-auto h-9 w-9 text-rose" />
 
           <h1
             id="onboarding-title"
-            className="font-serif text-2xl sm:text-[34px] font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]"
+            className="mt-4 font-serif text-[30px] sm:text-[34px] font-normal leading-tight tracking-[-0.02em] text-ink"
           >
             Welcome to Kindred
           </h1>
+          <p className="mx-auto mt-2 max-w-[260px] text-[13px] leading-relaxed text-ink-secondary">
+            Discover baby names with meanings from around the world.
+          </p>
         </div>
 
-        {/* Gender picker */}
-        <div className="mt-4 sm:mt-6">
-          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-            {(
-              [
-                {
-                  id: 'girl',
-                  label: 'Girl',
-                  count: girlCount,
-                },
-                {
-                  id: 'boy',
-                  label: 'Boy',
-                  count: boyCount,
-                },
-                {
-                  id: 'all',
-                  label: 'All',
-                  count: totalNames,
-                },
-              ] as const
-            ).map((opt) => {
+        {/* Sleek single gender segmented pill */}
+        <div className="mt-6">
+          <div
+            ref={genderSlider.containerRef}
+            role="group"
+            aria-label="Choose name gender"
+            className="relative grid grid-cols-4 overflow-hidden rounded-full bg-subtle p-1"
+          >
+            <span
+              aria-hidden="true"
+              style={genderSlider.indicatorStyle}
+              className={`pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-surface shadow-xs ${
+                genderSlider.animated ? 'sliding-pill' : ''
+              }`}
+            />
+            {GENDER_OPTIONS.map((opt) => {
               const active = selectedGender === opt.id;
               return (
                 <button
                   key={opt.id}
+                  ref={genderSlider.setItemRef(opt.id)}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedGender(opt.id)}
-                  className={`flex flex-col items-center justify-center rounded-2xl border px-2.5 py-2.5 sm:px-3 sm:py-3.5 text-center transition-all duration-200 active:scale-[0.96] cursor-pointer ${
-                    active
-                      ? `${ACTIVE_OPTION} -translate-y-0.5 shadow-sm`
-                      : 'border-[#E6DDD0] bg-white text-[#47403A] hover:-translate-y-0.5 hover:border-[#D4C7B7] dark:border-[#303030] dark:bg-[#232323] dark:text-[#DDD4CA] dark:hover:border-[#4A4A4A]'
+                  className={`relative z-10 rounded-full py-2 text-xs transition-colors duration-200 cursor-pointer ${
+                    active ? 'font-semibold text-ink' : 'font-medium text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  <span className="text-xs sm:text-sm font-semibold">{opt.label}</span>
-                  <span className="mt-0.5 text-[10px] sm:text-[11px] opacity-75">{opt.count.toLocaleString()}</span>
+                  {opt.label}
                 </button>
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setSelectedGender('unisex')}
-            className={`mt-2 sm:mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:py-2 text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
-              selectedGender === 'unisex'
-                ? ACTIVE_OPTION
-                : 'border-[#E6DDD0] bg-white/80 text-[#6E655D] hover:border-[#D4C7B7] dark:border-[#303030] dark:bg-[#232323]/85 dark:text-[#A99E93] dark:hover:border-[#4A4A4A]'
-            }`}
-          >
-            Unisex ({unisexCount})
-          </button>
         </div>
 
         {/* Optional surname preview */}
-        <div className="mt-4 sm:mt-5">
-          <label
-            htmlFor="onboarding-surname"
-            className="mb-1 sm:mb-1.5 block text-xs font-medium text-[#6E655D] dark:text-[#A99E93]"
-          >
-            Last name <span className="text-[#9E9388] dark:text-[#8E8378]">(optional)</span>
+        <div className="mt-4">
+          <label htmlFor="onboarding-surname" className="sr-only">
+            Last name (optional)
           </label>
           <input
             id="onboarding-surname"
             type="text"
             value={surname}
             onChange={(e) => setSurname(e.target.value)}
-            placeholder="Last name..."
+            placeholder="Last name (optional)"
             maxLength={32}
-            className="w-full rounded-xl border border-[#E4DACE] bg-white px-3.5 py-2 sm:py-2.5 text-sm text-[#1F1C19] placeholder:text-[#ACA297] focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#303030] dark:bg-[#232323] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
+            className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-center text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
           />
         </div>
 
-        {/* CTA */}
+        {/* Primary CTA */}
         <button
           type="button"
           onClick={() => onComplete(selectedGender, surname)}
-          className="mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-5 py-3 sm:py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#1F1C19]/15 transition-all hover:bg-[#342F2A] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#181818] dark:shadow-black/30 dark:hover:bg-[#E4DACD] cursor-pointer"
+          className="mt-5 flex w-full items-center justify-center rounded-full bg-sage-fill px-5 py-3 text-sm font-medium text-on-accent transition-[background-color,transform] duration-150 hover:bg-sage-hover active:scale-[0.98] cursor-pointer"
         >
-          Enter
+          Start Discovering
         </button>
 
         {canSignIn && onOpenSignIn && (
           <button
             type="button"
             onClick={onOpenSignIn}
-            className="mt-2.5 w-full py-1 text-center text-xs font-medium text-[#7A7065] transition-colors hover:text-[#1F1C19] dark:text-[#A99E93] dark:hover:text-[#F4EFE9] cursor-pointer"
+            className="mt-3 w-full py-1 text-center text-xs font-medium text-ink-secondary transition-colors hover:text-ink cursor-pointer"
           >
-            Already have an account? <span className="font-semibold underline">Sign in</span>
+            Sign in to sync
           </button>
         )}
       </div>

@@ -261,10 +261,11 @@ export function useSwipeController({
     if (!top) return;
     const handles = handlesMapRef.current.get(top.id);
     if (!handles) return;
-    const w = handles.root.offsetWidth || 390;
-    const h = handles.root.offsetHeight || 680;
-    const travelX = Math.max(380, Math.round(w * 1.02));
-    const travelY = Math.max(460, Math.round(h * 1.02));
+    const w = handles.root.offsetWidth || 356;
+    const h = handles.root.offsetHeight || 436;
+    const stageW = handles.root.parentElement?.parentElement?.offsetWidth || w;
+    const travelX = Math.min(680, Math.max(Math.round(w * 1.25), Math.round(stageW * 0.56)));
+    const travelY = Math.min(620, Math.max(460, Math.round(h * 1.25)));
     const horizSoftCapStart = Math.min(SOFT_CAP_START, 360 / travelX);
     const horizSoftCapMax = Math.min(1, horizSoftCapStart + 0.28);
     const upSoftCapStart = Math.min(UP_SOFT_CAP_START, 140 / travelY);
@@ -358,17 +359,17 @@ export function useSwipeController({
         }
       }
 
-      // Emerging next profile underneath: pure translate3d + opacity (no scale -> zero text re-rasterization)
+      // Emerging next card underneath: subtle 10px peek, pure translate3d + opacity
       const nextCard = cards[1];
       if (nextCard) {
         const backHandles = handlesMapRef.current.get(nextCard.id);
         if (backHandles) {
           const dp = clamp(deckProgress, 0, 1);
-          const ty = 14 * (1 - dp);
-          const op = dp <= 0.005 ? 0 : Math.min(1, 0.25 + 0.75 * dp);
+          const ty = 10 * (1 - dp);
+          const op = 0.65 + 0.35 * dp;
           backHandles.root.style.transform =
             ty < 0.05 ? 'translate3d(0px, 0px, 0)' : `translate3d(0px, ${ty.toFixed(1)}px, 0)`;
-          const nextOp = op <= 0.005 ? '0' : op >= 0.995 ? '1' : op.toFixed(2);
+          const nextOp = op >= 0.995 ? '1' : op.toFixed(2);
           if (backHandles.root.style.opacity !== nextOp) {
             backHandles.root.style.opacity = nextOp;
           }
@@ -463,8 +464,8 @@ export function useSwipeController({
           ? st.startP + (st.targetP * 0.14 - st.startP) * eased
           : st.startP + (st.targetP - st.startP) * eased;
 
-        // Keep top sheet 100% opaque as it slides cleanly off the clipped stage (zero full-screen alpha blend)
-        const curOpacity = st.reduced ? 1 - t : 1;
+        // Stay fully opaque during initial glide, fade gently near the tail on wide viewports
+        const curOpacity = st.reduced ? 1 - t : t > 0.62 ? 1 - (t - 0.62) / 0.38 : 1;
 
         const stampRampEnd = st.programmatic ? 0.24 : 0.28;
         const activeStamp = st.startStamp + (1 - st.startStamp) * smoothstep(0, stampRampEnd, t);
@@ -548,7 +549,7 @@ export function useSwipeController({
         const t = clamp((now - st.startTime) / st.durationMs, 0, 1);
         const eased = st.reduced ? t : easeOutQuart(t);
         const curP = st.startP * (1 - eased);
-        const curOpacity = st.reduced ? t : 1;
+        const curOpacity = st.reduced ? t : t < 0.25 ? t / 0.25 : 1;
         const curStamp = st.startStamp * (1 - smoothstep(st.fromRewind ? 0.05 : 0.22, 0.8, t));
         const stamps = {
           right: st.direction === 'right' ? curStamp : 0,

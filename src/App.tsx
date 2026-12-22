@@ -215,8 +215,6 @@ export default function App() {
       <Header
         activeTab={activeTab}
         onSelectTab={selectTab}
-        gender={store.state.filters.gender}
-        onSelectGender={store.setGender}
         shortlistCount={store.shortlistCount}
         mutualMatchCount={store.mutualMatchIds.length}
         activeExtraFilterCount={store.activeExtraFilterCount}
@@ -231,9 +229,9 @@ export default function App() {
       {/* Partner Import Banner */}
       {store.partnerImportBanner && (
         <div className="mx-auto mt-3 w-full max-w-xl px-4">
-          <div className="animate-toast-in flex items-center justify-between gap-3 rounded-2xl border border-[#B8DEC9] bg-[#EEF8F2] px-4 py-2.5 text-xs font-medium text-[#1D563B] shadow-xs dark:border-[#2E7D5B]/45 dark:bg-[#192B22] dark:text-[#A5DFC1]">
+          <div className="animate-toast-in flex items-center justify-between gap-3 rounded-2xl border border-sage/25 bg-sage-soft px-4 py-2.5 text-xs font-medium text-ink">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#2E7D5B] dark:text-[#57BA8E]" />
+              <Sparkles className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.8} />
               <span>{store.partnerImportBanner}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -243,7 +241,7 @@ export default function App() {
                   selectTab('shortlist');
                   store.dismissPartnerBanner();
                 }}
-                className="rounded-lg bg-[#2E7D5B] px-2.5 py-1 text-[11px] font-semibold text-white transition-all hover:bg-[#25664A] active:scale-95 dark:hover:bg-[#36916A] cursor-pointer"
+                className="rounded-full bg-sage-fill px-3 py-1 text-[11px] font-medium text-on-accent transition-colors hover:bg-sage-hover cursor-pointer"
               >
                 View Matches
               </button>
@@ -251,7 +249,7 @@ export default function App() {
                 type="button"
                 onClick={store.dismissPartnerBanner}
                 aria-label="Dismiss banner"
-                className="text-[#2E7D5B] hover:text-[#174630] dark:text-[#6EC7A0] dark:hover:text-[#CBEFDA] cursor-pointer"
+                className="text-ink-secondary transition-colors hover:text-ink cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -276,6 +274,8 @@ export default function App() {
             <SwipeDeck
               deck={store.deck}
               matchingPoolCount={store.matchingPoolCount}
+              gender={store.state.filters.gender}
+              onSelectGender={store.setGender}
               surname={store.state.surname}
               canUndo={store.state.history.length > 0}
               lastSwipe={store.state.history[store.state.history.length - 1]}
@@ -405,8 +405,8 @@ export default function App() {
         <div
           className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 transition-all duration-200 ease-out ${
             activeTab === 'discover'
-              ? 'bottom-[calc(8.75rem+var(--mobile-nav-pb))] md:bottom-28'
-              : 'bottom-[calc(3.625rem+var(--mobile-nav-pb))] md:bottom-6'
+              ? 'bottom-[calc(8.5rem+var(--mobile-nav-pb))] md:bottom-24'
+              : 'bottom-[calc(4.75rem+var(--mobile-nav-pb))] md:bottom-6'
           } ${
             toast !== null
               ? 'translate-y-0 scale-100 opacity-100'
@@ -416,10 +416,10 @@ export default function App() {
           <div
             key={renderedToast.id}
             role="status"
-            className={`animate-toast-in pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg ${
+            className={`animate-toast-in pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium shadow-lg ${
               renderedToast.tone === 'match'
-                ? 'bg-[#2E7D5B] text-white'
-                : 'bg-[#1F1C19] text-[#FAF7F2] dark:bg-[#F2EAE0] dark:text-[#181818]'
+                ? 'bg-sage-fill text-on-accent'
+                : 'bg-ink text-canvas dark:border dark:border-line-strong dark:bg-surface dark:text-ink'
             }`}
           >
             {renderedToast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
@@ -433,10 +433,10 @@ export default function App() {
                     setToast(null);
                   }
                 }}
-                className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-transform active:scale-95 cursor-pointer ${
+                className={`ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                   renderedToast.tone === 'match'
-                    ? 'bg-white/18 text-white hover:bg-white/28'
-                    : 'bg-white/18 text-white hover:bg-white/28 dark:bg-[#181818]/14 dark:text-[#181818] dark:hover:bg-[#181818]/22'
+                    ? 'bg-white/18 text-on-accent hover:bg-white/28'
+                    : 'bg-white/16 text-canvas hover:bg-white/26 dark:bg-subtle dark:text-ink dark:hover:bg-line'
                 }`}
               >
                 <Undo2 className="h-3 w-3" />

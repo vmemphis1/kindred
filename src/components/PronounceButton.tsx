@@ -4,17 +4,17 @@ import type { BabyName } from '../types';
 
 interface PronounceButtonProps {
   item: BabyName;
-  variant: 'pill' | 'inline';
+  variant: 'card' | 'inline';
   className?: string;
   shortcutHint?: string;
   tabIndex?: number;
 }
 
-// The ::after layer makes the tap area a little larger than the button looks, which helps on phones.
+// The ::after layer enlarges the tap area for comfortable mobile tapping.
 const VARIANT_CLASSES: Record<PronounceButtonProps['variant'], string> = {
-  pill: 'gap-2 rounded-full border border-[#1F1C19]/10 bg-white/82 px-4 py-2 text-xs sm:text-sm font-semibold tracking-wide text-[#4D453D] shadow-2xs hover:border-[#1F1C19]/18 hover:bg-white after:-inset-1.5 dark:border-white/10 dark:bg-white/[0.07] dark:text-[#DDD4CA] dark:hover:border-white/18 dark:hover:bg-white/[0.12]',
+  card: '-mx-2 gap-1.5 rounded-full px-2 py-1 text-[13px] font-normal tracking-wide text-ink-muted hover:bg-subtle/80 hover:text-ink after:-inset-x-1 after:-inset-y-1.5',
   inline:
-    '-mx-1.5 -my-1 gap-1 rounded-full px-1.5 py-1 hover:bg-[#F5EEE4] hover:text-[#1F1C19] after:-inset-x-0.5 after:-inset-y-2 dark:hover:bg-[#2B2B2B] dark:hover:text-[#F4EFE9]',
+    '-mx-1.5 -my-0.5 gap-1 rounded-full px-1.5 py-0.5 text-[11px] text-ink-muted hover:bg-subtle/80 hover:text-ink after:-inset-x-0.5 after:-inset-y-2',
 };
 
 export function PronounceButton({ item, variant, className = '', shortcutHint, tabIndex }: PronounceButtonProps) {
@@ -31,13 +31,14 @@ export function PronounceButton({ item, variant, className = '', shortcutHint, t
       aria-label={label}
       title={shortcutHint ? `${hint} (${shortcutHint})` : hint}
       tabIndex={tabIndex}
-      className={`relative inline-flex items-center transition-all duration-150 active:scale-95 cursor-pointer after:absolute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06354]/30 dark:focus-visible:ring-[#F07C6E]/40 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`relative inline-flex items-center transition-colors duration-150 cursor-pointer after:absolute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/30 ${VARIANT_CLASSES[variant]} ${className}`}
     >
       <Icon
         aria-hidden="true"
-        className={`h-3.5 w-3.5 shrink-0 text-[#E06354] dark:text-[#F07C6E] ${
+        className={`h-3.5 w-3.5 shrink-0 text-sage ${
           status === 'loading' ? 'motion-safe:animate-spin' : status === 'playing' ? 'motion-safe:animate-pulse' : ''
         }`}
+        strokeWidth={1.85}
       />
       <span>/{item.pronunciation}/</span>
     </button>
