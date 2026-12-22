@@ -346,10 +346,11 @@ export function useSwipeController({
               stampEl.style.opacity = nextOp;
             }
             if (clamped > 0) {
-              const s = 0.88 + 0.12 * clamped;
-              stampEl.style.transform = `translate3d(0, 0, 0) scale(${s.toFixed(3)})`;
-            } else if (stampEl.style.transform !== 'translate3d(0, 0, 0) scale(0.88)') {
-              stampEl.style.transform = 'translate3d(0, 0, 0) scale(0.88)';
+              const y = 6 * (1 - clamped);
+              const s = 0.96 + 0.04 * clamped;
+              stampEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+            } else if (stampEl.style.transform !== 'translate3d(0, 6px, 0) scale(0.96)') {
+              stampEl.style.transform = 'translate3d(0, 6px, 0) scale(0.96)';
             }
           };
 
