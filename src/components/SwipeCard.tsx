@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { Heart, Star, X } from 'lucide-react';
+import { Heart, X } from 'lucide-react';
 import type { BabyName } from '../types';
 import type { CardDomHandles } from '../hooks/useSwipeController';
 import { PronounceButton } from './PronounceButton';
@@ -145,44 +145,47 @@ export const SwipeCard = memo(function SwipeCard({
       {/* Static delicate botanical sprig baked directly into the stationery card */}
       <BotanicalSprig />
 
-      {/* Compositor-promoted decision stamps */}
+      {/* Compositor-promoted editorial decision seals */}
       {isTop && (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-5 top-5 z-20 flex items-center justify-between"
+            className="pointer-events-none absolute inset-x-6 top-5 z-20 flex items-center justify-between sm:inset-x-8 sm:top-6"
           >
-            <div className="-rotate-6">
-              <div
-                ref={rightStampRef}
-                className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full bg-sage-fill px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase"
-              >
-                <Heart className="h-3.5 w-3.5 fill-current" />
-                Shortlist
-              </div>
+            <div
+              ref={rightStampRef}
+              className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full border border-sage/35 bg-stamp-sage px-3.5 py-1.5 font-serif italic text-[15px] leading-none text-sage shadow-2xs"
+            >
+              <Heart className="h-3 w-3 shrink-0 fill-current" />
+              <span>Shortlist</span>
             </div>
 
-            <div className="rotate-6">
-              <div
-                ref={leftStampRef}
-                className="swipe-overlay-layer inline-flex items-center gap-1 rounded-full bg-rose px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase"
-              >
-                <X className="h-3.5 w-3.5 stroke-[2.6]" />
-                Pass
-              </div>
+            <div
+              ref={leftStampRef}
+              className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full border border-rose/35 bg-stamp-rose px-3.5 py-1.5 font-serif italic text-[15px] leading-none text-rose shadow-2xs"
+            >
+              <X className="h-3.5 w-3.5 shrink-0 stroke-[1.9]" />
+              <span>Pass</span>
             </div>
           </div>
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center"
+            className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center sm:top-6"
           >
             <div
               ref={upStampRef}
-              className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full bg-brass px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase whitespace-nowrap"
+              className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full border border-brass/45 bg-stamp-brass px-3.5 py-1.5 font-serif italic text-[15px] leading-none text-brass shadow-2xs whitespace-nowrap"
             >
-              <Star className="h-3.5 w-3.5 fill-current" />
-              Top Pick
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                className="h-3.5 w-3.5 shrink-0"
+              >
+                <path d="M8 1.5C8.55 5.4 9.6 6.45 14.5 8C9.6 9.55 8.55 10.6 8 14.5C7.45 10.6 6.4 9.55 1.5 8C6.4 6.45 7.45 5.4 8 1.5Z" />
+              </svg>
+              <span>Top Pick</span>
             </div>
           </div>
         </>

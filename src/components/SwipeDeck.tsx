@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, RotateCcw, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { pronounce } from '../hooks/usePronunciation';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
@@ -31,14 +31,27 @@ const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
   { id: 'unisex', label: 'Unisex' },
 ];
 
-const SPARKLE_VECTORS = [
-  { tx: '-56px', ty: '-52px', colorClass: 'bg-sage' },
-  { tx: '56px', ty: '-46px', colorClass: 'bg-brass' },
-  { tx: '-40px', ty: '40px', colorClass: 'bg-rose' },
-  { tx: '46px', ty: '34px', colorClass: 'bg-brass' },
-  { tx: '0px', ty: '-68px', colorClass: 'bg-sage' },
-  { tx: '-70px', ty: '-6px', colorClass: 'bg-brass' },
-  { tx: '68px', ty: '-8px', colorClass: 'bg-rose' },
+interface TopPickMote {
+  kind: 'star' | 'glint';
+  tx: string;
+  ty: string;
+  size: number;
+  delay: string;
+  rot: string;
+  scale: string;
+}
+
+const TOP_PICK_MOTES: TopPickMote[] = [
+  { kind: 'star', tx: '-64px', ty: '-36px', size: 11, delay: '15ms', rot: '-28deg', scale: '1' },
+  { kind: 'star', tx: '64px', ty: '-34px', size: 10, delay: '35ms', rot: '32deg', scale: '0.95' },
+  { kind: 'star', tx: '-28px', ty: '-66px', size: 9, delay: '50ms', rot: '-20deg', scale: '0.9' },
+  { kind: 'star', tx: '30px', ty: '-64px', size: 11, delay: '25ms', rot: '24deg', scale: '1' },
+  { kind: 'star', tx: '-76px', ty: '8px', size: 8, delay: '65ms', rot: '-40deg', scale: '0.85' },
+  { kind: 'star', tx: '76px', ty: '10px', size: 8, delay: '75ms', rot: '40deg', scale: '0.85' },
+  { kind: 'glint', tx: '-46px', ty: '-52px', size: 4, delay: '40ms', rot: '0deg', scale: '1' },
+  { kind: 'glint', tx: '48px', ty: '-50px', size: 4, delay: '60ms', rot: '0deg', scale: '1' },
+  { kind: 'glint', tx: '0px', ty: '-76px', size: 4, delay: '10ms', rot: '0deg', scale: '1' },
+  { kind: 'glint', tx: '-44px', ty: '26px', size: 3.5, delay: '85ms', rot: '0deg', scale: '0.9' },
 ];
 
 const DIRECTION_BY_DECISION: Record<SwipeAction['decision'], SwipeDirection> = {
@@ -64,8 +77,18 @@ export function SwipeDeck({
   onResetPassed,
   onGoToShortlist,
 }: SwipeDeckProps) {
-  const [sparkleKey, setSparkleKey] = useState(0);
+  const [topPickBurstKey, setTopPickBurstKey] = useState<number | null>(null);
+  const [starPulse, setStarPulse] = useState(false);
+  const burstTimerRef = useRef<number | null>(null);
+  const starTimerRef = useRef<number | null>(null);
   const genderSlider = useSlidingIndicator<HTMLDivElement>(gender);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+      if (starTimerRef.current) window.clearTimeout(starTimerRef.current);
+    };
+  }, []);
 
   const topCard = deck[0];
   const visibleCards = useMemo(() => deck.slice(0, 2), [deck]);
@@ -74,7 +97,19 @@ export function SwipeDeck({
     (item: BabyName, direction: SwipeDirection) => {
       const decision = direction === 'right' ? 'like' : direction === 'up' ? 'super' : 'pass';
       if (decision === 'super') {
-        setSparkleKey((k) => k + 1);
+        if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+        if (starTimerRef.current) window.clearTimeout(starTimerRef.current);
+
+        setTopPickBurstKey((k) => (k ?? 0) + 1);
+        setStarPulse(false);
+        requestAnimationFrame(() => setStarPulse(true));
+
+        burstTimerRef.current = window.setTimeout(() => {
+          setTopPickBurstKey(null);
+        }, 880);
+        starTimerRef.current = window.setTimeout(() => {
+          setStarPulse(false);
+        }, 520);
       }
       onSwipe(item, decision);
     },
@@ -262,24 +297,57 @@ export function SwipeDeck({
 
       {/* Full-Width Paint-Contained Swipe Stage */}
       <div className="swipe-stage relative isolate flex w-full flex-1 items-center justify-center overflow-hidden px-5 py-3 sm:py-4">
-        {/* Sparkle celebration on Top Pick */}
-        {sparkleKey > 0 && (
+        {/* Heirloom brass celebration in the upper wake of a Top Pick */}
+        {topPickBurstKey !== null && (
           <div
-            key={sparkleKey}
-            className="pointer-events-none absolute top-1/2 left-1/2 z-50"
+            key={topPickBurstKey}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[18%] left-1/2 z-50 sm:top-[20%]"
           >
-            {SPARKLE_VECTORS.map((vec, i) => (
-              <span
-                key={i}
-                style={
-                  {
-                    '--tx': vec.tx,
-                    '--ty': vec.ty,
-                  } as React.CSSProperties
-                }
-                className={`sparkle-particle absolute h-2 w-2 rounded-full ${vec.colorClass}`}
-              />
-            ))}
+            {/* Fine expanding brass hairline halo */}
+            <span className="top-pick-halo absolute top-0 left-0 h-14 w-14 rounded-full border border-brass/55" />
+
+            {/* Central 4-point brass star emblem */}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="top-pick-emblem absolute top-0 left-0 h-7 w-7 text-brass"
+            >
+              <path d="M12 2.2C12.82 8.1 14.4 9.68 21.8 12C14.4 14.32 12.82 15.9 12 21.8C11.18 15.9 9.6 14.32 2.2 12C9.6 9.68 11.18 8.1 12 2.2Z" />
+            </svg>
+
+            {/* Delicate upward arc of brass 4-point mini-stars and micro-glints */}
+            {TOP_PICK_MOTES.map((mote, i) => {
+              const style = {
+                '--tx': mote.tx,
+                '--ty': mote.ty,
+                '--delay': mote.delay,
+                '--rot': mote.rot,
+                '--s': mote.scale,
+                width: `${mote.size}px`,
+                height: `${mote.size}px`,
+              } as React.CSSProperties;
+
+              return mote.kind === 'star' ? (
+                <svg
+                  key={i}
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  style={style}
+                  className="top-pick-mote absolute top-0 left-0 text-brass"
+                >
+                  <path d="M8 1.5C8.55 5.4 9.6 6.45 14.5 8C9.6 9.55 8.55 10.6 8 14.5C7.45 10.6 6.4 9.55 1.5 8C6.4 6.45 7.45 5.4 8 1.5Z" />
+                </svg>
+              ) : (
+                <span
+                  key={i}
+                  style={style}
+                  className="top-pick-mote absolute top-0 left-0 rounded-full bg-brass/75"
+                />
+              );
+            })}
           </div>
         )}
 
@@ -348,9 +416,16 @@ export function SwipeDeck({
             onClick={() => handleTrigger('up')}
             aria-label="Mark as Top Pick"
             title="Top Pick (Up Arrow)"
-            className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-line bg-surface text-brass paper-btn transition-[transform,background-color,border-color,color] duration-150 hover:border-brass/40 hover:bg-brass-soft active:scale-92 cursor-pointer"
+            className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border text-brass paper-btn transition-[transform,background-color,border-color,color] duration-150 active:scale-92 cursor-pointer ${
+              starPulse
+                ? 'border-brass/50 bg-stamp-brass'
+                : 'border-line bg-surface hover:border-brass/40 hover:bg-brass-soft'
+            }`}
           >
-            <Star className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            <Star
+              className={`h-[18px] w-[18px] ${starPulse ? 'fill-current animate-heart-pop' : ''}`}
+              strokeWidth={1.9}
+            />
           </button>
         </div>
 

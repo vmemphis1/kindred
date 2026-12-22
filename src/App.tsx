@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sparkles, Undo2, X } from 'lucide-react';
+import { Sparkles, Star, Undo2, X } from 'lucide-react';
 import { ALL_NAMES, NAMES_BY_ID } from './data/names';
 import { useAuth } from './hooks/useAuth';
 import { useAnimatedPresence } from './hooks/useAnimatedPresence';
@@ -17,7 +17,7 @@ import type { BabyName, CulturalRegion, GenderFilter, ShortlistEntry } from './t
 interface ToastState {
   id: number;
   message: string;
-  tone?: 'default' | 'match';
+  tone?: 'default' | 'match' | 'top';
   undoEntry?: ShortlistEntry;
 }
 
@@ -131,7 +131,10 @@ export default function App() {
   }, []);
 
   const showToast = useCallback(
-    (message: string, opts?: { tone?: 'default' | 'match'; undoEntry?: ShortlistEntry }) => {
+    (
+      message: string,
+      opts?: { tone?: 'default' | 'match' | 'top'; undoEntry?: ShortlistEntry },
+    ) => {
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }
@@ -163,7 +166,7 @@ export default function App() {
             tone: 'match',
           });
         } else if (decision === 'super') {
-          showToast(`★ ${item.name} added to your Top Picks`);
+          showToast(`${item.name} saved to Top Picks`, { tone: 'top' });
         }
       }
     },
@@ -416,13 +419,18 @@ export default function App() {
           <div
             key={renderedToast.id}
             role="status"
-            className={`animate-toast-in pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium shadow-lg ${
+            className={`animate-toast-in pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium shadow-md ${
               renderedToast.tone === 'match'
                 ? 'bg-sage-fill text-on-accent'
-                : 'bg-ink text-canvas dark:border dark:border-line-strong dark:bg-surface dark:text-ink'
+                : renderedToast.tone === 'top'
+                  ? 'border border-brass/40 bg-stamp-brass text-ink'
+                  : 'bg-ink text-canvas dark:border dark:border-line-strong dark:bg-surface dark:text-ink'
             }`}
           >
             {renderedToast.tone === 'match' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
+            {renderedToast.tone === 'top' && (
+              <Star className="h-3.5 w-3.5 shrink-0 fill-current text-brass" />
+            )}
             <span>{renderedToast.message}</span>
             {renderedToast.undoEntry && (
               <button
