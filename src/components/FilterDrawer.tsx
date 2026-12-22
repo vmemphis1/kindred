@@ -62,42 +62,40 @@ export function FilterDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-280 ease-out ${
+      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-240 ease-out ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
-      {/* Backdrop click to close */}
+      {/* Backdrop click to close — flat dim without backdrop-blur */}
       <button
         type="button"
         aria-label="Close filters"
         onClick={onClose}
-        className="fixed inset-0 bg-[#1F1C19]/40 backdrop-blur-[2px] cursor-default dark:bg-black/65"
+        className="fixed inset-0 bg-black/35 cursor-default dark:bg-black/65"
       />
 
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="Filter baby names"
-        className={`relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E6DDD0] bg-[#FAF7F2] shadow-2xl transition-transform dark:border-[#2E2E2E] dark:bg-[#181818] ${
+        className={`relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-canvas shadow-2xl transition-transform ${
           visible
-            ? 'translate-x-0 duration-380 ease-[cubic-bezier(0.22,1,0.36,1)]'
-            : 'translate-x-full duration-250 ease-in'
+            ? 'translate-x-0 duration-320 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'translate-x-full duration-220 ease-in'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EAE2D6] px-5 py-4 dark:border-[#292929]">
-          <div>
-            <h2 className="font-serif text-xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-              Filters & Preferences
-            </h2>
-          </div>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-serif text-[22px] font-normal tracking-[-0.015em] text-ink">
+            Filters
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close filter drawer"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink cursor-pointer"
           >
-            <X className="h-4.5 w-4.5" />
+            <X className="h-4 w-4" strokeWidth={1.85} />
           </button>
         </div>
 
@@ -107,7 +105,7 @@ export function FilterDrawer({
           <section>
             <label
               htmlFor="filter-surname"
-              className="mb-2 block text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]"
+              className="mb-2 block text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase"
             >
               Last Name Preview
             </label>
@@ -118,28 +116,28 @@ export function FilterDrawer({
               onChange={(e) => onSetSurname(e.target.value)}
               placeholder="Add your family surname (optional)"
               maxLength={32}
-              className="w-full rounded-xl border border-[#E3D9CB] bg-white px-3.5 py-2.5 text-sm text-[#1F1C19] placeholder:text-[#A99E93] transition-colors focus:border-[#E06354] focus:outline-none focus:ring-2 focus:ring-[#E06354]/20 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E] dark:focus:ring-[#F07C6E]/25"
+              className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
             />
           </section>
 
           {/* Cultural Regions */}
           <section>
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-                <Globe2 className="h-3.5 w-3.5" />
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
+                <Globe2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                 Cultures & Regions
               </h3>
               {filters.regions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => onUpdateFilters({ regions: [] })}
-                  className="animate-pop-in text-xs font-semibold text-[#D95D4E] hover:underline dark:text-[#F07C6E] cursor-pointer"
+                  className="animate-pop-in text-xs font-medium text-sage hover:underline cursor-pointer"
                 >
                   All cultures
                 </button>
               )}
             </div>
-            <div role="group" aria-label="Filter by cultures and regions" className="grid grid-cols-1 gap-2">
+            <div role="group" aria-label="Filter by cultures and regions" className="grid grid-cols-1 gap-1.5">
               {REGIONS.map((region) => {
                 const active = filters.regions.includes(region.id);
                 const count = (regionCounts ?? REGION_COUNTS)[region.id] ?? 0;
@@ -149,18 +147,18 @@ export function FilterDrawer({
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleRegion(region.id)}
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 active:scale-[0.985] cursor-pointer ${
+                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                       active
-                        ? 'border-[#1F1C19] bg-[#1F1C19] text-[#FAF7F2] shadow-xs dark:border-[#F2EAE0] dark:bg-[#F2EAE0] dark:text-[#181818]'
-                        : 'border-[#E6DDD0] bg-white text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A]'
+                        ? 'border-sage-fill bg-sage-fill text-on-accent'
+                        : 'border-line bg-surface text-ink hover:border-line-strong'
                     }`}
                   >
-                    <span className="min-w-0 truncate pr-2 text-xs font-semibold">{region.label}</span>
+                    <span className="min-w-0 truncate pr-2 text-xs font-medium">{region.label}</span>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors duration-200 ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ${
                         active
-                          ? 'bg-white/15 text-white dark:bg-[#181818]/12 dark:text-[#181818]'
-                          : 'bg-[#F4EEE5] text-[#6A6056] dark:bg-[#2E2E2E] dark:text-[#CFC5BA]'
+                          ? 'bg-white/18 text-on-accent'
+                          : 'bg-subtle text-ink-secondary'
                       }`}
                     >
                       {count}
@@ -173,15 +171,15 @@ export function FilterDrawer({
 
           {/* Starting Letters */}
           <section>
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
                 Starts With
               </h3>
               {filters.letters.length > 0 && (
                 <button
                   type="button"
                   onClick={() => onUpdateFilters({ letters: [] })}
-                  className="animate-pop-in text-xs font-semibold text-[#D95D4E] hover:underline dark:text-[#F07C6E] cursor-pointer"
+                  className="animate-pop-in text-xs font-medium text-sage hover:underline cursor-pointer"
                 >
                   Any letter
                 </button>
@@ -200,10 +198,10 @@ export function FilterDrawer({
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleLetter(letter)}
-                    className={`rounded-lg border py-1.5 text-xs font-semibold transition-all duration-200 active:scale-90 cursor-pointer ${
+                    className={`rounded-lg border py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                       active
-                        ? 'border-[#E06354] bg-[#E06354] text-white shadow-xs shadow-[#E06354]/20'
-                        : 'border-[#E5DCD0] bg-white text-[#4E463F] hover:border-[#C9BBA8] dark:border-[#303030] dark:bg-[#222222] dark:text-[#DDD4CA] dark:hover:border-[#4A4A4A]'
+                        ? 'border-sage-fill bg-sage-fill text-on-accent'
+                        : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
                     }`}
                   >
                     {letter}
@@ -215,18 +213,18 @@ export function FilterDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-3 border-t border-[#EAE2D6] bg-[#FAF7F2] px-5 py-4 dark:border-[#292929] dark:bg-[#181818]">
+        <div className="flex items-center gap-2.5 border-t border-line bg-canvas px-5 py-4">
           <button
             type="button"
             onClick={onResetFilters}
-            className="rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#5C534B] transition-all duration-200 hover:text-[#1F1C19] active:scale-95 dark:border-[#303030] dark:bg-[#222222] dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
+            className="rounded-full border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink cursor-pointer"
           >
-            Reset Filters
+            Reset
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl bg-[#1F1C19] py-2.5 text-sm font-semibold text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#322D28] active:scale-[0.98] dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
+            className="flex-1 rounded-full bg-sage-fill py-2.5 text-sm font-medium text-on-accent transition-[background-color,transform] duration-150 hover:bg-sage-hover active:scale-[0.98] cursor-pointer tabular-nums"
           >
             Show {matchingCount.toLocaleString()} {matchingCount === 1 ? 'Name' : 'Names'}
           </button>

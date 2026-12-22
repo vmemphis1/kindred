@@ -1,11 +1,9 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Heart, Star, X } from 'lucide-react';
-import type { CardDomHandles } from '../hooks/useSwipeController';
 import type { BabyName } from '../types';
+import type { CardDomHandles } from '../hooks/useSwipeController';
 import { PronounceButton } from './PronounceButton';
-
-export type { SwipeDirection } from '../hooks/useSwipeController';
 
 export interface TopCardPointerHandlers {
   onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
@@ -19,22 +17,71 @@ interface SwipeCardProps {
   item: BabyName;
   surname: string;
   isTop: boolean;
-  stackIndex: number; // 0 = active full-bleed sheet, 1 = emerging next sheet
+  stackIndex: number;
   registerCard: (id: string, handles: CardDomHandles | null) => void;
   pointerHandlers?: TopCardPointerHandlers;
 }
-
-const GENDER_MARK: Record<BabyName['gender'], string> = {
-  girl: 'G',
-  boy: 'B',
-  unisex: 'U',
-};
 
 const GENDER_LABEL: Record<BabyName['gender'], string> = {
   girl: 'Girl',
   boy: 'Boy',
   unisex: 'Unisex',
 };
+
+function BotanicalSprig() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 112 112"
+      fill="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute right-3 bottom-3 h-24 w-24 sm:h-28 sm:w-28 text-sage/26 dark:text-sage/20"
+    >
+      <path
+        d="M18 98C42 78 66 56 88 22"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M84 26C86 17 91 12 99 10C99 19 94 25 84 26Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M72 44C62 41 56 35 55 26C65 28 71 34 72 44Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M66 51C76 49 85 52 91 59C81 62 72 59 66 51Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M52 65C41 62 34 55 33 46C43 48 50 55 52 65Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M46 73C56 71 65 74 71 82C61 85 52 82 46 73Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 85C22 83 16 77 14 69C23 70 30 76 32 85Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export const SwipeCard = memo(function SwipeCard({
   item,
@@ -52,33 +99,34 @@ export const SwipeCard = memo(function SwipeCard({
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-
     registerCard(item.id, {
       root,
-      rightStamp: rightStampRef.current,
-      leftStamp: leftStampRef.current,
-      upStamp: upStampRef.current,
+      rightStamp: isTop ? rightStampRef.current : null,
+      leftStamp: isTop ? leftStampRef.current : null,
+      upStamp: isTop ? upStampRef.current : null,
     });
-
     return () => {
       registerCard(item.id, null);
     };
   }, [item.id, isTop, registerCard]);
 
-  // Expressive editorial scale tailored to name length across mobile & desktop screens
   const nameLen = item.name.length;
   const nameSizeClass =
     nameLen <= 6
-      ? 'text-[62px] sm:text-[84px] md:text-[100px]'
-      : nameLen <= 10
-        ? 'text-[48px] sm:text-[68px] md:text-[82px]'
-        : 'text-[38px] sm:text-[54px] md:text-[66px]';
+      ? 'text-[48px] sm:text-[56px]'
+      : nameLen <= 9
+        ? 'text-[42px] sm:text-[50px]'
+        : nameLen <= 12
+          ? 'text-[36px] sm:text-[42px]'
+          : 'text-[30px] sm:text-[36px]';
 
   const cleanSurname = surname.trim();
 
   return (
     <div
       ref={rootRef}
+      role="article"
+      aria-label={`${item.name}, ${GENDER_LABEL[item.gender]}, ${item.origin}`}
       onPointerDown={isTop ? pointerHandlers?.onPointerDown : undefined}
       onPointerMove={isTop ? pointerHandlers?.onPointerMove : undefined}
       onPointerUp={isTop ? pointerHandlers?.onPointerUp : undefined}
@@ -88,115 +136,106 @@ export const SwipeCard = memo(function SwipeCard({
         zIndex: 20 - stackIndex * 10,
         touchAction: isTop ? 'none' : 'auto',
       }}
-      className={`absolute inset-0 select-none bg-[#FAF7F2] dark:bg-[#141414] ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-[26px] border border-line bg-surface paper-card select-none ${
         isTop
-          ? 'swipe-card-layer border-x border-[#1F1C19]/[0.07] dark:border-white/[0.08] cursor-grab active:cursor-grabbing'
+          ? 'swipe-card-layer cursor-grab active:cursor-grabbing'
           : 'swipe-card-layer-back pointer-events-none'
       }`}
     >
-      {/* Static sculptural gender watermark — baked directly into the sheet with zero extra GPU layer */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-12 right-5 sm:top-12 sm:right-[7%] md:right-[10%] z-0 select-none font-serif text-[230px] sm:text-[340px] md:text-[430px] leading-none font-bold tracking-tighter text-[#1F1C19]/[0.045] dark:text-[#F4EFE9]/[0.036]"
-      >
-        {GENDER_MARK[item.gender]}
-      </div>
+      {/* Static delicate botanical sprig baked directly into the stationery card */}
+      <BotanicalSprig />
 
-      {/* Compact, compositor-promoted floating decision badges on the active sheet */}
+      {/* Compositor-promoted decision stamps */}
       {isTop && (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 md:top-18 z-20 mx-auto flex max-w-5xl justify-between px-6 sm:px-8 md:px-10"
+            className="pointer-events-none absolute inset-x-5 top-5 z-20 flex items-center justify-between"
           >
-            {/* SHORTLIST Badge */}
             <div className="-rotate-6">
               <div
                 ref={rightStampRef}
-                className="swipe-overlay-layer inline-flex items-center gap-2 rounded-full bg-[#2E7D5B] px-4 py-2 text-xs sm:text-sm font-extrabold tracking-[0.12em] text-white uppercase shadow-md shadow-[#2E7D5B]/20 dark:bg-[#3FA879] dark:text-[#0E1E16]"
+                className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full bg-sage-fill px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase"
               >
-                <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+                <Heart className="h-3.5 w-3.5 fill-current" />
                 Shortlist
               </div>
             </div>
 
-            {/* PASS Badge */}
             <div className="rotate-6">
               <div
                 ref={leftStampRef}
-                className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full bg-[#C45549] px-4 py-2 text-xs sm:text-sm font-extrabold tracking-[0.12em] text-white uppercase shadow-md shadow-[#C45549]/20 dark:bg-[#E87164] dark:text-[#230E0C]"
+                className="swipe-overlay-layer inline-flex items-center gap-1 rounded-full bg-rose px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase"
               >
-                <X className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.8]" />
+                <X className="h-3.5 w-3.5 stroke-[2.6]" />
                 Pass
               </div>
             </div>
           </div>
 
-          {/* TOP PICK Badge — blooms cleanly in the open upper canvas */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-28 sm:top-32 md:top-36 z-20 flex justify-center"
+            className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center"
           >
             <div
               ref={upStampRef}
-              className="swipe-overlay-layer inline-flex items-center gap-2 rounded-full bg-[#D4942A] px-4.5 py-2 text-xs sm:text-sm font-extrabold tracking-[0.12em] text-white uppercase whitespace-nowrap shadow-md shadow-[#D4942A]/22 dark:bg-[#EBB34B] dark:text-[#241A08]"
+              className="swipe-overlay-layer inline-flex items-center gap-1.5 rounded-full bg-brass px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-on-accent uppercase whitespace-nowrap"
             >
-              <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+              <Star className="h-3.5 w-3.5 fill-current" />
               Top Pick
             </div>
           </div>
         </>
       )}
 
-      {/* Full-Bleed Editorial Content — clean lower-third composition */}
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col justify-between px-6 pt-5 pb-28 sm:px-8 sm:pt-7 sm:pb-34 md:px-10 md:pt-8 md:pb-38">
-        {/* Quiet Editorial Masthead — Origin only (gender is shown via background watermark) */}
-        <div className="flex items-center">
-          <span className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] text-[#5C534A] uppercase dark:text-[#C5BBB0]">
-            {item.origin}
-          </span>
-          <span className="sr-only">{GENDER_LABEL[item.gender]}</span>
+      {/* Top metadata row */}
+      <div className="relative z-10 flex items-center justify-between px-7 pt-6 sm:px-9 sm:pt-7">
+        <span className="text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
+          {GENDER_LABEL[item.gender]}
+        </span>
+      </div>
+
+      {/* Main editorial typography */}
+      <div className="relative z-10 flex flex-1 flex-col justify-center px-7 pb-8 sm:px-9 sm:pb-10">
+        <h2
+          className={`font-serif leading-[1.06] font-normal tracking-[-0.02em] text-ink ${nameSizeClass}`}
+        >
+          {item.name}
+        </h2>
+
+        {cleanSurname && (
+          <p className="mt-0.5 font-serif text-lg sm:text-xl font-normal text-ink-muted">
+            {item.name} {cleanSurname}
+          </p>
+        )}
+
+        <div className="mt-2">
+          <PronounceButton
+            item={item}
+            variant="card"
+            shortcutHint={isTop ? 'P' : undefined}
+            tabIndex={isTop ? undefined : -1}
+          />
         </div>
 
-        {/* Lower-Third Hero Portrait — Left-aligned typography directly on the canvas */}
-        <div className="mt-auto max-w-2xl pb-2 sm:pb-4">
-          <h2
-            className={`font-serif leading-[0.98] font-bold tracking-[-0.03em] text-[#1F1C19] dark:text-[#F4EFE9] ${nameSizeClass}`}
-          >
-            {item.name}
-          </h2>
+        <div aria-hidden="true" className="my-5 h-px w-8 bg-line-strong sm:my-6" />
 
-          {cleanSurname && (
-            <p className="mt-1.5 sm:mt-2 font-serif text-xl sm:text-3xl font-medium tracking-[-0.01em] text-[#7D7166] dark:text-[#9F9387]">
-              {item.name} {cleanSurname}
-            </p>
-          )}
+        <div className="max-w-[260px] sm:max-w-[290px]">
+          <p className="text-[11px] font-medium tracking-[0.04em] text-ink-muted">
+            Meaning
+          </p>
+          <p className="mt-1 font-serif text-[18px] sm:text-[20px] leading-[1.35] font-normal text-ink/90">
+            “{item.meaning}”
+          </p>
+        </div>
 
-          {/* Voice / Pronunciation Prompt Pill */}
-          <div className="mt-4 sm:mt-5">
-            <PronounceButton
-              item={item}
-              variant="pill"
-              shortcutHint={isTop ? 'P' : undefined}
-              tabIndex={isTop ? undefined : -1}
-            />
-          </div>
-
-          {/* Unboxed Poetic Meaning Statement */}
-          <div className="mt-6 sm:mt-8 max-w-xl">
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-px w-6 bg-[#1F1C19]/20 dark:bg-[#F4EFE9]/22"
-              />
-              <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-[#8D8073] uppercase dark:text-[#9A8E82]">
-                Meaning
-              </p>
-            </div>
-            <p className="mt-2 font-serif text-[21px] sm:text-[26px] md:text-[30px] leading-[1.3] font-medium tracking-[-0.01em] text-[#2B2622] dark:text-[#EDE6DD]">
-              “{item.meaning}”
-            </p>
-          </div>
+        <div className="mt-4">
+          <p className="text-[11px] font-medium tracking-[0.04em] text-ink-muted">
+            Origin
+          </p>
+          <p className="mt-0.5 text-[14px] sm:text-[15px] font-medium text-ink">
+            {item.origin}
+          </p>
         </div>
       </div>
     </div>

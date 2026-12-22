@@ -228,7 +228,7 @@ export function AccountModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C19]/45 p-4 backdrop-blur-sm transition-opacity duration-220 ease-out dark:bg-black/70 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 transition-opacity duration-200 ease-out dark:bg-black/65 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
@@ -243,36 +243,35 @@ export function AccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-modal-title"
-        className={`relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] sm:rounded-[28px] border border-[#E8DFD1] bg-[#FAF7F2] p-5 shadow-2xl transition-all sm:p-7 dark:border-[#303030] dark:bg-[#1A1A1A] ${
+        className={`relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] border border-line bg-canvas p-6 paper-card transition-all sm:p-7 ${
           visible
-            ? 'translate-y-0 scale-100 opacity-100 duration-320 ease-[cubic-bezier(0.22,1.18,0.36,1)]'
-            : 'translate-y-3 scale-95 opacity-0 duration-200 ease-in'
+            ? 'translate-y-0 scale-100 opacity-100 duration-260 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'translate-y-2 scale-97 opacity-0 duration-180 ease-in'
         }`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close account dialog"
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#5B524A] transition-all duration-200 hover:text-[#1F1C19] active:scale-90 dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
+          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink cursor-pointer"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.85} />
         </button>
 
         {!user ? (
-          /* Signed-out view */
           <div>
             <div className="text-center">
-              <BrandMark className="mx-auto mb-3 h-11 w-11 rounded-2xl shadow-md shadow-[#E06354]/25 dark:shadow-[#E06354]/15" />
+              <BrandMark className="mx-auto h-8 w-8 text-rose" />
               <h2
                 id="account-modal-title"
-                className="font-serif text-2xl font-semibold tracking-tight text-[#1F1C19] dark:text-[#F4EFE9]"
+                className="mt-3 font-serif text-[26px] font-normal tracking-[-0.02em] text-ink"
               >
                 Sync across devices
               </h2>
             </div>
 
             {!accountsEnabled ? (
-              <div className="mt-5 rounded-2xl border border-[#E6DDD0] bg-white p-4 text-center text-xs text-[#6E655D] dark:border-[#303030] dark:bg-[#222222] dark:text-[#A99E93]">
+              <div className="mt-5 rounded-2xl border border-line bg-surface p-4 text-center text-xs leading-relaxed text-ink-secondary">
                 Cloud accounts require the Kindred Worker with Cloudflare D1 enabled. Your names are
                 still saved locally in this browser.
               </div>
@@ -283,7 +282,7 @@ export function AccountModal({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={onSignInWithGoogle}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] shadow-2xs transition-all hover:border-[#CBBDAE] hover:bg-[#FCFBF9] disabled:opacity-50 dark:border-[#303030] dark:bg-[#232323] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#2B2B2B] cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-line-strong disabled:opacity-50 cursor-pointer"
                   >
                     <GoogleIcon />
                     Continue with Google
@@ -295,19 +294,19 @@ export function AccountModal({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={handlePasskeySignIn}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F1C19] px-4 py-3 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-sage-fill px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-sage-hover disabled:opacity-50 cursor-pointer"
                   >
                     {busyAction === 'passkey-login' ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
                     ) : (
-                      <KeyRound className="h-4 w-4" />
+                      <KeyRound className="h-4 w-4" strokeWidth={1.85} />
                     )}
                     Sign in with Passkey
                   </button>
                 )}
 
                 {passkeySupported && (
-                  <div className="pt-2">
+                  <div className="pt-1.5">
                     {!showCreatePasskey ? (
                       <button
                         type="button"
@@ -315,7 +314,7 @@ export function AccountModal({
                           setError(null);
                           setShowCreatePasskey(true);
                         }}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D8CCBC] bg-white/60 px-3 py-2.5 text-xs font-semibold text-[#5E544B] transition-colors hover:border-[#C2B29E] hover:text-[#1F1C19] dark:border-[#353535] dark:bg-[#222222]/60 dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-line-strong bg-transparent px-3 py-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-sage/50 hover:text-ink cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Create an account
@@ -323,11 +322,11 @@ export function AccountModal({
                     ) : (
                       <form
                         onSubmit={handlePasskeyCreateAccount}
-                        className="animate-pop-in rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#303030] dark:bg-[#222222]"
+                        className="animate-pop-in rounded-2xl border border-line bg-surface p-3.5"
                       >
                         <label
                           htmlFor="passkey-display-name"
-                          className="block text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]"
+                          className="block text-xs font-medium text-ink"
                         >
                           Create an account using a Passkey
                         </label>
@@ -340,12 +339,12 @@ export function AccountModal({
                             onChange={(e) => setNewDisplayName(e.target.value)}
                             placeholder="Your name (optional)"
                             maxLength={40}
-                            className="min-w-0 flex-1 rounded-xl border border-[#E3D9CB] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1F1C19] placeholder:text-[#A4988C] focus:border-[#E06354] focus:outline-none dark:border-[#353535] dark:bg-[#161616] dark:text-[#F4EFE9] dark:placeholder:text-[#8E8378] dark:focus:border-[#F07C6E]"
+                            className="min-w-0 flex-1 rounded-full border border-line bg-canvas px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-sage focus:outline-none"
                           />
                           <button
                             type="submit"
                             disabled={busyAction !== null}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#E06354] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#CF5546] disabled:opacity-50 dark:hover:bg-[#E87263] cursor-pointer"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sage-fill px-4 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-sage-hover disabled:opacity-50 cursor-pointer"
                           >
                             {busyAction === 'passkey-register' && (
                               <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
@@ -359,7 +358,7 @@ export function AccountModal({
                 )}
 
                 {!passkeySupported && !googleEnabled && (
-                  <p className="text-center text-xs text-[#7A7065] dark:text-[#A99E93]">
+                  <p className="text-center text-xs text-ink-secondary">
                     Passkeys are not supported in this browser and Google sign-in is not configured
                     yet.
                   </p>
@@ -370,17 +369,16 @@ export function AccountModal({
             {error && (
               <p
                 role="alert"
-                className="animate-pop-in mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
+                className="animate-pop-in mt-3 rounded-xl border border-rose/30 bg-rose-soft px-3 py-2 text-xs font-medium text-rose"
               >
                 {error}
               </p>
             )}
           </div>
         ) : (
-          /* Signed-in view */
           <div>
             <div className="flex items-center gap-3 pr-8">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E06354] font-serif text-base font-bold text-[#FAF7F2] shadow-sm shadow-[#E06354]/25">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-fill font-serif text-base font-medium text-on-accent">
                 {getInitials(user.displayName)}
               </div>
               <div className="min-w-0 flex-1">
@@ -392,12 +390,12 @@ export function AccountModal({
                       value={nameDraft}
                       onChange={(e) => setNameDraft(e.target.value)}
                       maxLength={40}
-                      className="min-w-0 flex-1 rounded-lg border border-[#DFD5C7] bg-white px-2.5 py-1 text-sm font-semibold text-[#1F1C19] focus:border-[#E06354] focus:outline-none dark:border-[#353535] dark:bg-[#222222] dark:text-[#F4EFE9] dark:focus:border-[#F07C6E]"
+                      className="min-w-0 flex-1 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-ink focus:border-sage focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={busyAction !== null}
-                      className="rounded-lg bg-[#1F1C19] px-2.5 py-1 text-xs font-semibold text-white dark:bg-[#F2EAE0] dark:text-[#181818] cursor-pointer"
+                      className="rounded-full bg-sage-fill px-3 py-1 text-xs font-medium text-on-accent hover:bg-sage-hover cursor-pointer"
                     >
                       Save
                     </button>
@@ -406,7 +404,7 @@ export function AccountModal({
                   <div className="flex items-center gap-1.5">
                     <h2
                       id="account-modal-title"
-                      className="truncate font-serif text-xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]"
+                      className="truncate font-serif text-xl font-normal text-ink"
                     >
                       {user.displayName}
                     </h2>
@@ -417,30 +415,30 @@ export function AccountModal({
                         setEditingName(true);
                       }}
                       aria-label="Edit display name"
-                      className="text-[#8C8177] hover:text-[#1F1C19] dark:text-[#9D9185] dark:hover:text-[#F4EFE9] cursor-pointer"
+                      className="text-ink-muted hover:text-ink cursor-pointer"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
                     </button>
                   </div>
                 )}
-                <p className="truncate text-xs text-[#7A7065] dark:text-[#A99E93]">
+                <p className="truncate text-xs text-ink-secondary">
                   {user.email ?? 'Passkey account'}
                 </p>
               </div>
             </div>
 
             {/* Cloud Sync Status */}
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-white px-4 py-3 dark:border-[#303030] dark:bg-[#222222]">
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
               <div className="flex items-center gap-2.5">
                 {syncStatus === 'syncing' ? (
-                  <LoaderCircle className="h-4 w-4 animate-spin text-[#D4942A] dark:text-[#EBB34B]" />
+                  <LoaderCircle className="h-4 w-4 animate-spin text-brass" />
                 ) : syncStatus === 'offline' || syncStatus === 'error' ? (
-                  <CloudOff className="h-4 w-4 text-[#C45549] dark:text-[#EA7B6E]" />
+                  <CloudOff className="h-4 w-4 text-rose" />
                 ) : (
-                  <Cloud className="h-4 w-4 text-[#2E7D5B] dark:text-[#57C995]" />
+                  <Cloud className="h-4 w-4 text-sage" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
+                  <p className="text-xs font-medium text-ink">
                     {syncStatus === 'syncing'
                       ? 'Syncing changes…'
                       : syncStatus === 'offline'
@@ -449,7 +447,7 @@ export function AccountModal({
                           ? 'Sync paused — will retry'
                           : 'Cloud sync active'}
                   </p>
-                  <p className="text-[11px] text-[#7A7065] dark:text-[#A99E93]">
+                  <p className="text-[11px] text-ink-secondary">
                     {lastSyncedAt ? `Last synced ${formatDate(lastSyncedAt)}` : 'Up to date'}
                   </p>
                 </div>
@@ -458,7 +456,7 @@ export function AccountModal({
                 type="button"
                 disabled={syncStatus === 'syncing'}
                 onClick={() => void onSyncNow()}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E4DACE] bg-[#FAF7F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#4E463F] hover:border-[#CBBDAE] hover:text-[#1F1C19] disabled:opacity-45 dark:border-[#353535] dark:bg-[#1A1A1A] dark:text-[#CFC5BA] dark:hover:border-[#4A4A4A] dark:hover:text-[#F4EFE9] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-3 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink disabled:opacity-45 cursor-pointer"
               >
                 <RefreshCw className={`h-3 w-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
                 Sync
@@ -467,27 +465,24 @@ export function AccountModal({
 
             {/* Sign-in Methods */}
             <div className="mt-5 space-y-3">
-              <h3 className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#6E655D] uppercase dark:text-[#A99E93]">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              <h3 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.8} />
                 Sign-in Methods
               </h3>
 
-              {/* Google row */}
               {(user.hasGoogle || googleEnabled) && (
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6DDD0] bg-white px-3.5 py-2.5 dark:border-[#303030] dark:bg-[#222222]">
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
                   <div className="flex items-center gap-2.5">
                     <GoogleIcon />
                     <div>
-                      <p className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-                        Google
-                      </p>
-                      <p className="text-[11px] text-[#7A7065] dark:text-[#A99E93]">
+                      <p className="text-xs font-medium text-ink">Google</p>
+                      <p className="text-[11px] text-ink-secondary">
                         {user.hasGoogle ? (user.email ?? 'Connected') : 'Add Google as a backup login'}
                       </p>
                     </div>
                   </div>
                   {user.hasGoogle ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F6EE] px-2.5 py-0.5 text-[10px] font-bold text-[#226B4A] dark:bg-[#2E7D5B]/25 dark:text-[#8FDAB4]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2.5 py-0.5 text-[10px] font-semibold text-sage">
                       <Check className="h-3 w-3" />
                       Connected
                     </span>
@@ -495,7 +490,7 @@ export function AccountModal({
                     <button
                       type="button"
                       onClick={onLinkGoogle}
-                      className="rounded-xl border border-[#DFD5C7] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#1F1C19] hover:border-[#CBBDAE] dark:border-[#353535] dark:bg-[#1A1A1A] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] cursor-pointer"
+                      className="rounded-full border border-line bg-canvas px-3 py-1 text-[11px] font-medium text-ink hover:border-line-strong cursor-pointer"
                     >
                       Connect
                     </button>
@@ -503,12 +498,11 @@ export function AccountModal({
                 </div>
               )}
 
-              {/* Passkeys card */}
-              <div className="rounded-2xl border border-[#E6DDD0] bg-white p-3.5 dark:border-[#303030] dark:bg-[#222222]">
+              <div className="rounded-2xl border border-line bg-surface p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <KeyRound className="h-4 w-4 text-[#E06354] dark:text-[#F07C6E]" />
-                    <span className="text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
+                    <KeyRound className="h-4 w-4 text-sage" strokeWidth={1.8} />
+                    <span className="text-xs font-medium text-ink">
                       Passkeys ({user.passkeys.length})
                     </span>
                   </div>
@@ -517,7 +511,7 @@ export function AccountModal({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={handleAddPasskey}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#1F1C19] px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] hover:bg-[#332E29] disabled:opacity-50 dark:bg-[#F2EAE0] dark:text-[#181818] dark:hover:bg-[#E4DACD] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full bg-sage-fill px-3 py-1 text-[11px] font-medium text-on-accent hover:bg-sage-hover disabled:opacity-50 cursor-pointer"
                     >
                       {busyAction === 'add-passkey' ? (
                         <LoaderCircle className="h-3 w-3 animate-spin" />
@@ -530,11 +524,11 @@ export function AccountModal({
                 </div>
 
                 {user.passkeys.length === 0 ? (
-                  <p className="mt-2 text-[11px] text-[#7A7065] dark:text-[#A99E93]">
+                  <p className="mt-2 text-[11px] text-ink-secondary">
                     Add a passkey for one-tap sign-in with Face ID, Touch ID, or iCloud Keychain.
                   </p>
                 ) : (
-                  <ul className="mt-2.5 divide-y divide-[#F3ECE2] dark:divide-[#2A2A2A]">
+                  <ul className="mt-2.5 divide-y divide-line">
                     {user.passkeys.map((pk) => (
                       <li
                         key={pk.id}
@@ -542,16 +536,16 @@ export function AccountModal({
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
+                            <span className="truncate text-xs font-medium text-ink">
                               {pk.label}
                             </span>
                             {pk.backedUp && (
-                              <span className="rounded-full bg-[#F4EEE6] px-1.5 py-0.2 text-[9px] font-semibold text-[#6A6056] dark:bg-[#2E2E2E] dark:text-[#CFC5BA]">
+                              <span className="rounded-full bg-subtle px-1.5 py-0.2 text-[9px] font-medium text-ink-secondary">
                                 Synced
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-[#8C8177] dark:text-[#9D9185]">
+                          <p className="text-[10px] text-ink-muted">
                             Added {formatDate(pk.createdAt)}
                           </p>
                         </div>
@@ -565,9 +559,9 @@ export function AccountModal({
                               : 'Add another passkey or connect Google before removing this one'
                           }
                           aria-label={`Remove ${pk.label} passkey`}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-[#9B8F83] transition-colors hover:bg-[#FDF1F0] hover:text-[#C45549] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#9B8F83] dark:text-[#8E8378] dark:hover:bg-[#D96B5E]/18 dark:hover:text-[#F08275] cursor-pointer disabled:cursor-not-allowed"
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-rose-soft hover:text-rose disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink-muted cursor-pointer disabled:cursor-not-allowed"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </button>
                       </li>
                     ))}
@@ -579,24 +573,23 @@ export function AccountModal({
             {error && (
               <p
                 role="alert"
-                className="animate-pop-in mt-3 rounded-xl border border-[#EED9D6] bg-[#FDF3F2] px-3 py-2 text-xs font-medium text-[#A23D43] dark:border-[#D96B5E]/35 dark:bg-[#342220] dark:text-[#F49C92]"
+                className="animate-pop-in mt-3 rounded-xl border border-rose/30 bg-rose-soft px-3 py-2 text-xs font-medium text-rose"
               >
                 {error}
               </p>
             )}
 
-            {/* Footer actions */}
-            <div className="mt-5 space-y-2 border-t border-[#EAE2D6] pt-4 dark:border-[#292929]">
+            <div className="mt-5 space-y-2 border-t border-line pt-4">
               <button
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => void handleSignOut()}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD5C7] bg-white px-4 py-2.5 text-xs font-semibold text-[#1F1C19] transition-colors hover:bg-[#F5EFE6] disabled:opacity-50 dark:border-[#303030] dark:bg-[#222222] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#2B2B2B] cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-subtle disabled:opacity-50 cursor-pointer"
               >
                 {busyAction === 'signout' ? (
                   <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.8} />
                 )}
                 Sign Out
               </button>
@@ -605,20 +598,20 @@ export function AccountModal({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="w-full py-1 text-center text-[11px] font-medium text-[#8C8177] hover:text-[#C45549] dark:text-[#9D9185] dark:hover:text-[#F08275] cursor-pointer"
+                  className="w-full py-1 text-center text-[11px] font-medium text-ink-muted hover:text-rose cursor-pointer"
                 >
                   Delete account
                 </button>
               ) : (
-                <div className="animate-pop-in rounded-xl border border-[#EED9D6] bg-[#FDF3F2] p-3 text-center dark:border-[#D96B5E]/35 dark:bg-[#342220]">
-                  <p className="text-xs font-semibold text-[#A23D43] dark:text-[#F49C92]">
+                <div className="animate-pop-in rounded-2xl border border-rose/30 bg-rose-soft p-3 text-center">
+                  <p className="text-xs font-medium text-rose">
                     Permanently delete your account?
                   </p>
                   <div className="mt-2.5 flex justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="rounded-lg border border-[#DFD5C7] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E463F] dark:border-[#353535] dark:bg-[#222222] dark:text-[#DDD4CA] cursor-pointer"
+                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -626,7 +619,7 @@ export function AccountModal({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => void handleDeleteAccount()}
-                      className="rounded-lg bg-[#C45549] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AE463B] disabled:opacity-50 cursor-pointer"
+                      className="rounded-full bg-rose px-3.5 py-1.5 text-xs font-medium text-on-accent hover:bg-rose-hover disabled:opacity-50 cursor-pointer"
                     >
                       {busyAction === 'delete-account' ? 'Deleting…' : 'Confirm Delete'}
                     </button>

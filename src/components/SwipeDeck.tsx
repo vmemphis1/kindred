@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Heart, RotateCcw, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { pronounce } from '../hooks/usePronunciation';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { useSwipeController, type SwipeDirection } from '../hooks/useSwipeController';
-import type { BabyName, SwipeAction } from '../types';
+import type { BabyName, GenderFilter, SwipeAction } from '../types';
 import { SwipeCard } from './SwipeCard';
 
 interface SwipeDeckProps {
   deck: BabyName[];
   matchingPoolCount: number;
+  gender: GenderFilter;
+  onSelectGender: (gender: GenderFilter) => void;
   surname: string;
   canUndo: boolean;
   lastSwipe?: SwipeAction;
@@ -21,14 +24,21 @@ interface SwipeDeckProps {
   onGoToShortlist: () => void;
 }
 
+const GENDER_OPTIONS: { id: GenderFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'girl', label: 'Girl' },
+  { id: 'boy', label: 'Boy' },
+  { id: 'unisex', label: 'Unisex' },
+];
+
 const SPARKLE_VECTORS = [
-  { tx: '-58px', ty: '-54px', colorClass: 'bg-[#E06354] dark:bg-[#F07C6E]' },
-  { tx: '58px', ty: '-48px', colorClass: 'bg-[#D4942A] dark:bg-[#F2BE5C]' },
-  { tx: '-42px', ty: '42px', colorClass: 'bg-[#2E7D5B] dark:bg-[#57C995]' },
-  { tx: '48px', ty: '36px', colorClass: 'bg-[#D4942A] dark:bg-[#F2BE5C]' },
-  { tx: '0px', ty: '-72px', colorClass: 'bg-[#E06354] dark:bg-[#F07C6E]' },
-  { tx: '-74px', ty: '-6px', colorClass: 'bg-[#D4942A] dark:bg-[#F2BE5C]' },
-  { tx: '72px', ty: '-8px', colorClass: 'bg-[#2E7D5B] dark:bg-[#57C995]' },
+  { tx: '-56px', ty: '-52px', colorClass: 'bg-sage' },
+  { tx: '56px', ty: '-46px', colorClass: 'bg-brass' },
+  { tx: '-40px', ty: '40px', colorClass: 'bg-rose' },
+  { tx: '46px', ty: '34px', colorClass: 'bg-brass' },
+  { tx: '0px', ty: '-68px', colorClass: 'bg-sage' },
+  { tx: '-70px', ty: '-6px', colorClass: 'bg-brass' },
+  { tx: '68px', ty: '-8px', colorClass: 'bg-rose' },
 ];
 
 const DIRECTION_BY_DECISION: Record<SwipeAction['decision'], SwipeDirection> = {
@@ -40,6 +50,8 @@ const DIRECTION_BY_DECISION: Record<SwipeAction['decision'], SwipeDirection> = {
 export function SwipeDeck({
   deck,
   matchingPoolCount,
+  gender,
+  onSelectGender,
   surname,
   canUndo,
   lastSwipe,
@@ -53,9 +65,9 @@ export function SwipeDeck({
   onGoToShortlist,
 }: SwipeDeckProps) {
   const [sparkleKey, setSparkleKey] = useState(0);
+  const genderSlider = useSlidingIndicator<HTMLDivElement>(gender);
 
   const topCard = deck[0];
-  // Only 2 full-bleed sheets (active + emerging next) to halve full-screen GPU texture memory
   const visibleCards = useMemo(() => deck.slice(0, 2), [deck]);
 
   const handleCardComplete = useCallback(
@@ -100,7 +112,6 @@ export function SwipeDeck({
     onUndo();
   }, [rewindExit, lastSwipe, queueUndoReturn, onUndo]);
 
-  // Keyboard shortcuts for fast, joyful desktop swiping
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -142,74 +153,116 @@ export function SwipeDeck({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleTrigger, undoAvailable, handleUndo, topCard]);
 
+  const genderStrip = (
+    <div className="px-4 pt-3 sm:pt-4">
+      <div
+        ref={genderSlider.containerRef}
+        role="group"
+        aria-label="Filter by baby gender"
+        className="relative inline-flex items-center overflow-hidden rounded-full bg-subtle p-0.5"
+      >
+        <span
+          aria-hidden="true"
+          style={genderSlider.indicatorStyle}
+          className={`pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-surface shadow-xs ${
+            genderSlider.animated ? 'sliding-pill' : ''
+          }`}
+        />
+        {GENDER_OPTIONS.map((opt) => {
+          const active = gender === opt.id;
+          return (
+            <button
+              key={opt.id}
+              ref={genderSlider.setItemRef(opt.id)}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelectGender(opt.id)}
+              className={`relative z-10 rounded-full px-3.5 py-1.5 text-xs transition-colors duration-200 cursor-pointer ${
+                active ? 'font-semibold text-ink' : 'font-medium text-ink-secondary hover:text-ink'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   if (deck.length === 0) {
     return (
-      <div className="animate-modal-in mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-12 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#F5ECE4] text-[#D95D4E] dark:bg-[#E06354]/16 dark:text-[#F07C6E]">
-          <Sparkles className="h-7 w-7" />
-        </div>
-        <h2 className="mt-5 font-serif text-2xl font-semibold text-[#1F1C19] dark:text-[#F4EFE9]">
-          {matchingPoolCount === 0
-            ? 'No names match these filters'
-            : 'You’ve seen every name in this stack!'}
-        </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#6E655D] dark:text-[#A99E93]">
-          {matchingPoolCount === 0
-            ? 'Try broadening your selected cultural regions or starting letters to discover more names.'
-            : 'Take a look at your saved shortlist, adjust filters to explore more cultures, or bring back passed names for a second look.'}
-        </p>
+      <div className="flex w-full flex-1 flex-col items-center pb-[calc(3.85rem+var(--mobile-nav-pb))] md:pb-0">
+        {genderStrip}
+        <div className="animate-modal-in mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-12 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft text-sage">
+            <Sparkles className="h-6 w-6" strokeWidth={1.7} />
+          </div>
+          <h2 className="mt-5 font-serif text-2xl sm:text-[28px] font-normal tracking-[-0.02em] text-ink">
+            {matchingPoolCount === 0
+              ? 'No names match these filters'
+              : 'You’ve seen every name here'}
+          </h2>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-secondary">
+            {matchingPoolCount === 0
+              ? 'Try broadening your selected cultural regions or starting letters to discover more names.'
+              : 'Review your shortlist, adjust filters for more origins, or bring back passed names.'}
+          </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={onGoToShortlist}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#E06354] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#E06354]/20 transition-all hover:bg-[#CC5345] dark:shadow-[#E06354]/15 dark:hover:bg-[#E87263] cursor-pointer"
-          >
-            <Heart className="h-4 w-4 fill-current" />
-            View Shortlist
-          </button>
-
-          {hasExtraFilters && (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
-              onClick={onResetFilters}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
+              onClick={onGoToShortlist}
+              className="inline-flex items-center gap-2 rounded-full bg-sage-fill px-5 py-2.5 text-sm font-medium text-on-accent transition-[background-color,transform] duration-150 hover:bg-sage-hover active:scale-[0.98] cursor-pointer"
             >
-              <SlidersHorizontal className="h-4 w-4" />
-              Clear Filters
+              <Heart className="h-4 w-4 fill-current" />
+              View Shortlist
             </button>
-          )}
 
-          {passedCount > 0 && (
-            <button
-              type="button"
-              onClick={onResetPassed}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Re-swipe Passed ({passedCount})
-            </button>
-          )}
+            {hasExtraFilters && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-[border-color,background-color] duration-150 hover:border-line-strong hover:bg-subtle cursor-pointer"
+              >
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.8} />
+                Clear Filters
+              </button>
+            )}
 
-          {!hasExtraFilters && matchingPoolCount === 0 && (
-            <button
-              type="button"
-              onClick={onOpenFilters}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5C7] bg-white px-4 py-3 text-sm font-semibold text-[#1F1C19] transition-all hover:bg-[#FAF7F2] dark:border-[#303030] dark:bg-[#1E1E1E] dark:text-[#F4EFE9] dark:hover:border-[#4A4A4A] dark:hover:bg-[#292929] cursor-pointer"
-            >
-              Open Filters
-            </button>
-          )}
+            {passedCount > 0 && (
+              <button
+                type="button"
+                onClick={onResetPassed}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-[border-color,background-color] duration-150 hover:border-line-strong hover:bg-subtle cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" strokeWidth={1.8} />
+                Re-swipe Passed ({passedCount})
+              </button>
+            )}
+
+            {!hasExtraFilters && matchingPoolCount === 0 && (
+              <button
+                type="button"
+                onClick={onOpenFilters}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-[border-color,background-color] duration-150 hover:border-line-strong hover:bg-subtle cursor-pointer"
+              >
+                Open Filters
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col pb-[calc(3.2rem+var(--mobile-nav-pb))] md:pb-0">
-      {/* Full-Bleed Edge-to-Edge Profile Stage — paint-contained for high FPS */}
-      <div className="swipe-stage relative isolate flex-1 w-full overflow-hidden min-h-[400px]">
-        {/* Sparkle celebration on Super-Like / Top Pick */}
+    <div className="flex w-full flex-1 flex-col items-center justify-between pb-[calc(3.85rem+var(--mobile-nav-pb))] md:pb-0">
+      {/* Top Gender Strip */}
+      {genderStrip}
+
+      {/* Full-Width Paint-Contained Swipe Stage */}
+      <div className="swipe-stage relative isolate flex w-full flex-1 items-center justify-center overflow-hidden px-5 py-3 sm:py-4">
+        {/* Sparkle celebration on Top Pick */}
         {sparkleKey > 0 && (
           <div
             key={sparkleKey}
@@ -224,85 +277,94 @@ export function SwipeDeck({
                     '--ty': vec.ty,
                   } as React.CSSProperties
                 }
-                className={`sparkle-particle absolute h-2.5 w-2.5 rounded-full ${vec.colorClass}`}
+                className={`sparkle-particle absolute h-2 w-2 rounded-full ${vec.colorClass}`}
               />
             ))}
           </div>
         )}
 
-        {/* Render back-to-front so active full-bleed profile sits on top */}
-        {[...visibleCards].reverse().map((card, reversedIdx) => {
-          const stackIndex = visibleCards.length - 1 - reversedIdx;
-          const isTop = stackIndex === 0;
-          return (
-            <SwipeCard
-              key={card.id}
-              item={card}
-              surname={surname}
-              isTop={isTop}
-              stackIndex={stackIndex}
-              registerCard={registerCard}
-              pointerHandlers={isTop ? topCardPointerHandlers : undefined}
+        {/* Centered Stationery Card Slot */}
+        <div className="relative h-[min(55dvh,436px)] min-h-[324px] w-full max-w-[356px] sm:h-[min(57dvh,464px)] sm:max-w-[396px]">
+          {/* Single static tilted paper edge behind the active pair to evoke stacked stationery */}
+          {deck.length > 2 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -rotate-[2.2deg] rounded-[26px] border border-line/70 bg-surface/55"
             />
-          );
-        })}
+          )}
 
-        {/* Floating Action Dock — Tinder/Bumble-style controls floating over the full-bleed canvas */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex items-center justify-center px-6 sm:bottom-7 md:bottom-8">
-          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
-            {/* Undo */}
-            <div ref={setActionButtonRef('undo')} className="will-change-transform">
-              <button
-                type="button"
-                onClick={handleUndo}
-                disabled={!undoAvailable}
-                aria-label="Undo last swipe"
-                title="Undo (Z)"
-                className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[#1F1C19]/10 bg-white/92 text-[#756A5F] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-108 hover:bg-white hover:text-[#1F1C19] active:scale-92 disabled:opacity-35 disabled:hover:scale-100 cursor-pointer disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#242424]/95 dark:text-[#B5AA9F] dark:shadow-black/45 dark:hover:bg-[#2E2E2E] dark:hover:text-[#F4EFE9]"
-              >
-                <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-              </button>
-            </div>
+          {/* Render back-to-front so active card sits on top */}
+          {[...visibleCards].reverse().map((card, reversedIdx) => {
+            const stackIndex = visibleCards.length - 1 - reversedIdx;
+            const isTop = stackIndex === 0;
+            return (
+              <SwipeCard
+                key={card.id}
+                item={card}
+                surname={surname}
+                isTop={isTop}
+                stackIndex={stackIndex}
+                registerCard={registerCard}
+                pointerHandlers={isTop ? topCardPointerHandlers : undefined}
+              />
+            );
+          })}
+        </div>
+      </div>
 
-            {/* Pass */}
-            <div ref={setActionButtonRef('left')} className="will-change-transform">
-              <button
-                type="button"
-                onClick={() => handleTrigger('left')}
-                aria-label="Pass on this name"
-                title="Pass (Left Arrow)"
-                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#C45549]/18 bg-white text-[#C45549] shadow-lg shadow-[#1F1C19]/10 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFF6F5] active:scale-92 cursor-pointer dark:border-[#EA7B6E]/28 dark:bg-[#242424] dark:text-[#EA7B6E] dark:shadow-black/50 dark:hover:bg-[#352220]"
-              >
-                <X className="h-6.5 w-6.5 sm:h-7 sm:w-7 stroke-[2.6]" />
-              </button>
-            </div>
+      {/* Sculptural Action Dock cleanly below the card */}
+      <div className="flex items-center justify-center gap-4 px-6 pt-1 pb-4 sm:gap-5 sm:pt-2 sm:pb-7">
+        {/* Undo */}
+        <div ref={setActionButtonRef('undo')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={!undoAvailable}
+            aria-label="Undo last swipe"
+            title="Undo (Z)"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink-muted paper-btn transition-[transform,background-color,border-color,color] duration-150 hover:border-line-strong hover:text-ink active:scale-92 disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink-muted disabled:active:scale-100 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <RotateCcw className="h-4 w-4" strokeWidth={1.85} />
+          </button>
+        </div>
 
-            {/* Super-Like / Top Pick */}
-            <div ref={setActionButtonRef('up')} className="will-change-transform">
-              <button
-                type="button"
-                onClick={() => handleTrigger('up')}
-                aria-label="Mark as Top Pick"
-                title="Top Pick (Up Arrow)"
-                className="pointer-events-auto flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full border border-[#D4942A]/24 bg-white text-[#D4942A] shadow-md shadow-[#1F1C19]/8 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#FFFBF2] active:scale-92 cursor-pointer dark:border-[#EBB34B]/30 dark:bg-[#242424] dark:text-[#EBB34B] dark:shadow-black/45 dark:hover:bg-[#342B1D]"
-              >
-                <Star className="h-5 w-5 sm:h-5.5 sm:w-5.5 fill-current" />
-              </button>
-            </div>
+        {/* Pass */}
+        <div ref={setActionButtonRef('left')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('left')}
+            aria-label="Pass on this name"
+            title="Pass (Left Arrow)"
+            className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] items-center justify-center rounded-full border border-line bg-surface text-rose paper-btn transition-[transform,background-color,border-color,color] duration-150 hover:border-rose/40 hover:bg-rose-soft active:scale-92 cursor-pointer"
+          >
+            <X className="h-6 w-6 stroke-[2.2]" />
+          </button>
+        </div>
 
-            {/* Shortlist / Like */}
-            <div ref={setActionButtonRef('right')} className="will-change-transform">
-              <button
-                type="button"
-                onClick={() => handleTrigger('right')}
-                aria-label="Shortlist this name"
-                title="Shortlist (Right Arrow)"
-                className="pointer-events-auto flex h-15 w-15 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#E06354] text-white shadow-lg shadow-[#E06354]/35 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[#CF5546] active:scale-92 cursor-pointer dark:shadow-[#E06354]/28 dark:hover:bg-[#E87263]"
-              >
-                <Heart className="h-6.5 w-6.5 sm:h-7 sm:w-7 fill-current" />
-              </button>
-            </div>
-          </div>
+        {/* Top Pick */}
+        <div ref={setActionButtonRef('up')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('up')}
+            aria-label="Mark as Top Pick"
+            title="Top Pick (Up Arrow)"
+            className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-line bg-surface text-brass paper-btn transition-[transform,background-color,border-color,color] duration-150 hover:border-brass/40 hover:bg-brass-soft active:scale-92 cursor-pointer"
+          >
+            <Star className="h-[18px] w-[18px]" strokeWidth={1.9} />
+          </button>
+        </div>
+
+        {/* Shortlist */}
+        <div ref={setActionButtonRef('right')} className="will-change-transform">
+          <button
+            type="button"
+            onClick={() => handleTrigger('right')}
+            aria-label="Shortlist this name"
+            title="Shortlist (Right Arrow)"
+            className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] items-center justify-center rounded-full border border-line bg-surface text-sage paper-btn transition-[transform,background-color,border-color,color] duration-150 hover:border-sage/40 hover:bg-sage-soft active:scale-92 cursor-pointer"
+          >
+            <Heart className="h-6 w-6 fill-current" />
+          </button>
         </div>
       </div>
     </div>
