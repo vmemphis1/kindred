@@ -27,7 +27,6 @@ export type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex'
 interface ShortlistViewProps {
   shortlist: Record<string, ShortlistEntry>;
   allItems: ShortlistRow[];
-  drawerFilteredItems: ShortlistRow[];
   filteredItems: ShortlistRow[];
   tab: ShortlistTab;
   hasExtraFilters: boolean;
@@ -53,7 +52,6 @@ const GENDER_LABEL: Record<BabyName['gender'], string> = {
 export function ShortlistView({
   shortlist,
   allItems,
-  drawerFilteredItems,
   filteredItems,
   tab,
   hasExtraFilters,
@@ -77,22 +75,7 @@ export function ShortlistView({
   const cleanSurname = surname.trim();
   const partnerIdSet = useMemo(() => new Set(partnerList?.ids ?? []), [partnerList]);
 
-  const topPicksCount = useMemo(
-    () => drawerFilteredItems.filter((r) => r.entry.superLiked).length,
-    [drawerFilteredItems],
-  );
-
-  const filteredMatchesCount = useMemo(
-    () => drawerFilteredItems.filter((r) => partnerIdSet.has(r.item.id)).length,
-    [drawerFilteredItems, partnerIdSet],
-  );
-
-  const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [
-    drawerFilteredItems.length,
-    topPicksCount,
-    filteredMatchesCount,
-    Boolean(partnerList),
-  ]);
+  const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [Boolean(partnerList)]);
 
   const handleToggleStar = (id: string) => {
     onToggleSuperLike(id);
@@ -390,11 +373,9 @@ export function ShortlistView({
           />
           {(
             [
-              { id: 'all', label: `All (${drawerFilteredItems.length})` },
-              { id: 'top', label: `★ Top (${topPicksCount})` },
-              ...(partnerList
-                ? [{ id: 'matches' as const, label: `Matches (${filteredMatchesCount})` }]
-                : []),
+              { id: 'all', label: 'All' },
+              { id: 'top', label: '★ Top' },
+              ...(partnerList ? [{ id: 'matches' as const, label: 'Matches' }] : []),
               { id: 'girl', label: 'Girl' },
               { id: 'boy', label: 'Boy' },
               { id: 'unisex', label: 'Unisex' },
@@ -409,7 +390,7 @@ export function ShortlistView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onTabChange(t.id)}
-                className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tabular-nums transition-colors duration-200 cursor-pointer ${
+                className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors duration-200 cursor-pointer ${
                   active
                     ? t.id === 'matches'
                       ? 'font-semibold text-sage'

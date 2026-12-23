@@ -300,7 +300,6 @@ export default function App() {
             <ShortlistView
               shortlist={store.state.shortlist}
               allItems={shortlistAllItems}
-              drawerFilteredItems={shortlistDrawerFilteredItems}
               filteredItems={shortlistVisibleItems}
               tab={shortlistTab}
               hasExtraFilters={store.activeExtraFilterCount > 0}
