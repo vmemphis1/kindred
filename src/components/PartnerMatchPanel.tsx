@@ -114,15 +114,13 @@ export function PartnerMatchPanel({
                 />
                 {session.partnerJoined ? 'You’re both in' : 'Waiting for your partner'}
               </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
-                {session.partnerJoined
-                  ? `${
-                      matchCount === 0
-                        ? 'No matches yet.'
-                        : `${matchCount} ${matchCount === 1 ? 'match' : 'matches'} so far.`
-                    } A name is only revealed once you’ve both picked it.`
-                  : 'Send them this link. It works for one person.'}
-              </p>
+              {session.partnerJoined && (
+                <p className="mt-0.5 text-[11px] text-ink-secondary">
+                  {matchCount === 0
+                    ? 'No matches yet'
+                    : `${matchCount} ${matchCount === 1 ? 'match' : 'matches'} so far`}
+                </p>
+              )}
 
               {inviteUrl && (
                 <div className="mt-3 flex gap-2">
@@ -161,7 +159,7 @@ export function PartnerMatchPanel({
                     <span className="font-medium text-ink">
                       {session.partnerJoined
                         ? 'End it for both of you? You each keep your matches.'
-                        : 'End it? Your invite link will stop working.'}
+                        : 'Your invite link will stop working.'}
                     </span>
                     <span className="flex gap-2">
                       <button
@@ -200,13 +198,7 @@ export function PartnerMatchPanel({
                 <div
                   className={`mt-3.5 ${CARD} sm:flex sm:items-center sm:justify-between sm:gap-5`}
                 >
-                  <div>
-                    <p className="text-xs font-semibold text-ink">Blind session</p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
-                      You each shortlist on your own. A name is only revealed once you’ve both picked
-                      it.
-                    </p>
-                  </div>
+                  <p className="text-xs font-semibold text-ink">Blind session</p>
                   <button
                     type="button"
                     disabled={isBusy}
@@ -227,9 +219,6 @@ export function PartnerMatchPanel({
                 {shortlistIds.length > 0 && (
                   <div className={CARD}>
                     <p className="text-xs font-semibold text-ink">Share your full list</p>
-                    <p className="mt-0.5 text-[11px] text-ink-secondary">
-                      A private link that shows every name you’ve saved.
-                    </p>
                     <button
                       type="button"
                       onClick={() =>
@@ -251,9 +240,6 @@ export function PartnerMatchPanel({
                   <label htmlFor="partner-link" className="block text-xs font-semibold text-ink">
                     Open your partner’s link
                   </label>
-                  <p className="mt-0.5 text-[11px] text-ink-secondary">
-                    Paste their invite or their full list.
-                  </p>
                   <div className="mt-3 flex gap-2">
                     <input
                       id="partner-link"
