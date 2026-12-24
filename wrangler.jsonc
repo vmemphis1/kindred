@@ -28,10 +28,10 @@
 			"id": "4ce7660360e1484ab33d30106d71ca0e"
 		}
 	],
-	// Once an hour, voice a few names that have no saved clip yet, so that people rarely wait for the AI.
+	// Twice an hour, voice a few names that have no saved clip yet, so that people rarely wait for the AI.
 	// See pregenerateClips in worker/index.ts. Times are in UTC.
 	"triggers": {
-		"crons": ["17 * * * *"]
+		"crons": ["17,47 * * * *"]
 	},
 	// Stores optional user accounts, passkeys, sessions, synced shortlists, and blind partner sessions.
 	"d1_databases": [

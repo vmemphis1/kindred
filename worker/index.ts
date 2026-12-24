@@ -4,6 +4,7 @@ import { PRONUNCIATION_AUDIO_PATH, PRONUNCIATION_AUDIO_VERSION, speakableText } 
 import { handleAuthRequest } from './auth/account';
 import { handlePartnerSessionRequest } from './partner';
 import { parseRange } from './range';
+import { hasSpeech } from './speech';
 import { handleSyncRequest } from './sync';
 import type { WorkerEnv } from './types';
 
@@ -13,16 +14,22 @@ type Env = WorkerEnv;
 // If you change the model or the voice, also change PRONUNCIATION_AUDIO_VERSION in src/utils/speakable.ts.
 const TTS_MODEL = '@cf/deepgram/aura-2-en';
 const TTS_SPEAKER = 'theia';
-// Give up on the model after this long. A request can keep working for 30 seconds after its listener has
-// gone, so a call that others are waiting for always gets to finish or fail within that time.
+// Give up on the model after this long, all tries together. A request can keep working for 30 seconds after
+// its listener has gone, so a call that others are waiting for always gets to finish or fail within that time.
 const TTS_TIMEOUT_MS = 20_000;
+// How many times to ask for a name while someone is waiting to hear it. The app itself waits for 6 seconds and
+// then uses the device's own voice.
+const TTS_TRIES = 3;
 
 // Saved clips are stored under this prefix, followed by the name's ID.
 const CLIP_PREFIX = `${PRONUNCIATION_AUDIO_VERSION}/${TTS_SPEAKER}/`;
 
-// How many names each scheduled run voices. At one run an hour this uses a little over half of the free
-// daily Workers AI allowance and leaves the rest for people who tap a name that has no clip yet.
-const PREGENERATE_PER_RUN = 10;
+// How many names each scheduled run voices. At two runs an hour this uses a little over half of the free
+// daily Workers AI allowance and leaves the rest for people who tap a name that has no clip yet. On the free
+// plan a run also gets no more than 10 ms of processor time, and voicing ten names took almost 8.
+const PREGENERATE_PER_RUN = 5;
+// Each run picks its names at random from this many, so names that keep failing cannot hold up all the others.
+const PREGENERATE_POOL = 100;
 
 const AUDIO_HEADERS: Record<string, string> = {
   'Content-Type': 'audio/mpeg',
@@ -145,7 +152,7 @@ async function loadClip(
     }
   }
 
-  const clip = await generateClip(item, env);
+  const clip = await generateClip(item, env, TTS_TRIES);
   remember(key, clip);
   if (store) {
     // Nobody has to wait for the save.
@@ -160,8 +167,8 @@ async function loadClip(
 }
 
 /**
- * Voices a few names that have no saved clip yet, starting with the ones the deck shows first. Once every
- * name has a clip, a run makes no AI calls until new names are added to the app.
+ * Voices a few names that have no saved clip yet, roughly in the order the deck shows them. Once every name has
+ * a clip, a run makes no AI calls until new names are added to the app.
  */
 async function pregenerateClips(env: Env): Promise<void> {
   const store = env.PRONUNCIATIONS;
@@ -178,24 +185,39 @@ async function pregenerateClips(env: Env): Promise<void> {
   const missing = ALL_NAMES.filter((item) => !saved.has(CLIP_PREFIX + item.id));
   if (missing.length === 0) return;
 
+  const pool = missing.slice(0, PREGENERATE_POOL);
   let made = 0;
-  for (const item of missing.slice(0, PREGENERATE_PER_RUN)) {
+  for (let n = 0; n < PREGENERATE_PER_RUN && pool.length > 0; n++) {
+    const [item] = pool.splice(Math.floor(Math.random() * pool.length), 1);
     try {
-      await store.put(CLIP_PREFIX + item.id, await generateClip(item, env));
+      // One try is enough here: a name that stays silent gets another chance in a later run.
+      await store.put(CLIP_PREFIX + item.id, await generateClip(item, env, 1));
       made++;
     } catch (error) {
-      // Carry on with the next name, so one that never works cannot hold up all the others.
       console.warn(`Could not pre-generate "${item.id}":`, error instanceof Error ? error.message : error);
     }
   }
   console.log(`Pre-generated ${made} pronunciations; ${missing.length - made} names still have none`);
 }
 
-async function generateClip(item: BabyName, env: Env): Promise<ArrayBuffer> {
+/**
+ * Voices a name. Now and then the model answers with silence, even for a name it has spoken before, so this asks
+ * again until it hears something or runs out of tries. A silent clip is never returned, so it is never saved.
+ */
+async function generateClip(item: BabyName, env: Env, tries: number): Promise<ArrayBuffer> {
+  const signal = AbortSignal.timeout(TTS_TIMEOUT_MS);
+  for (let tried = 0; tried < tries; tried++) {
+    const clip = await askVoiceModel(item, env, signal);
+    if (hasSpeech(clip)) return clip;
+  }
+  throw new Error(`The voice model sent back only silence (asked ${tries}x)`);
+}
+
+async function askVoiceModel(item: BabyName, env: Env, signal: AbortSignal): Promise<ArrayBuffer> {
   const response = await env.AI.run(
     TTS_MODEL,
     { text: speakableText(item), speaker: TTS_SPEAKER, encoding: 'mp3' },
-    { returnRawResponse: true, signal: AbortSignal.timeout(TTS_TIMEOUT_MS) },
+    { returnRawResponse: true, signal },
   );
 
   const type = response.headers.get('Content-Type') ?? '';

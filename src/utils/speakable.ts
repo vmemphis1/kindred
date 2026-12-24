@@ -2,9 +2,9 @@ import type { BabyName } from '../types';
 
 /**
  * Version of the spoken clips. Change it whenever the voice, the model or the rules below change,
- * so browsers and the server stop reusing clips made the old way.
+ * so browsers and the server stop reusing clips made the old way. (Some v1 clips were silent.)
  */
-export const PRONUNCIATION_AUDIO_VERSION = 'v1';
+export const PRONUNCIATION_AUDIO_VERSION = 'v2';
 
 export const PRONUNCIATION_AUDIO_PATH = `/api/pronounce/${PRONUNCIATION_AUDIO_VERSION}/`;
 
