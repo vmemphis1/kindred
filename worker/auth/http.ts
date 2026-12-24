@@ -125,14 +125,22 @@ export async function sha256Base64Url(input: string): Promise<string> {
   return bytesToBase64Url(new Uint8Array(digest));
 }
 
-export async function sha256Hex(input: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-  const bytes = new Uint8Array(digest);
+function bytesToHex(bytes: Uint8Array): string {
   let hex = '';
   for (let i = 0; i < bytes.length; i++) {
     hex += bytes[i].toString(16).padStart(2, '0');
   }
   return hex;
+}
+
+/** Random letters and digits only, so a chat app never cuts a link that ends with one. */
+export function randomHex(byteLength: number): string {
+  return bytesToHex(crypto.getRandomValues(new Uint8Array(byteLength)));
+}
+
+export async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return bytesToHex(new Uint8Array(digest));
 }
 
 /**

@@ -1,7 +1,8 @@
-import { NAMES_BY_ID } from '../src/data/names';
+import { ALL_NAMES, NAMES_BY_ID } from '../src/data/names';
 import type { BabyName } from '../src/types';
 import { PRONUNCIATION_AUDIO_PATH, PRONUNCIATION_AUDIO_VERSION, speakableText } from '../src/utils/speakable';
 import { handleAuthRequest } from './auth/account';
+import { handlePartnerSessionRequest } from './partner';
 import { parseRange } from './range';
 import { handleSyncRequest } from './sync';
 import type { WorkerEnv } from './types';
@@ -12,6 +13,16 @@ type Env = WorkerEnv;
 // If you change the model or the voice, also change PRONUNCIATION_AUDIO_VERSION in src/utils/speakable.ts.
 const TTS_MODEL = '@cf/deepgram/aura-2-en';
 const TTS_SPEAKER = 'theia';
+// Give up on the model after this long. A request can keep working for 30 seconds after its listener has
+// gone, so a call that others are waiting for always gets to finish or fail within that time.
+const TTS_TIMEOUT_MS = 20_000;
+
+// Saved clips are stored under this prefix, followed by the name's ID.
+const CLIP_PREFIX = `${PRONUNCIATION_AUDIO_VERSION}/${TTS_SPEAKER}/`;
+
+// How many names each scheduled run voices. At one run an hour this uses a little over half of the free
+// daily Workers AI allowance and leaves the rest for people who tap a name that has no clip yet.
+const PREGENERATE_PER_RUN = 10;
 
 const AUDIO_HEADERS: Record<string, string> = {
   'Content-Type': 'audio/mpeg',
@@ -25,6 +36,9 @@ const AUDIO_HEADERS: Record<string, string> = {
 // Recently played clips also stay in memory, because phones often ask for the same clip twice in a row.
 const MEMORY_LIMIT = 200;
 const memory = new Map<string, ArrayBuffer>();
+
+// Clips that are being loaded or made right now. Everyone who asks for one of them waits for the same clip.
+const pending = new Map<string, Promise<ArrayBuffer>>();
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
@@ -57,6 +71,10 @@ export default {
       return handleSyncRequest(request, env, ctx);
     }
 
+    if (url.pathname.startsWith('/api/partner-session')) {
+      return handlePartnerSessionRequest(request, env, ctx);
+    }
+
     if (!url.pathname.startsWith(PRONUNCIATION_AUDIO_PATH)) {
       return plain(404, 'Not found');
     }
@@ -81,10 +99,15 @@ export default {
 
     return audioResponse(request, clip);
   },
+
+  // Runs on the schedule in wrangler.jsonc.
+  async scheduled(_controller, env): Promise<void> {
+    await pregenerateClips(env);
+  },
 } satisfies ExportedHandler<Env>;
 
 async function getClip(item: BabyName, env: Env, ctx: ExecutionContext): Promise<ArrayBuffer> {
-  const key = `${PRONUNCIATION_AUDIO_VERSION}/${TTS_SPEAKER}/${item.id}`;
+  const key = CLIP_PREFIX + item.id;
 
   const recent = memory.get(key);
   if (recent) {
@@ -92,6 +115,23 @@ async function getClip(item: BabyName, env: Env, ctx: ExecutionContext): Promise
     return recent;
   }
 
+  let loading = pending.get(key);
+  if (!loading) {
+    loading = loadClip(item, key, env, ctx).finally(() => pending.delete(key));
+    pending.set(key, loading);
+    // Finish the clip even if the listener has already moved on.
+    ctx.waitUntil(loading.catch(() => undefined));
+  }
+  return loading;
+}
+
+/** Reads the saved clip, or makes one and saves it. */
+async function loadClip(
+  item: BabyName,
+  key: string,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<ArrayBuffer> {
   const store = env.PRONUNCIATIONS;
   if (store) {
     try {
@@ -105,31 +145,57 @@ async function getClip(item: BabyName, env: Env, ctx: ExecutionContext): Promise
     }
   }
 
-  const generating = generateClip(item, env);
+  const clip = await generateClip(item, env);
+  remember(key, clip);
   if (store) {
-    // Save the new clip even if the listener has already moved on.
+    // Nobody has to wait for the save.
     ctx.waitUntil(
-      generating.then(
-        (clip) =>
-          // Store a copy, so the copy kept in memory can never be emptied by the save.
-          store.put(key, clip.slice(0)).catch((error: unknown) => {
-            console.warn(`Could not save the clip for "${item.id}":`, error instanceof Error ? error.message : error);
-          }),
-        () => undefined,
-      ),
+      // Store a copy, so the copy kept in memory can never be emptied by the save.
+      store.put(key, clip.slice(0)).catch((error: unknown) => {
+        console.warn(`Could not save the clip for "${item.id}":`, error instanceof Error ? error.message : error);
+      }),
     );
   }
-
-  const clip = await generating;
-  remember(key, clip);
   return clip;
+}
+
+/**
+ * Voices a few names that have no saved clip yet, starting with the ones the deck shows first. Once every
+ * name has a clip, a run makes no AI calls until new names are added to the app.
+ */
+async function pregenerateClips(env: Env): Promise<void> {
+  const store = env.PRONUNCIATIONS;
+  if (!store) return;
+
+  const saved = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const page = await store.list({ prefix: CLIP_PREFIX, cursor });
+    for (const { name } of page.keys) saved.add(name);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+
+  const missing = ALL_NAMES.filter((item) => !saved.has(CLIP_PREFIX + item.id));
+  if (missing.length === 0) return;
+
+  let made = 0;
+  for (const item of missing.slice(0, PREGENERATE_PER_RUN)) {
+    try {
+      await store.put(CLIP_PREFIX + item.id, await generateClip(item, env));
+      made++;
+    } catch (error) {
+      // Carry on with the next name, so one that never works cannot hold up all the others.
+      console.warn(`Could not pre-generate "${item.id}":`, error instanceof Error ? error.message : error);
+    }
+  }
+  console.log(`Pre-generated ${made} pronunciations; ${missing.length - made} names still have none`);
 }
 
 async function generateClip(item: BabyName, env: Env): Promise<ArrayBuffer> {
   const response = await env.AI.run(
     TTS_MODEL,
     { text: speakableText(item), speaker: TTS_SPEAKER, encoding: 'mp3' },
-    { returnRawResponse: true },
+    { returnRawResponse: true, signal: AbortSignal.timeout(TTS_TIMEOUT_MS) },
   );
 
   const type = response.headers.get('Content-Type') ?? '';

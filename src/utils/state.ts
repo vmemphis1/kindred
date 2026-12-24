@@ -4,6 +4,7 @@ import {
   type CulturalRegion,
   type FilterState,
   type GenderFilter,
+  type PartnerSession,
   type PersistedState,
   type ShortlistEntry,
   type SwipeAction,
@@ -13,6 +14,13 @@ const VALID_GENDERS = new Set<GenderFilter>(['all', 'girl', 'boy', 'unisex']);
 const VALID_REGIONS = new Set<CulturalRegion>(REGIONS.map((r) => r.id));
 const VALID_DECISIONS = new Set<SwipeAction['decision']>(['like', 'pass', 'super']);
 const MAX_SURNAME_LENGTH = 32;
+
+/** The random codes of a blind session. The server makes the ID and the invite, and each app its own token. */
+export const PARTNER_SESSION_FORMAT = {
+  id: /^[0-9a-f]{24}$/,
+  invite: /^[0-9a-f]{32}$/,
+  token: /^[0-9a-f]{64}$/,
+};
 
 export const DEFAULT_FILTERS: FilterState = {
   gender: 'all',
@@ -29,6 +37,27 @@ export const DEFAULT_STATE: PersistedState = {
   passedIds: [],
   history: [],
 };
+
+function sanitizePartnerSession(raw: unknown): PartnerSession | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const { id, token, invite, startedAt, partnerJoined, matchIds } = raw as Partial<PartnerSession>;
+  if (typeof id !== 'string' || !PARTNER_SESSION_FORMAT.id.test(id)) return undefined;
+  if (typeof token !== 'string' || !PARTNER_SESSION_FORMAT.token.test(token)) return undefined;
+  if (typeof startedAt !== 'number' || !Number.isFinite(startedAt)) return undefined;
+
+  const canInvite =
+    !partnerJoined && typeof invite === 'string' && PARTNER_SESSION_FORMAT.invite.test(invite);
+  return {
+    id,
+    token,
+    ...(canInvite ? { invite } : {}),
+    startedAt,
+    partnerJoined: Boolean(partnerJoined),
+    matchIds: Array.isArray(matchIds)
+      ? Array.from(new Set(matchIds.filter((name) => typeof name === 'string' && NAMES_BY_ID.has(name))))
+      : [],
+  };
+}
 
 export function sanitizePersistedState(raw: unknown): PersistedState {
   if (!raw || typeof raw !== 'object') return DEFAULT_STATE;
@@ -139,6 +168,8 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
     }
   }
 
+  const validPartnerSession = sanitizePartnerSession(parsed.partnerSession);
+
   return {
     version: 1,
     hasOnboarded: Boolean(parsed.hasOnboarded),
@@ -149,6 +180,7 @@ export function sanitizePersistedState(raw: unknown): PersistedState {
     passedIds: validPassed,
     history: validHistory,
     ...(validPartnerList ? { partnerList: validPartnerList } : {}),
+    ...(validPartnerSession ? { partnerSession: validPartnerSession } : {}),
   };
 }
 
@@ -167,8 +199,18 @@ export function hasMeaningfulState(state: PersistedState): boolean {
     state.history.length > 0 ||
     state.surname.trim().length > 0 ||
     Boolean(state.partnerList && state.partnerList.ids.length > 0) ||
+    Boolean(state.partnerSession) ||
     hasNonDefaultFilters(state.filters)
   );
+}
+
+function mergePartnerSessions(
+  local: PartnerSession | undefined,
+  remote: PartnerSession | undefined,
+): PartnerSession | undefined {
+  if (!local || !remote) return local ?? remote;
+  if (local.id === remote.id) return remote.partnerJoined && !local.partnerJoined ? remote : local;
+  return local.startedAt >= remote.startedAt ? local : remote;
 }
 
 /**
@@ -230,6 +272,10 @@ export function mergePersistedStates(
     partnerList = local.partnerList;
   }
 
+  // Being in a blind session means not having the partner's list.
+  const partnerSession = mergePartnerSessions(local.partnerSession, remote.partnerSession);
+  if (partnerSession) partnerList = undefined;
+
   const remoteHasFilters = hasNonDefaultFilters(remote.filters);
   const localHasFilters = hasNonDefaultFilters(local.filters);
   const filters =
@@ -246,5 +292,6 @@ export function mergePersistedStates(
     passedIds: Array.from(passedSet),
     history: combinedHistory,
     ...(partnerList ? { partnerList } : {}),
+    ...(partnerSession ? { partnerSession } : {}),
   };
 }

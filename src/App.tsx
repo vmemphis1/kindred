@@ -4,21 +4,34 @@ import { ALL_NAMES, NAMES_BY_ID } from './data/names';
 import { useAuth } from './hooks/useAuth';
 import { useAnimatedPresence } from './hooks/useAnimatedPresence';
 import { matchesFilters, useKindredStore } from './hooks/useKindredStore';
+import { usePartnerSession, type PartnerNews } from './hooks/usePartnerSession';
 import { AccountModal } from './components/AccountModal';
 import { Header, type ActiveTab } from './components/Header';
 import { OnboardingModal } from './components/OnboardingModal';
+import { PartnerInviteModal } from './components/PartnerInviteModal';
 import { SwipeDeck } from './components/SwipeDeck';
 import { FilterDrawer } from './components/FilterDrawer';
 import { ShortlistView, type ShortlistRow, type ShortlistTab } from './components/ShortlistView';
 import { ExploreView } from './components/ExploreView';
 import { MobileNav } from './components/MobileNav';
-import type { BabyName, CulturalRegion, GenderFilter, ShortlistEntry } from './types';
+import type {
+  BabyName,
+  CulturalRegion,
+  GenderFilter,
+  PartnerSessionStatus,
+  ShortlistEntry,
+} from './types';
+import { endPartnerSession } from './utils/partnerSession';
 
 interface ToastState {
   id: number;
   message: string;
   tone?: 'default' | 'match' | 'top';
   undoEntry?: ShortlistEntry;
+}
+
+function matchMessage(name: string): string {
+  return `It’s a Match! Both you & your partner shortlisted ${name}`;
 }
 
 const TAB_ORDER: Record<ActiveTab, number> = {
@@ -31,11 +44,14 @@ export default function App() {
   const auth = useAuth();
   const store = useKindredStore(auth.user?.id ?? null);
   const { resetFilters } = store;
+  const { partnerList, partnerSession } = store.state;
+  const hasPartner = Boolean(partnerList || partnerSession?.partnerJoined);
   const [activeTab, setActiveTab] = useState<ActiveTab>('discover');
   const [tabDirection, setTabDirection] = useState<'left' | 'right' | null>(null);
   const activeTabRef = useRef<ActiveTab>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [shortlistTab, setShortlistTab] = useState<ShortlistTab>('all');
+  const [chosenShortlistTab, setShortlistTab] = useState<ShortlistTab>('all');
+  const shortlistTab = chosenShortlistTab === 'matches' && !hasPartner ? 'all' : chosenShortlistTab;
   const [exploreQuery, setExploreQuery] = useState('');
   const [exploreGender, setExploreGender] = useState<GenderFilter>('all');
   const [accountOpen, setAccountOpen] = useState(false);
@@ -162,9 +178,7 @@ export default function App() {
         requestAnimationFrame(() => setShortlistPulse(true));
 
         if (store.partnerIdSet.has(item.id)) {
-          showToast(`It’s a Match! Both you & your partner shortlisted ${item.name}`, {
-            tone: 'match',
-          });
+          showToast(matchMessage(item.name), { tone: 'match' });
         } else if (decision === 'super') {
           showToast(`${item.name} saved to Top Picks`, { tone: 'top' });
         }
@@ -190,6 +204,88 @@ export default function App() {
     [store, showToast],
   );
 
+  const { updatePartnerSession, closePartnerSession, closeInvite } = store;
+
+  const handlePartnerStatus = useCallback(
+    (sessionId: string, status: PartnerSessionStatus, news: PartnerNews) => {
+      updatePartnerSession(sessionId, status);
+      const count = news.newMatches.length;
+      if (news.partnerJustJoined) {
+        showToast(
+          count > 0
+            ? `Your partner joined! ${count} ${count === 1 ? 'match' : 'matches'} already`
+            : 'Your partner joined your blind session',
+          { tone: 'match' },
+        );
+      } else if (count === 1) {
+        const name = NAMES_BY_ID.get(news.newMatches[0])?.name;
+        if (name) showToast(matchMessage(name), { tone: 'match' });
+      } else if (count > 1) {
+        showToast(`${count} new matches with your partner!`, { tone: 'match' });
+      }
+    },
+    [updatePartnerSession, showToast],
+  );
+
+  const handlePartnerSessionEnded = useCallback(
+    (sessionId: string) => {
+      const hasMatches = Boolean(partnerSession?.matchIds.length);
+      closePartnerSession(sessionId);
+      showToast(hasMatches ? 'Blind session ended. Your matches are saved' : 'Blind session ended');
+    },
+    [partnerSession, closePartnerSession, showToast],
+  );
+
+  const isShortlistReady = !auth.loading && store.cloudReady;
+  const blindSession = usePartnerSession({
+    session: partnerSession,
+    shortlist: store.state.shortlist,
+    ready: isShortlistReady,
+    onBegin: store.beginPartnerSession,
+    onStatus: handlePartnerStatus,
+    onEnded: handlePartnerSessionEnded,
+  });
+
+  const { pendingInvite } = store;
+  const isOwnInvite = pendingInvite !== null && pendingInvite.id === partnerSession?.id;
+
+  const handleJoinSession = async () => {
+    if (!pendingInvite) return { ok: true };
+    const result = await blindSession.join(pendingInvite);
+    if (!result.ok) return result;
+    closeInvite();
+    const { matchCount } = result;
+    showToast(
+      matchCount > 0
+        ? `You’re in! ${matchCount} ${matchCount === 1 ? 'match' : 'matches'} already`
+        : 'You’re in! Swipe to find names you both love',
+      { tone: 'match' },
+    );
+    return { ok: true };
+  };
+
+  // Someone who opens their own invite, or one they already accepted, has nothing left to join
+  useEffect(() => {
+    if (!isOwnInvite) return;
+    closeInvite();
+    showToast(
+      partnerSession?.invite
+        ? 'This is your own invite. Send it to your partner'
+        : 'You’re already in this blind session',
+    );
+  }, [isOwnInvite, partnerSession?.invite, closeInvite, showToast]);
+
+  const handleOpenPartnerLink = (codeOrUrl: string): boolean => {
+    const link = store.openPartnerLink(codeOrUrl);
+    if (!link) {
+      showToast('That does not look like a valid Kindred share link or code');
+    } else if (link.kind === 'list') {
+      setShortlistTab('matches');
+      showToast(`Loaded ${link.ids.length} names from your partner!`);
+    }
+    return link !== null;
+  };
+
   // Surface OAuth redirect feedback as a toast
   useEffect(() => {
     if (!auth.authNotice) return;
@@ -208,10 +304,12 @@ export default function App() {
   const handleDeleteAccount = useCallback(async () => {
     const result = await auth.deleteAccount();
     if (result.ok) {
+      // The session holds a copy of this person's picks, so it goes too.
+      if (partnerSession) void endPartnerSession(partnerSession);
       store.clearLocalData();
     }
     return result;
-  }, [auth, store]);
+  }, [auth, store, partnerSession]);
 
   return (
     <div className="paper-bg flex min-h-dvh flex-col">
@@ -237,7 +335,7 @@ export default function App() {
               <Sparkles className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.8} />
               <span>{store.partnerImportBanner}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -298,24 +396,30 @@ export default function App() {
 
           {activeTab === 'shortlist' && (
             <ShortlistView
-              shortlist={store.state.shortlist}
               allItems={shortlistAllItems}
               filteredItems={shortlistVisibleItems}
               tab={shortlistTab}
               hasExtraFilters={store.activeExtraFilterCount > 0}
               surname={store.state.surname}
-              partnerList={store.state.partnerList}
               mutualMatchIds={store.mutualMatchIds}
+              hasPartner={hasPartner}
+              partner={{
+                partnerList,
+                session: partnerSession,
+                canStartSession: auth.accountsEnabled,
+                isSessionUnreachable: blindSession.isUnreachable,
+                onStartSession: blindSession.start,
+                onEndSession: blindSession.end,
+                onOpenLink: handleOpenPartnerLink,
+                onClearList: () => {
+                  store.clearPartnerList();
+                  showToast('Removed partner comparison list');
+                },
+              }}
               onTabChange={setShortlistTab}
               onResetFilters={store.resetFilters}
               onToggleSuperLike={store.toggleSuperLike}
               onRemove={handleRemoveFromShortlist}
-              onImportPartner={store.importPartnerCode}
-              onClearPartner={() => {
-                store.clearPartnerList();
-                setShortlistTab((cur) => (cur === 'matches' ? 'all' : cur));
-                showToast('Removed partner comparison list');
-              }}
               onGoToDiscover={() => selectTab('discover')}
               onNotify={(msg) => showToast(msg)}
             />
@@ -368,6 +472,7 @@ export default function App() {
       {!store.state.hasOnboarded &&
         !auth.loading &&
         !(auth.user && store.syncStatus === 'syncing') &&
+        !pendingInvite &&
         !accountOpen && (
           <OnboardingModal
             totalNames={ALL_NAMES.length}
@@ -379,6 +484,15 @@ export default function App() {
             onComplete={store.completeOnboarding}
           />
         )}
+
+      {/* Invite to a blind session, opened from a partner's link */}
+      <PartnerInviteModal
+        isOpen={pendingInvite !== null && !isOwnInvite && isShortlistReady}
+        shortlistCount={store.shortlistCount}
+        leavesSession={Boolean(partnerSession?.partnerJoined)}
+        onJoin={handleJoinSession}
+        onClose={closeInvite}
+      />
 
       {/* Account & Sync Modal */}
       <AccountModal

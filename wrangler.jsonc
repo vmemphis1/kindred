@@ -28,7 +28,12 @@
 			"id": "4ce7660360e1484ab33d30106d71ca0e"
 		}
 	],
-	// Stores optional user accounts, passkeys, sessions, and synced shortlists.
+	// Once an hour, voice a few names that have no saved clip yet, so that people rarely wait for the AI.
+	// See pregenerateClips in worker/index.ts. Times are in UTC.
+	"triggers": {
+		"crons": ["17 * * * *"]
+	},
+	// Stores optional user accounts, passkeys, sessions, synced shortlists, and blind partner sessions.
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -37,13 +42,19 @@
 			"migrations_dir": "migrations"
 		}
 	],
-	// Limits the passkey endpoints, which anyone can call without signing in, to 20 requests a minute for
-	// each network. namespace_id is any number that is unique within the account.
+	// Limits the endpoints that anyone can call without signing in, for each network: the passkey steps to 20
+	// requests a minute, and changes to blind partner sessions to 60 (the app stays within that, even with
+	// two people swiping on one connection). namespace_id is any number that is unique within the account.
 	"ratelimits": [
 		{
 			"name": "AUTH_LIMITER",
 			"namespace_id": "4101",
 			"simple": { "limit": 20, "period": 60 }
+		},
+		{
+			"name": "PARTNER_LIMITER",
+			"namespace_id": "4102",
+			"simple": { "limit": 60, "period": 60 }
 		}
 	],
 	"observability": {
