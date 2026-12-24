@@ -39,7 +39,7 @@ npm run deploy            # Build and deploy to Cloudflare Workers Static Assets
 ### Blind Sessions & Pronunciation Clips ($0/mo)
 
 - **Blind sessions** use the same D1 database as accounts, but need no sign-in. The server holds both lists and only ever answers with the names that are on both. A session is deleted when either person ends it, or after 180 days without use.
-- **Pronunciation clips** are saved in Workers KV. An hourly job (`triggers` in `wrangler.jsonc`) voices 10 names per run, in deck order, until every name has a clip. That takes about 10 days and a little over half of the free daily Workers AI allowance. To change the pace, edit `PREGENERATE_PER_RUN` in `worker/index.ts`.
+- **Pronunciation clips** are saved in Workers KV. A job that runs twice an hour (`triggers` in `wrangler.jsonc`) voices 5 names per run until every name has a clip. That takes about 12 days and a little over half of the free daily Workers AI allowance. To change the pace, edit `PREGENERATE_PER_RUN` in `worker/index.ts`. The voice sometimes answers with silence: such a clip is never saved, and the name is tried again.
 
 ### Enabling Accounts & Google Sign-In ($0/mo)
 
