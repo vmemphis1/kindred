@@ -4,11 +4,13 @@ import type {
   BabyName,
   FilterState,
   GenderFilter,
+  PartnerSession,
+  PartnerSessionStatus,
   PersistedState,
   ShortlistEntry,
   SyncStatus,
 } from '../types';
-import { decodeShortlistCode, validatePartnerIds } from '../utils/share';
+import { parsePartnerLink, type PartnerInvite, type PartnerLink } from '../utils/share';
 import {
   DEFAULT_FILTERS,
   DEFAULT_STATE,
@@ -18,6 +20,9 @@ import {
 } from '../utils/state';
 
 const STORAGE_KEY = 'kindred_baby_names_v1';
+// The blind session has a key of its own. Every open tab saves again what it reads from another one, and a
+// tab still running a version from before blind sessions would leave the session out and so delete it.
+const SESSION_STORAGE_KEY = 'kindred_partner_session_v1';
 const SYNC_DEBOUNCE_MS = 1500;
 
 interface SyncGetResponse {
@@ -36,11 +41,19 @@ interface SyncPutConflictResponse {
 function loadPersistedState(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
-    return sanitizePersistedState(JSON.parse(raw));
+    const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw && !rawSession) return DEFAULT_STATE;
+    return sanitizePersistedState({
+      ...JSON.parse(raw ?? '{}'),
+      partnerSession: JSON.parse(rawSession ?? 'null'),
+    });
   } catch {
     return DEFAULT_STATE;
   }
+}
+
+function clearHash() {
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
 export function matchesFilters(name: BabyName, filters: FilterState): boolean {
@@ -71,8 +84,10 @@ export function matchesFilters(name: BabyName, filters: FilterState): boolean {
 export function useKindredStore(syncUserId: string | null = null) {
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
   const [partnerImportBanner, setPartnerImportBanner] = useState<string | null>(null);
+  const [pendingInvite, setPendingInvite] = useState<PartnerInvite | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [settledUserId, setSettledUserId] = useState<string | null>(null);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -185,6 +200,7 @@ export function useKindredStore(syncUserId: string | null = null) {
       }
       setSyncStatus('idle');
       setLastSyncedAt(null);
+      setSettledUserId(null);
       return;
     }
 
@@ -242,6 +258,8 @@ export function useKindredStore(syncUserId: string | null = null) {
         if (!cancelled) {
           setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
         }
+      } finally {
+        if (!cancelled) setSettledUserId(syncUserId);
       }
     })();
 
@@ -253,7 +271,7 @@ export function useKindredStore(syncUserId: string | null = null) {
   // Persist to localStorage automatically on every change & schedule cloud sync when signed in
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, partnerSession: undefined }));
     } catch {
       // Ignore storage quota errors cleanly
     }
@@ -275,6 +293,18 @@ export function useKindredStore(syncUserId: string | null = null) {
       void pushStateToCloud();
     }, SYNC_DEBOUNCE_MS);
   }, [state, pushStateToCloud]);
+
+  useEffect(() => {
+    try {
+      if (state.partnerSession) {
+        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.partnerSession));
+      } else {
+        window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [state.partnerSession]);
 
   // Flush pending cloud sync when tab goes hidden/closes, and retry when coming back online
   useEffect(() => {
@@ -330,7 +360,7 @@ export function useKindredStore(syncUserId: string | null = null) {
   // Sync across multiple browser tabs
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) {
+      if (event.key === STORAGE_KEY || event.key === SESSION_STORAGE_KEY) {
         applyRemoteState(loadPersistedState());
       }
     };
@@ -338,28 +368,50 @@ export function useKindredStore(syncUserId: string | null = null) {
     return () => window.removeEventListener('storage', handleStorage);
   }, [applyRemoteState]);
 
-  // Import partner shortlist from URL hash (#partner=k1.xxx) on initial visit or hash change
+  /**
+   * Opens a link or code from a partner. A copy of their list is loaded straight away, except during a
+   * blind session, which it would spoil. An invite waits in `pendingInvite` until it is accepted.
+   */
+  const openPartnerLink = useCallback((input: string): PartnerLink | null => {
+    const link = parsePartnerLink(input);
+    if (link?.kind === 'invite') {
+      setPendingInvite({ id: link.id, invite: link.invite });
+    } else if (link && !stateRef.current.partnerSession) {
+      setState((prev) => ({
+        ...prev,
+        hasOnboarded: true,
+        partnerList: {
+          label: 'Partner',
+          ids: link.ids,
+          importedAt: Date.now(),
+        },
+      }));
+    }
+    return link;
+  }, []);
+
+  // Open a partner's link (#partner=...) on initial visit or hash change
   useEffect(() => {
     const processHash = () => {
       if (!window.location.hash.includes('partner=')) return;
-      const decoded = validatePartnerIds(decodeShortlistCode(window.location.hash));
-      if (decoded.length > 0) {
-        setState((prev) => ({
-          ...prev,
-          hasOnboarded: true,
-          partnerList: {
-            label: 'Partner',
-            ids: decoded,
-            importedAt: Date.now(),
-          },
-        }));
-        setPartnerImportBanner(`Loaded partner's shortlist (${decoded.length} names)!`);
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
+      const link = openPartnerLink(window.location.hash);
+      // An invite stays in the address until it is accepted or declined, so a reload does not lose it.
+      if (link?.kind !== 'list') return;
+      setPartnerImportBanner(
+        stateRef.current.partnerSession
+          ? 'You’re in a blind session, so that full list wasn’t opened.'
+          : `Loaded partner's shortlist (${link.ids.length} names)!`,
+      );
+      clearHash();
     };
     processHash();
     window.addEventListener('hashchange', processHash);
     return () => window.removeEventListener('hashchange', processHash);
+  }, [openPartnerLink]);
+
+  const closeInvite = useCallback(() => {
+    setPendingInvite(null);
+    clearHash();
   }, []);
 
   const syncNow = useCallback(async () => {
@@ -383,6 +435,7 @@ export function useKindredStore(syncUserId: string | null = null) {
     dirtyRef.current = false;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -391,9 +444,11 @@ export function useKindredStore(syncUserId: string | null = null) {
 
   const passedSet = useMemo(() => new Set(state.passedIds), [state.passedIds]);
   const shortlistIdsSet = useMemo(() => new Set(Object.keys(state.shortlist)), [state.shortlist]);
+  // The partner's names that this person may know about: only the matches during a blind session,
+  // and otherwise the list their partner sent them.
   const partnerIdSet = useMemo(
-    () => new Set(state.partnerList?.ids ?? []),
-    [state.partnerList],
+    () => new Set(state.partnerSession?.matchIds ?? state.partnerList?.ids ?? []),
+    [state.partnerSession, state.partnerList],
   );
 
   // Total matching pool (for progress counters)
@@ -408,10 +463,10 @@ export function useKindredStore(syncUserId: string | null = null) {
     [matchingPool, passedSet, shortlistIdsSet],
   );
 
-  const mutualMatchIds = useMemo(() => {
-    if (!state.partnerList) return [];
-    return state.partnerList.ids.filter((id) => Boolean(state.shortlist[id]));
-  }, [state.partnerList, state.shortlist]);
+  const mutualMatchIds = useMemo(
+    () => Array.from(partnerIdSet).filter((id) => Boolean(state.shortlist[id])),
+    [partnerIdSet, state.shortlist],
+  );
 
   const completeOnboarding = useCallback((gender: GenderFilter, surname: string) => {
     setState((prev) => ({
@@ -581,24 +636,48 @@ export function useKindredStore(syncUserId: string | null = null) {
     }));
   }, []);
 
-  const importPartnerCode = useCallback((codeOrUrl: string): number => {
-    const decoded = validatePartnerIds(decodeShortlistCode(codeOrUrl));
-    if (decoded.length === 0) return 0;
-    setState((prev) => ({
-      ...prev,
-      partnerList: {
-        label: 'Partner',
-        ids: decoded,
-        importedAt: Date.now(),
-      },
-    }));
-    return decoded.length;
-  }, []);
-
   const clearPartnerList = useCallback(() => {
     setState((prev) => {
       const next = { ...prev };
       delete next.partnerList;
+      return next;
+    });
+  }, []);
+
+  const beginPartnerSession = useCallback((session: PartnerSession) => {
+    setState((prev) => {
+      const next = { ...prev, hasOnboarded: true, partnerSession: session };
+      delete next.partnerList;
+      return next;
+    });
+  }, []);
+
+  const updatePartnerSession = useCallback((id: string, status: PartnerSessionStatus) => {
+    setState((prev) => {
+      const session = prev.partnerSession;
+      if (session?.id !== id) return prev;
+      if (
+        session.partnerJoined === status.partnerJoined &&
+        session.matchIds.join() === status.matches.join()
+      ) {
+        return prev;
+      }
+      const next = { ...session, partnerJoined: status.partnerJoined, matchIds: status.matches };
+      if (next.partnerJoined) delete next.invite;
+      return { ...prev, partnerSession: next };
+    });
+  }, []);
+
+  /** Leaves the session. The matches it revealed stay, as a list of names from the partner. */
+  const closePartnerSession = useCallback((id: string) => {
+    setState((prev) => {
+      const session = prev.partnerSession;
+      if (session?.id !== id) return prev;
+      const next = { ...prev };
+      delete next.partnerSession;
+      if (session.matchIds.length > 0) {
+        next.partnerList = { label: 'Partner', ids: session.matchIds, importedAt: Date.now() };
+      }
       return next;
     });
   }, []);
@@ -620,6 +699,9 @@ export function useKindredStore(syncUserId: string | null = null) {
     mutualMatchIds,
     activeExtraFilterCount,
     partnerImportBanner,
+    pendingInvite,
+    // False while a signed-in person's saved names are still on their way from the cloud.
+    cloudReady: !syncUserId || settledUserId === syncUserId,
     syncStatus,
     lastSyncedAt,
     syncNow,
@@ -638,7 +720,11 @@ export function useKindredStore(syncUserId: string | null = null) {
     restoreToShortlist,
     toggleSuperLike,
     resetPassedNames,
-    importPartnerCode,
+    openPartnerLink,
+    closeInvite,
     clearPartnerList,
+    beginPartnerSession,
+    updatePartnerSession,
+    closePartnerSession,
   };
 }

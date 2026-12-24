@@ -70,6 +70,25 @@ export interface FilterState {
   letters: string[]; // empty means all letters
 }
 
+/** What the server tells each person about a blind session. Nothing else about the partner is ever sent. */
+export interface PartnerSessionStatus {
+  partnerJoined: boolean;
+  /** Names both people have shortlisted. */
+  matches: string[];
+}
+
+/** A blind session with a partner, as remembered by one of the two people in it. */
+export interface PartnerSession {
+  id: string;
+  /** This person's own key to the session. */
+  token: string;
+  /** Goes in the invite link. Only the person who started the session has it, until their partner joins. */
+  invite?: string;
+  startedAt: number;
+  partnerJoined: boolean;
+  matchIds: string[];
+}
+
 export interface PersistedState {
   version: number;
   hasOnboarded: boolean;
@@ -83,6 +102,7 @@ export interface PersistedState {
     ids: string[];
     importedAt: number;
   };
+  partnerSession?: PartnerSession;
 }
 
 export interface PasskeySummary {

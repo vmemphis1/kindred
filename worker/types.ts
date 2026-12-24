@@ -9,6 +9,8 @@ export interface WorkerEnv {
   RP_ORIGIN?: string;
   /** Workers rate limiter for the passkey endpoints, which anyone can call without signing in. */
   AUTH_LIMITER?: RateLimit;
+  /** Workers rate limiter for changes to blind partner sessions, which also need no sign-in. */
+  PARTNER_LIMITER?: RateLimit;
 }
 
 export interface UserRow {
@@ -42,4 +44,12 @@ export interface SessionWithUserRow {
   google_sub: string | null;
   user_created_at: number;
   user_updated_at: number;
+}
+
+export interface PartnerSessionRow {
+  host_token_hash: string;
+  guest_token_hash: string | null;
+  host_picks: string;
+  guest_picks: string;
+  expires_at: number;
 }

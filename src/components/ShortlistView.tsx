@@ -4,17 +4,16 @@ import {
   Compass,
   Copy,
   Download,
-  Link2,
   Sparkles,
   Star,
   Trash2,
   Users,
-  X,
 } from 'lucide-react';
 import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import type { BabyName, ShortlistEntry } from '../types';
-import { buildPartnerShareUrl, buildShortlistCsv, formatShortlistText } from '../utils/share';
+import { buildShortlistCsv, formatShortlistText } from '../utils/share';
 import { BrandMark } from './BrandMark';
+import { PartnerMatchPanel, type PartnerMatchPanelProps } from './PartnerMatchPanel';
 import { PronounceButton } from './PronounceButton';
 
 export interface ShortlistRow {
@@ -25,20 +24,19 @@ export interface ShortlistRow {
 export type ShortlistTab = 'all' | 'top' | 'matches' | 'girl' | 'boy' | 'unisex';
 
 interface ShortlistViewProps {
-  shortlist: Record<string, ShortlistEntry>;
   allItems: ShortlistRow[];
   filteredItems: ShortlistRow[];
   tab: ShortlistTab;
   hasExtraFilters: boolean;
   surname: string;
-  partnerList?: { label: string; ids: string[]; importedAt: number };
   mutualMatchIds: string[];
+  /** Whether there is a partner to compare with, even if nothing matches yet. */
+  hasPartner: boolean;
+  partner: Omit<PartnerMatchPanelProps, 'shortlistIds' | 'matchCount'>;
   onTabChange: (tab: ShortlistTab) => void;
   onResetFilters: () => void;
   onToggleSuperLike: (id: string) => void;
   onRemove: (id: string) => void;
-  onImportPartner: (codeOrUrl: string) => number;
-  onClearPartner: () => void;
   onGoToDiscover: () => void;
   onNotify: (msg: string) => void;
 }
@@ -50,32 +48,29 @@ const GENDER_LABEL: Record<BabyName['gender'], string> = {
 };
 
 export function ShortlistView({
-  shortlist,
   allItems,
   filteredItems,
   tab,
   hasExtraFilters,
   surname,
-  partnerList,
   mutualMatchIds,
+  hasPartner,
+  partner,
   onTabChange,
   onResetFilters,
   onToggleSuperLike,
   onRemove,
-  onImportPartner,
-  onClearPartner,
   onGoToDiscover,
   onNotify,
 }: ShortlistViewProps) {
   const [showPartnerPanel, setShowPartnerPanel] = useState(false);
-  const [partnerInput, setPartnerInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [poppedStarId, setPoppedStarId] = useState<string | null>(null);
 
   const cleanSurname = surname.trim();
-  const partnerIdSet = useMemo(() => new Set(partnerList?.ids ?? []), [partnerList]);
+  const mutualMatchSet = useMemo(() => new Set(mutualMatchIds), [mutualMatchIds]);
 
-  const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [Boolean(partnerList)]);
+  const tabSlider = useSlidingIndicator<HTMLDivElement>(tab, [hasPartner]);
 
   const handleToggleStar = (id: string) => {
     onToggleSuperLike(id);
@@ -106,20 +101,19 @@ export function ShortlistView({
     onNotify('Downloaded shortlist as CSV');
   };
 
-  const handleImportPartnerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const count = onImportPartner(partnerInput);
-    if (count > 0) {
-      setPartnerInput('');
-      setShowPartnerPanel(false);
-      onTabChange('matches');
-      onNotify(`Loaded ${count} names from your partner!`);
-    } else {
-      onNotify('That does not look like a valid Kindred share link or code');
-    }
-  };
+  const partnerPanel = (
+    <PartnerMatchPanel
+      {...partner}
+      shortlistIds={allItems.map(({ item }) => item.id)}
+      matchCount={mutualMatchIds.length}
+      isOpen={showPartnerPanel}
+      copiedKey={copiedKey}
+      onCopy={copyWithFeedback}
+      onClose={() => setShowPartnerPanel(false)}
+    />
+  );
 
-  if (allItems.length === 0 && !partnerList) {
+  if (allItems.length === 0 && !partner.partnerList && !partner.session) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-16 pb-28 text-center">
         <BrandMark className="h-9 w-9 text-rose" />
@@ -127,7 +121,7 @@ export function ShortlistView({
           Your shortlist is waiting
         </h1>
         <p className="mt-2 text-sm text-ink-secondary">
-          Swipe right on names you love, or load a partner’s list to see matches.
+          Swipe right on names you love, or find names together with your partner.
         </p>
         <div className="mt-7 flex flex-col items-center gap-3">
           <button
@@ -144,53 +138,39 @@ export function ShortlistView({
             className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink cursor-pointer"
           >
             <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
-            Load Partner Link
+            Partner Match
           </button>
         </div>
 
-        <div
-          aria-hidden={!showPartnerPanel}
-          className={`collapsible-grid grid w-full max-w-sm ${
-            showPartnerPanel
-              ? 'mt-5 grid-rows-[1fr] opacity-100'
-              : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none'
-          }`}
-        >
-          <div className="overflow-hidden">
-            <form
-              onSubmit={handleImportPartnerSubmit}
-              className="rounded-2xl border border-line bg-surface p-4 text-left"
-            >
-              <label className="block text-xs font-medium text-ink">
-                Paste your partner’s Kindred share link
-              </label>
-              <div className="mt-2.5 flex gap-2">
-                <input
-                  type="text"
-                  tabIndex={showPartnerPanel ? undefined : -1}
-                  value={partnerInput}
-                  onChange={(e) => setPartnerInput(e.target.value)}
-                  placeholder="Paste link..."
-                  className="min-w-0 flex-1 rounded-full border border-line bg-canvas px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
-                />
-                <button
-                  type="submit"
-                  tabIndex={showPartnerPanel ? undefined : -1}
-                  className="rounded-full bg-sage-fill px-4 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-sage-hover cursor-pointer"
-                >
-                  Compare
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        {partnerPanel}
       </div>
     );
   }
 
-  const subtitle = partnerList
+  const subtitle = hasPartner
     ? `${mutualMatchIds.length} mutual ${mutualMatchIds.length === 1 ? 'match' : 'matches'} · ${allItems.length} saved`
     : `${allItems.length} saved ${allItems.length === 1 ? 'name' : 'names'}`;
+
+  let emptyMessage = {
+    title: 'No shortlisted names match this view',
+    hint: 'Try switching to another tab.',
+  };
+  if (allItems.length === 0) {
+    emptyMessage = {
+      title: 'No names yet',
+      hint: 'Swipe right on names you love, and they will show up here.',
+    };
+  } else if (hasExtraFilters) {
+    emptyMessage = {
+      title: 'No shortlisted names match your filters',
+      hint: 'Try switching tabs or resetting your active filters.',
+    };
+  } else if (tab === 'matches') {
+    emptyMessage = {
+      title: 'No matches yet',
+      hint: 'A name shows up here once you’ve both shortlisted it.',
+    };
+  }
 
   return (
     <div className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pt-8 sm:pb-14">
@@ -210,7 +190,7 @@ export function ShortlistView({
             type="button"
             onClick={() => setShowPartnerPanel((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-[border-color,background-color,color] duration-150 cursor-pointer ${
-              showPartnerPanel || partnerList
+              showPartnerPanel || partner.partnerList || partner.session
                 ? 'border-sage/35 bg-sage-soft text-sage'
                 : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
             }`}
@@ -253,108 +233,7 @@ export function ShortlistView({
         </div>
       </div>
 
-      {/* Zero-Login Partner Match Panel */}
-      <div
-        aria-hidden={!showPartnerPanel}
-        className={`collapsible-grid grid ${
-          showPartnerPanel
-            ? 'mt-5 grid-rows-[1fr] opacity-100'
-            : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="overflow-hidden">
-          <div className="rounded-2xl border border-sage/25 bg-sage-soft p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-sage uppercase">
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-                Partner Match
-              </h2>
-              <button
-                type="button"
-                tabIndex={showPartnerPanel ? undefined : -1}
-                onClick={() => setShowPartnerPanel(false)}
-                aria-label="Close partner panel"
-                className="text-ink-secondary transition-colors hover:text-ink cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-line bg-surface p-3.5">
-                <p className="text-xs font-semibold text-ink">1. Share your shortlist</p>
-                <p className="mt-0.5 text-[11px] text-ink-secondary">
-                  Send a private link encoding your saved names.
-                </p>
-                <button
-                  type="button"
-                  tabIndex={showPartnerPanel ? undefined : -1}
-                  disabled={allItems.length === 0}
-                  onClick={() =>
-                    copyWithFeedback(
-                      'link',
-                      buildPartnerShareUrl(Object.keys(shortlist)),
-                      'Partner match link copied!',
-                    )
-                  }
-                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-sage-fill px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-sage-hover disabled:opacity-40 cursor-pointer"
-                >
-                  {copiedKey === 'link' ? (
-                    <Check className="animate-badge-pop h-3.5 w-3.5" />
-                  ) : (
-                    <Link2 className="h-3.5 w-3.5" />
-                  )}
-                  {copiedKey === 'link' ? 'Link Copied!' : 'Copy Share Link'}
-                </button>
-              </div>
-
-              <form
-                onSubmit={handleImportPartnerSubmit}
-                className="rounded-xl border border-line bg-surface p-3.5"
-              >
-                <p className="text-xs font-semibold text-ink">2. Compare with partner</p>
-                <p className="mt-0.5 text-[11px] text-ink-secondary">
-                  Paste their Kindred link to see mutual matches.
-                </p>
-                <div className="mt-3 flex gap-2">
-                  <input
-                    type="text"
-                    tabIndex={showPartnerPanel ? undefined : -1}
-                    value={partnerInput}
-                    onChange={(e) => setPartnerInput(e.target.value)}
-                    placeholder="Paste link or k1. code..."
-                    className="min-w-0 flex-1 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-sage focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    tabIndex={showPartnerPanel ? undefined : -1}
-                    className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-canvas transition-opacity hover:opacity-85 cursor-pointer"
-                  >
-                    Load
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {partnerList && (
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-surface px-3.5 py-2 text-xs text-ink-secondary">
-                <span>
-                  Partner list active: <strong className="text-ink">{partnerList.ids.length}</strong> names (
-                  <strong className="text-sage">{mutualMatchIds.length}</strong> mutual)
-                </span>
-                <button
-                  type="button"
-                  tabIndex={showPartnerPanel ? undefined : -1}
-                  onClick={onClearPartner}
-                  className="font-medium text-rose hover:underline cursor-pointer"
-                >
-                  Remove
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      {partnerPanel}
 
       {/* Centered Segmented Filter Tabs */}
       <div className="mt-6 flex justify-center">
@@ -375,7 +254,7 @@ export function ShortlistView({
             [
               { id: 'all', label: 'All' },
               { id: 'top', label: '★ Top' },
-              ...(partnerList ? [{ id: 'matches' as const, label: 'Matches' }] : []),
+              ...(hasPartner ? [{ id: 'matches' as const, label: 'Matches' }] : []),
               { id: 'girl', label: 'Girl' },
               { id: 'boy', label: 'Boy' },
               { id: 'unisex', label: 'Unisex' },
@@ -408,16 +287,8 @@ export function ShortlistView({
       {/* Stacked Stationery Rows */}
       {filteredItems.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-line bg-surface p-10 text-center">
-          <p className="font-serif text-lg font-normal text-ink">
-            {hasExtraFilters
-              ? 'No shortlisted names match your filters'
-              : 'No shortlisted names match this view'}
-          </p>
-          <p className="mt-1 text-xs text-ink-secondary">
-            {hasExtraFilters
-              ? 'Try switching tabs or resetting your active filters.'
-              : 'Try switching to another tab.'}
-          </p>
+          <p className="font-serif text-lg font-normal text-ink">{emptyMessage.title}</p>
+          <p className="mt-1 text-xs text-ink-secondary">{emptyMessage.hint}</p>
           {hasExtraFilters && (
             <button
               type="button"
@@ -431,7 +302,7 @@ export function ShortlistView({
       ) : (
         <div className="mt-5 space-y-2.5">
           {filteredItems.map(({ entry, item }) => {
-            const isMutual = partnerIdSet.has(item.id);
+            const isMutual = mutualMatchSet.has(item.id);
 
             return (
               <article

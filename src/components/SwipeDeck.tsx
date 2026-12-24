@@ -158,6 +158,8 @@ export function SwipeDeck({
       ) {
         return;
       }
+      // While a dialog is open, keys are not meant for the cards behind it.
+      if (document.querySelector('[aria-modal="true"]')) return;
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();

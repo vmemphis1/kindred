@@ -1,9 +1,20 @@
 import { NAMES_BY_ID, SORTED_IDS } from '../data/names';
 import type { BabyName, ShortlistEntry } from '../types';
+import { PARTNER_SESSION_FORMAT } from './state';
 
 const ID_TO_INDEX = new Map<string, number>(SORTED_IDS.map((id, i) => [id, i]));
 const MAX_SHARE_INPUT_LENGTH = 12_000;
 const SHARE_TOKEN_PATTERN = /^k1\.[0-9a-z]{1,4}(?:-[0-9a-z]{1,4})*$/;
+const INVITE_LINK_PATTERN = /(?:^|partner=)b1\.([0-9a-f]+)\.([0-9a-f]+)/;
+
+/** An invite to a blind session. Whoever accepts it first becomes the partner. */
+export interface PartnerInvite {
+  id: string;
+  invite: string;
+}
+
+/** What someone can send their partner: a copy of their whole list, or an invite to a blind session. */
+export type PartnerLink = { kind: 'list'; ids: string[] } | ({ kind: 'invite' } & PartnerInvite);
 
 /**
  * Encodes a list of baby-name IDs into a compact URL-safe token (zero backend required).
@@ -67,6 +78,23 @@ export function buildPartnerShareUrl(ids: string[]): string {
   if (!code) return window.location.origin + window.location.pathname;
   const base = `${window.location.origin}${window.location.pathname}`;
   return `${base}#partner=${code}`;
+}
+
+export function buildPartnerInviteUrl({ id, invite }: PartnerInvite): string {
+  return `${window.location.origin}${window.location.pathname}#partner=b1.${id}.${invite}`;
+}
+
+/** Reads any link or code a partner can send. Returns null if it is neither kind. */
+export function parsePartnerLink(input: string): PartnerLink | null {
+  const match = INVITE_LINK_PATTERN.exec(input.slice(0, MAX_SHARE_INPUT_LENGTH).trim());
+  if (match) {
+    const [, id, invite] = match;
+    return PARTNER_SESSION_FORMAT.id.test(id) && PARTNER_SESSION_FORMAT.invite.test(invite)
+      ? { kind: 'invite', id, invite }
+      : null;
+  }
+  const ids = validatePartnerIds(decodeShortlistCode(input));
+  return ids.length > 0 ? { kind: 'list', ids } : null;
 }
 
 export function formatShortlistText(
